@@ -1,0 +1,86 @@
+# Versión de presentación del docker-compose de producción de ZeraGest.
+# Los valores reales viven en .env / .env.waha (nunca en el repositorio).
+name: zeragest
+
+x-logging: &logs          # logs con rotación para no llenar el disco de la VM
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    logging: *logs
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    networks: [interna]   # sin puertos publicados: solo accesible dentro de la red
+
+  django:                 # web + webhook (Gunicorn, 3 workers)
+    build: .
+    restart: unless-stopped
+    logging: *logs
+    env_file: .env
+    environment:
+      DB_HOST: db
+    volumes:
+      - static_volume:/app/staticfiles
+      - media_volume:/app/media
+    depends_on: [db]
+    networks: [interna]
+
+  wa_worker:              # misma imagen, otro comando: el worker del bot
+    build: .
+    restart: unless-stopped
+    logging: *logs
+    env_file: .env
+    environment:
+      DB_HOST: db
+    command: python manage.py wa_worker
+    volumes:
+      - media_volume:/app/media
+    depends_on: [db, waha]
+    networks: [interna]
+
+  waha:                   # WhatsApp HTTP API self-hosted (imagen ARM)
+    image: devlikeapro/waha:arm
+    restart: unless-stopped
+    logging: *logs
+    env_file: .env.waha
+    volumes:
+      - waha_sessions:/app/.sessions
+    ports:
+      - "127.0.0.1:3000:3000"   # solo desde la propia VM (túnel SSH para vincular)
+    networks: [interna]
+
+  caddy:                  # proxy inverso + HTTPS automático (Let's Encrypt)
+    image: caddy:2-alpine
+    restart: unless-stopped
+    logging: *logs
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - static_volume:/srv/static:ro
+      - media_volume:/srv/media:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [django]
+    networks: [interna]
+
+networks:
+  interna:
+
+volumes:
+  postgres_data:
+  static_volume:
+  media_volume:
+  waha_sessions:
+  caddy_data:
+  caddy_config:
