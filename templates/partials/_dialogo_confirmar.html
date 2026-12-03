@@ -1,0 +1,20 @@
+{% load i18n %}
+{% comment %}
+  Diálogo de confirmación compartido para acciones destructivas de un listado.
+  El disparador (botón con data-confirmar="#id") define la URL y el nombre.
+  Parámetros: dialogo_id, dialogo_titulo, dialogo_texto, dialogo_boton y, opcional, dialogo_aviso
+{% endcomment %}
+<dialog class="modal" id="{{ dialogo_id }}">
+  <form method="post" data-confirm-form data-una-vez>
+    {% csrf_token %}
+    <div class="modal__cuerpo">
+      <p class="modal__titulo">{{ dialogo_titulo }}</p>
+      <p class="modal__texto">{{ dialogo_texto }} <strong data-confirm-nombre></strong></p>
+      {% if dialogo_aviso %}<p class="modal__texto"><strong>{{ dialogo_aviso }}</strong></p>{% endif %}
+    </div>
+    <div class="modal__acciones">
+      <button type="button" class="btn" data-cancelar>{% trans "Cancelar" %}</button>
+      <button type="submit" class="btn btn--peligro">{{ dialogo_boton|default:_("Confirmar") }}</button>
+    </div>
+  </form>
+</dialog>

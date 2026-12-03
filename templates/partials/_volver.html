@@ -1,0 +1,13 @@
+{% load i18n %}
+{% comment %}
+  Enlace "volver". Va SIEMPRE a un destino fijo y logico (la seccion
+  padre), no a la pagina anterior del historial. Asi la navegacion es
+  predecible: p. ej. desde "Editar producto" siempre vuelve a Productos.
+  Parametros:
+    volver_url   destino (obligatorio)
+    volver_texto texto del enlace (opcional, por defecto "Volver")
+{% endcomment %}
+<a class="volver" href="{{ volver_url }}">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+  <span>{{ volver_texto|default:_("Volver") }}</span>
+</a>

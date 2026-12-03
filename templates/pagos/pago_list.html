@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% load i18n dinero humanize %}
+
+{% block contenido %}
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__texto">
+    <h1>{% trans "Pagos" %}</h1>
+  </div>
+  <div class="pagina-encabezado__acciones">
+    {% if user.is_superuser or user.rol == 'ADMIN' %}
+      <a class="btn" href="{% url 'pagos:metodo_list' %}">{% trans "Métodos" %}</a>
+      <a class="btn" href="{% url 'pagos:saldo_inicial' %}">{% trans "Saldo inicial" %}</a>
+    {% endif %}
+    <a class="btn" href="{% url 'pagos:saldo_favor_list' %}">{% trans "Le debemos" %}{% if le_debemos_n %} <span class="chip__n">{{ le_debemos_n }}</span>{% endif %}</a>
+    <a class="btn" href="{% url 'pagos:cierre_caja' %}">{% trans "Cierre de caja" %}</a>
+    <a class="btn" href="{% url 'pagos:pago_exportar' %}?{{ request.GET.urlencode }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg> Excel</a>
+    <a class="btn btn--primario" href="{% url 'pagos:pago_registrar' %}">{% trans "+ Registrar pago" %}</a>
+  </div>
+</div>
+
+<form method="get" class="barra-listado" role="search">
+  <label class="buscador">
+    <span class="solo-lectores">{% trans "Buscar por cliente" %}</span>
+    <svg class="buscador__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    <input type="search" name="q" value="{{ q }}" placeholder="{% trans 'Buscar cliente…' %}" class="control">
+  </label>
+  <select name="tipo" class="control" data-autosubmit>
+    <option value="">{% trans "Todos los tipos" %}</option>
+    {% for valor, etiqueta in tipos %}
+      <option value="{{ valor }}" {% if valor == tipo_sel %}selected{% endif %}>{{ etiqueta }}</option>
+    {% endfor %}
+  </select>
+  <noscript><button type="submit" class="btn">{% trans "Filtrar" %}</button></noscript>
+</form>
+
+<div class="tabla-envoltura">
+  {% if pagos %}
+  <div class="tabla-scroll">
+    <table class="tabla tabla--tarjetas">
+      <thead>
+        <tr>
+          <th scope="col">{% trans "Fecha" %}</th>
+          <th scope="col">{% trans "Cliente" %}</th>
+          <th scope="col">{% trans "Tipo" %}</th>
+          <th scope="col">{% trans "Método" %}</th>
+          <th scope="col" class="num">{% trans "Valor" %}</th>
+          <th scope="col">{% trans "Referencia" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for pago in pagos %}
+        <tr>
+          <td class="texto-2" data-label="{% trans 'Fecha' %}">{{ pago.fecha|date:"d/m/Y H:i" }}</td>
+          <td class="celda-titulo">
+            <span class="celda-persona">
+              <span class="avatar-mini" aria-hidden="true">{{ pago.cliente.iniciales }}</span>
+              <a href="{% url 'clientes:cliente_detail' pago.cliente_id %}">{{ pago.cliente.nombre_o_referencia }}</a>
+            </span>
+          </td>
+          <td data-label="{% trans 'Tipo' %}">
+            {% if pago.tipo == 'pago_pedido' %}
+              <span class="badge badge--info">{% trans "Pago de pedido" %}</span>
+            {% else %}
+              <span class="badge badge--acento">{% trans "Abono a cuenta" %}</span>
+            {% endif %}
+          </td>
+          <td data-label="{% trans 'Método' %}">{{ pago.metodo_pago.nombre }}</td>
+          <td class="num" data-label="{% trans 'Valor' %}">{% dinero pago.valor %}</td>
+          <td class="texto-2" data-label="{% trans 'Referencia' %}">
+            {% if pago.pedido_id %}<a href="{% url 'pedidos:pedido_detail' pago.pedido_id %}">{% blocktranslate with id=pago.pedido_id %}Pedido #{{ id }}{% endblocktranslate %}</a>{% else %}{% trans "Cuenta del cliente" %}{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="vacio">
+    <svg class="vacio__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M2 10h20"/></svg>
+    <p class="vacio__titulo">
+      {% if q or tipo_sel %}{% trans "Ningún pago coincide con el filtro" %}{% else %}{% trans "Aún no hay pagos registrados" %}{% endif %}
+    </p>
+    <p style="margin-top: var(--espacio-4)">
+      <a class="btn btn--primario" href="{% url 'pagos:pago_registrar' %}">{% trans "+ Registrar pago" %}</a>
+    </p>
+  </div>
+  {% endif %}
+</div>
+
+{% include "partials/_pagination.html" %}
+{% endblock %}

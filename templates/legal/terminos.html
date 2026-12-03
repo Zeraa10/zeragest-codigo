@@ -1,0 +1,95 @@
+{% extends "legal/_legal_base.html" %}
+
+{% block title %}Términos de uso{% endblock %}
+{% block encabezado %}Términos de uso{% endblock %}
+
+{% block documento %}
+<p class="legal__intro">
+  Estos términos regulan el uso de ZeraGest, el sistema de gestión de
+  {{ legal.RESPONSABLE }}, y de su servicio de pedidos por WhatsApp. Al usar
+  el sistema o hacer un pedido aceptas estas condiciones.
+</p>
+
+<section>
+  <h2>1. Qué es ZeraGest</h2>
+  <p>
+    ZeraGest es una herramienta interna para gestionar pedidos, clientes,
+    productos, pagos, cuentas acumuladas, gastos y reportes del restaurante,
+    junto con un asistente de WhatsApp que recibe pedidos y reportes de pago.
+  </p>
+</section>
+
+<section>
+  <h2>2. Personal del restaurante (usuarios)</h2>
+  <ul>
+    <li>El acceso es personal e intransferible. No compartas tu usuario ni tu contraseña.</li>
+    <li>Cada usuario solo puede usar las funciones de su rol. Intentar acceder a funciones o datos no autorizados está prohibido.</li>
+    <li>Cierra la sesión al terminar, sobre todo en equipos compartidos. Por seguridad, la sesión caduca sola tras un tiempo sin uso o al cerrar el navegador.</li>
+    <li>La información de clientes es confidencial: úsala solo para atender pedidos y cobros, nunca para fines personales ni la compartas fuera del negocio.</li>
+    <li>Registra la información de forma veraz. Las operaciones quedan asociadas a tu usuario.</li>
+    <li>Avisa de inmediato al administrador si sospechas que alguien usó tu cuenta.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>3. Clientes: pedidos por WhatsApp</h2>
+  <ul>
+    <li>Los pedidos quedan en firme cuando los confirmas explícitamente en el chat.</li>
+    <li>Los precios y la disponibilidad son los del menú vigente en el momento del pedido; pueden cambiar sin aviso previo.</li>
+    <li>Un asistente automático con inteligencia artificial puede interpretar tus mensajes. Revisa siempre el resumen del pedido antes de confirmarlo; si algo no está bien, puedes pedir que te atienda una persona.</li>
+    <li>Los pagos reportados (por ejemplo, con foto del comprobante) quedan pendientes hasta que el restaurante los verifique.</li>
+    <li>Las compras a cuenta acumulada deben pagarse en los plazos acordados con el restaurante.</li>
+    <li>Para evitar abusos, el sistema limita la cantidad de mensajes seguidos que atiende de un mismo número.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>4. Usos prohibidos</h2>
+  <p>No está permitido:</p>
+  <ul>
+    <li>Intentar vulnerar la seguridad del sistema, adivinar contraseñas o acceder a cuentas ajenas.</li>
+    <li>Enviar contenido ofensivo, ilegal, spam o archivos maliciosos.</li>
+    <li>Hacer pedidos falsos o reportar pagos que no se realizaron.</li>
+    <li>Copiar, extraer masivamente o usar los datos del sistema para fines distintos a la operación del restaurante.</li>
+  </ul>
+  <p>El incumplimiento puede llevar al bloqueo del acceso o del número, sin perjuicio de las acciones legales que correspondan.</p>
+</section>
+
+<section>
+  <h2>5. Disponibilidad y responsabilidad</h2>
+  <p>
+    Procuramos que el sistema esté disponible y funcione correctamente, pero
+    puede haber interrupciones por mantenimiento, fallas técnicas o de
+    proveedores externos (internet, WhatsApp). En esos casos el restaurante
+    atenderá los pedidos por otros medios. El restaurante no responde por
+    daños derivados del mal uso del sistema por parte de los usuarios.
+  </p>
+</section>
+
+<section>
+  <h2>6. Datos personales</h2>
+  <p>
+    El tratamiento de datos personales se rige por nuestra
+    <a href="{% url 'legal:privacidad' %}">Política de tratamiento de datos personales</a>
+    y el uso de cookies por la <a href="{% url 'legal:cookies' %}">Política de cookies</a>.
+  </p>
+</section>
+
+<section>
+  <h2>7. Propiedad intelectual</h2>
+  <p>
+    El software ZeraGest, su diseño, logotipo y contenidos pertenecen a sus
+    autores. No se permite copiarlos, modificarlos ni distribuirlos sin
+    autorización.
+  </p>
+</section>
+
+<section>
+  <h2>8. Cambios y ley aplicable</h2>
+  <p>
+    Podemos actualizar estos términos; la versión vigente es siempre la
+    publicada en esta página. Estos términos se rigen por las leyes de la
+    República de Colombia. Dudas: <a href="mailto:{{ legal.CORREO }}">{{ legal.CORREO }}</a>.
+  </p>
+</section>
+{% endblock %}

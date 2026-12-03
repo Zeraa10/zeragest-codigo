@@ -1,0 +1,179 @@
+{% extends "legal/_legal_base.html" %}
+
+{% block title %}Política de tratamiento de datos personales{% endblock %}
+{% block encabezado %}Política de tratamiento de datos personales{% endblock %}
+
+{% block documento %}
+<p class="legal__intro">
+  En cumplimiento de la Ley Estatutaria 1581 de 2012, el Decreto 1377 de 2013
+  (compilado en el Decreto 1074 de 2015) y demás normas que las modifiquen,
+  esta política explica cómo recogemos, usamos, guardamos y protegemos los
+  datos personales de nuestros clientes y del personal que usa ZeraGest.
+</p>
+
+<nav class="legal__indice" aria-label="Contenido de la política">
+  <ol>
+    <li><a href="#responsable">Responsable del tratamiento</a></li>
+    <li><a href="#datos">Datos que recogemos</a></li>
+    <li><a href="#finalidades">Para qué los usamos</a></li>
+    <li><a href="#autorizacion">Autorización</a></li>
+    <li><a href="#terceros">Proveedores y transferencia internacional</a></li>
+    <li><a href="#derechos">Tus derechos</a></li>
+    <li><a href="#procedimiento">Cómo ejercer tus derechos</a></li>
+    <li><a href="#seguridad">Seguridad y conservación</a></li>
+    <li><a href="#vigencia">Vigencia y cambios</a></li>
+  </ol>
+</nav>
+
+<section id="responsable">
+  <h2>1. Responsable del tratamiento</h2>
+  <dl class="legal__datos">
+    <dt>Responsable</dt><dd>{{ legal.RESPONSABLE }}</dd>
+    <dt>Identificación</dt><dd>{{ legal.DOCUMENTO }}</dd>
+    <dt>Dirección</dt><dd>{{ legal.DIRECCION }}, {{ legal.CIUDAD }}, Colombia</dd>
+    <dt>Correo</dt><dd><a href="mailto:{{ legal.CORREO }}">{{ legal.CORREO }}</a></dd>
+    <dt>Teléfono / WhatsApp</dt><dd>{{ legal.TELEFONO }}</dd>
+  </dl>
+  <p>
+    El responsable atiende directamente las consultas y reclamos sobre datos
+    personales por los canales anteriores.
+  </p>
+</section>
+
+<section id="datos">
+  <h2>2. Datos que recogemos</h2>
+  <h3>Clientes</h3>
+  <ul>
+    <li><strong>Identificación y contacto:</strong> nombre o referencia, número de teléfono / WhatsApp y apartamento o dirección de entrega.</li>
+    <li><strong>Pedidos:</strong> productos solicitados, valores, fechas y estado de cada pedido.</li>
+    <li><strong>Pagos y cuenta:</strong> pagos, abonos, método de pago, saldo pendiente de la cuenta acumulada y, si nos los envías, fotos de comprobantes de pago.</li>
+    <li><strong>Conversaciones de WhatsApp:</strong> los mensajes que envías al número del restaurante para hacer pedidos, reportar pagos o hacer consultas.</li>
+    <li><strong>Notas de voz:</strong> si nos envías una nota de voz, la convertimos automáticamente en texto y guardamos solo ese texto, como parte de la conversación. El audio no se almacena (ver secciones 5 y 8).</li>
+  </ul>
+  <h3>Personal del restaurante (usuarios de ZeraGest)</h3>
+  <ul>
+    <li>Nombre, usuario, correo, rol, contraseña (guardada cifrada de forma irreversible; nadie puede leerla) y registro de las operaciones que realiza en el sistema.</li>
+  </ul>
+  <p>
+    <strong>No recogemos datos sensibles</strong> (salud, origen étnico,
+    orientación política o religiosa, datos biométricos) ni datos de tarjetas
+    bancarias. Te pedimos no enviarlos por WhatsApp. Tu voz se usa únicamente
+    para saber qué dijiste: no la analizamos para identificarte, reconocerte ni
+    crear una huella de voz, por lo que no la tratamos como dato biométrico. El servicio no está
+    dirigido a menores de edad; si un menor hace un pedido, se entiende que lo
+    hace con autorización de su representante legal.
+  </p>
+</section>
+
+<section id="finalidades">
+  <h2>3. Para qué usamos tus datos</h2>
+  <ul>
+    <li>Recibir, preparar, entregar y cobrar tus pedidos.</li>
+    <li>Llevar la cuenta acumulada (fiado), registrar pagos y abonos y avisarte de tu saldo.</li>
+    <li>Responder tus mensajes de WhatsApp, incluido el asistente automático que interpreta pedidos y pagos.</li>
+    <li>Pasar a texto tus notas de voz para entender tu pedido o consulta y responderte, igual que si nos hubieras escrito.</li>
+    <li>Enviarte el menú del día y avisos relacionados con tus pedidos.</li>
+    <li>Llevar la contabilidad y los reportes internos del negocio.</li>
+    <li>Cumplir obligaciones legales, contables y tributarias.</li>
+    <li>Proteger la seguridad del sistema y prevenir fraudes o abusos.</li>
+  </ul>
+  <p>No vendemos ni alquilamos tus datos a nadie.</p>
+</section>
+
+<section id="autorizacion">
+  <h2>4. Autorización</h2>
+  <p>
+    Tratamos tus datos con tu autorización previa, expresa e informada. La
+    otorgas cuando, después de recibir el aviso de privacidad, nos escribes por
+    WhatsApp para hacer un pedido o cuando aceptas registrarte como cliente.
+    Puedes revocarla en cualquier momento (ver sección 7), salvo cuando exista
+    un deber legal o contractual de conservar la información, por ejemplo una
+    deuda pendiente o un soporte contable.
+  </p>
+</section>
+
+<section id="terceros">
+  <h2>5. Proveedores y transferencia internacional</h2>
+  <p>
+    Para prestar el servicio nos apoyamos en proveedores que tratan datos por
+    cuenta nuestra (encargados), bajo obligaciones de confidencialidad y
+    seguridad:
+  </p>
+  <ul>
+    <li><strong>WhatsApp (Meta Platforms):</strong> canal por el que recibimos y enviamos mensajes.</li>
+    <li><strong>Anthropic, PBC (Estados Unidos):</strong> servicio de inteligencia artificial que interpreta el texto (incluido el texto de tus notas de voz ya transcritas) y las imágenes de comprobantes que envías por WhatsApp para armar tu pedido o registrar tu pago. No recibe tus audios y no usa tus datos para entrenar sus modelos.</li>
+    <li><strong>Proveedor de servidores en la nube:</strong> aloja la aplicación y la base de datos.</li>
+  </ul>
+  <p>
+    La conversión de tus notas de voz a texto se hace con un programa que
+    funciona dentro de nuestro propio servidor, sin enviar el audio a ningún
+    otro proveedor.
+  </p>
+  <p>
+    Algunos de estos proveedores están fuera de Colombia, lo que implica una
+    transmisión internacional de datos. Al autorizar el tratamiento aceptas
+    esta transmisión, que se hace únicamente para las finalidades de esta
+    política y con proveedores que ofrecen niveles adecuados de protección.
+  </p>
+</section>
+
+<section id="derechos">
+  <h2>6. Tus derechos</h2>
+  <p>Como titular de los datos puedes:</p>
+  <ul>
+    <li>Conocer, actualizar y rectificar tus datos.</li>
+    <li>Pedir prueba de la autorización que nos diste.</li>
+    <li>Saber qué uso le hemos dado a tus datos.</li>
+    <li>Revocar la autorización o pedir que suprimamos tus datos, cuando no exista un deber legal o contractual de conservarlos.</li>
+    <li>Acceder gratis a tus datos.</li>
+    <li>Presentar quejas ante la Superintendencia de Industria y Comercio (SIC) después de haber agotado el trámite con nosotros.</li>
+  </ul>
+</section>
+
+<section id="procedimiento">
+  <h2>7. Cómo ejercer tus derechos</h2>
+  <p>
+    Escríbenos a <a href="mailto:{{ legal.CORREO }}">{{ legal.CORREO }}</a> o al
+    WhatsApp {{ legal.TELEFONO }} indicando tu nombre, tu número de teléfono,
+    qué solicitas y, si aplica, los documentos que lo soporten.
+  </p>
+  <ul>
+    <li><strong>Consultas:</strong> respondemos en máximo <strong>10 días hábiles</strong>, prorrogables por 5 días hábiles más avisándote el motivo.</li>
+    <li><strong>Reclamos</strong> (corrección, actualización, supresión o incumplimiento): respondemos en máximo <strong>15 días hábiles</strong>, prorrogables por 8 días hábiles más avisándote el motivo. Si el reclamo está incompleto, te pediremos completarlo dentro de los 5 días siguientes.</li>
+  </ul>
+</section>
+
+<section id="seguridad">
+  <h2>8. Seguridad y conservación</h2>
+  <p>
+    Protegemos la información con conexión cifrada (HTTPS), contraseñas
+    cifradas, acceso restringido por rol, bloqueo de la base de datos al
+    acceso externo y copias de seguridad. Ningún sistema es infalible, pero
+    aplicamos medidas razonables para evitar pérdida, consulta o uso no
+    autorizado.
+  </p>
+  <p>
+    Conservamos los datos mientras seas cliente y durante el tiempo que exijan
+    las normas contables y tributarias. Los registros con historial de pagos
+    no se borran, sino que se inactivan, para mantener la contabilidad íntegra.
+  </p>
+  <p>
+    Las notas de voz no se guardan: el archivo de audio se usa solo para
+    convertirlo en texto y se borra automáticamente de nuestro servidor a los
+    pocos minutos de recibirlo. El texto resultante se conserva como cualquier
+    otro mensaje de la conversación. La conversión automática puede tener
+    errores; por eso, antes de registrar un pedido siempre te mostramos el
+    resumen para que lo confirmes.
+  </p>
+</section>
+
+<section id="vigencia">
+  <h2>9. Vigencia y cambios</h2>
+  <p>
+    Esta política rige desde el {{ legal.VIGENCIA|date:"j \d\e F \d\e Y" }}.
+    Si la cambiamos de forma importante te lo informaremos por los canales
+    habituales antes de aplicar el cambio. Las bases de datos estarán vigentes
+    mientras el negocio desarrolle su actividad.
+  </p>
+</section>
+{% endblock %}

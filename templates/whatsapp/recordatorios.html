@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% load i18n dinero whatsapp_tags %}
+
+{% block contenido %}
+{% url 'whatsapp:mensaje_list' as url_volver %}
+{% include "partials/_volver.html" with volver_url=url_volver volver_texto=_("Volver a WhatsApp") %}
+
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__texto">
+    <h1>{% trans "Recordar saldos" %}</h1>
+    <p class="texto-2">{% trans "Escríbeles por WhatsApp a los clientes que deben, sin hacerlo uno por uno." %}</p>
+  </div>
+</div>
+
+{% if not envio_activo %}
+<p class="aviso-linea" role="status">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+  <span>{% trans "El WhatsApp del bot está desconectado: puedes revisar la lista, pero no enviar." %}</span>
+</p>
+{% endif %}
+
+<p class="aviso-linea">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
+  <span>{% blocktranslate with d=dias_entre m=max_lote %}Para cuidar el número del restaurante: a cada cliente se le recuerda como máximo cada {{ d }} días, y van hasta {{ m }} clientes por envío. Se usa el número con el que el cliente ya escribió; si nunca ha escrito, su teléfono registrado.{% endblocktranslate %}</span>
+</p>
+
+<form method="post" class="tarjeta" style="margin-bottom: var(--espacio-5)" data-una-vez>
+  {% csrf_token %}
+  <input type="hidden" name="accion" value="automatico">
+  <div class="tarjeta__titulo">{% trans "Recordatorio automático a cuentas acumuladas" %}</div>
+  <div class="tarjeta__cuerpo form">
+    <div class="campo campo--switch">
+      <label class="switch">
+        <input type="checkbox" name="auto_activo" id="id_auto_activo" {% if auto.activo %}checked{% endif %}>
+        <span class="switch__track" aria-hidden="true"></span>
+      </label>
+      <span>
+        <label class="campo__label" for="id_auto_activo">{% trans "Enviar solo los días 1 y 15 de cada mes" %}</label>
+        <span class="campo__ayuda">
+          {% blocktranslate count n=auto_n_clientes %}Desde las 9:00 a.m., a los clientes con cuenta acumulada y saldo (hoy: {{ n }} cliente). Se envían de a pocos para cuidar el número.{% plural %}Desde las 9:00 a.m., a los clientes con cuenta acumulada y saldo (hoy: {{ n }} clientes). Se envían de a pocos para cuidar el número.{% endblocktranslate %}
+          {% if auto.activo %}{% blocktranslate with f=auto_proxima|date:"d/m/Y" %}Próximo envío: {{ f }}.{% endblocktranslate %}{% endif %}
+        </span>
+      </span>
+    </div>
+    <div class="campo">
+      <label class="campo__label" for="id_auto_cuerpo">{% trans "Texto del recordatorio automático" %}</label>
+      <textarea id="id_auto_cuerpo" name="auto_cuerpo" rows="4" class="control">{{ auto_cuerpo }}</textarea>
+      <span class="campo__ayuda">{% blocktranslate %}Puedes usar {nombre}, {saldo} y {negocio}: se reemplazan por los datos de cada cliente. Arriba siempre va «🧾 Recordatorio de saldo».{% endblocktranslate %}</span>
+    </div>
+    {% if not envio_activo %}<p class="texto-3">{% trans "Si el WhatsApp del bot está desconectado, estos mensajes no se envían." %}</p>{% endif %}
+    <div class="form__acciones">
+      <button type="submit" class="btn btn--primario">{% trans "Guardar" %}</button>
+    </div>
+  </div>
+</form>
+
+{% if clientes %}
+<form method="post" data-una-vez data-recordatorios data-envio-activo="{{ envio_activo|yesno:'1,0' }}">
+  {% csrf_token %}
+  <div class="rejilla-2 recordatorios">
+    <div class="tarjeta">
+      <div class="tarjeta__titulo">{% trans "Mensaje" %}</div>
+      <div class="tarjeta__cuerpo form">
+        <div class="campo">
+          <label class="campo__label" for="id_cuerpo">{% trans "Texto del recordatorio" %}</label>
+          <textarea id="id_cuerpo" name="cuerpo" rows="6" class="control" data-recordatorio-cuerpo>{{ cuerpo }}</textarea>
+          <span class="campo__ayuda">{% blocktranslate %}Puedes usar {nombre}, {saldo} y {negocio}: se reemplazan por los datos de cada cliente. Arriba siempre va «🧾 Recordatorio de saldo».{% endblocktranslate %}</span>
+        </div>
+        {% if vista_previa %}
+        <div class="campo">
+          <span class="campo__label">{% blocktranslate with n=ejemplo.nombre_o_referencia %}Así le llega a {{ n }}{% endblocktranslate %}</span>
+          <div class="chat recordatorios__previa">
+            <div class="chat__linea chat__linea--saliente">
+              <div class="chat__burbuja" data-recordatorio-previa
+                   data-nombre="{{ ejemplo.nombre_o_referencia }}" data-saldo="{% dinero ejemplo.saldo_pendiente %}" data-negocio="{{ negocio }}">{{ vista_previa|formato_wa }}</div>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="tabla-envoltura">
+      <div class="tarjeta__titulo">
+        {% blocktranslate count n=clientes|length %}{{ n }} cliente con saldo{% plural %}{{ n }} clientes con saldo{% endblocktranslate %}
+        <span class="acciones-fila">
+          <button type="button" class="btn btn--sm" data-recordatorio-todos>{% trans "Todos" %}</button>
+          <button type="button" class="btn btn--sm" data-recordatorio-ninguno>{% trans "Ninguno" %}</button>
+        </span>
+      </div>
+      <div class="tabla-scroll">
+        <table class="tabla tabla--tarjetas">
+          <thead>
+            <tr>
+              <th scope="col"><span class="solo-lectores">{% trans "Elegir" %}</span></th>
+              <th scope="col">{% trans "Cliente" %}</th>
+              <th scope="col" class="num">{% trans "Saldo" %}</th>
+              <th scope="col">{% trans "WhatsApp" %}</th>
+              <th scope="col">{% trans "Último aviso" %}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in clientes %}
+            <tr>
+              <td class="acciones" data-label="{% trans 'Enviar' %}">
+                <input type="checkbox" name="cliente" value="{{ c.pk }}" class="recordatorios__check"
+                       aria-label="{% blocktranslate with n=c.nombre_o_referencia %}Recordarle a {{ n }}{% endblocktranslate %}"
+                       {% if c.puede_recordar %}checked{% else %}disabled{% endif %}>
+              </td>
+              <td class="celda-titulo"><a href="{% url 'clientes:cliente_detail' c.pk %}">{{ c.nombre_o_referencia }}</a></td>
+              <td class="num dinero-debe" data-label="{% trans 'Saldo' %}">{% dinero c.saldo_pendiente %}</td>
+              <td class="texto-2" data-label="{% trans 'WhatsApp' %}">{{ c.numero_wa_destino|default:_("Sin número") }}</td>
+              <td class="texto-2" data-label="{% trans 'Último aviso' %}">
+                {% if c.ultimo_recordatorio %}{{ c.ultimo_recordatorio|date:"d/m/Y H:i" }}{% else %}—{% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="form__acciones" style="margin-top: var(--espacio-5)">
+    <button type="submit" class="btn btn--primario" {% if not envio_activo or not n_disponibles %}disabled{% endif %}
+            data-recordatorio-enviar>
+      <span>{% trans "Enviar recordatorio" %} (<span data-recordatorio-n>{{ n_disponibles }}</span>)</span>
+    </button>
+  </div>
+</form>
+{% else %}
+<div class="tabla-envoltura">
+  <div class="vacio">
+    <p class="vacio__titulo">{% trans "Nadie debe nada" %}</p>
+    <p class="texto-2">{% trans "No hay clientes activos con saldo pendiente." %}</p>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    var form = document.querySelector("[data-recordatorios]");
+    if (!form) return;
+    var checks = Array.prototype.slice.call(form.querySelectorAll(".recordatorios__check:not(:disabled)"));
+    var n = form.querySelector("[data-recordatorio-n]");
+    var enviar = form.querySelector("[data-recordatorio-enviar]");
+    var habilitado = form.dataset.envioActivo === "1";
+    function contar() {
+      var marcados = checks.filter(function (c) { return c.checked; }).length;
+      n.textContent = marcados;
+      enviar.disabled = !habilitado || marcados === 0;
+    }
+    form.addEventListener("change", contar);
+    form.querySelector("[data-recordatorio-todos]").addEventListener("click", function () { checks.forEach(function (c) { c.checked = true; }); contar(); });
+    form.querySelector("[data-recordatorio-ninguno]").addEventListener("click", function () { checks.forEach(function (c) { c.checked = false; }); contar(); });
+
+    // Vista previa en vivo: mismas reglas que el servidor (reemplaza las tres
+    // llaves y aplica *negrita*/_cursiva_ de WhatsApp sobre texto escapado).
+    var cuerpo = form.querySelector("[data-recordatorio-cuerpo]");
+    var previa = form.querySelector("[data-recordatorio-previa]");
+    if (!cuerpo || !previa) return;
+    var encabezado = "🧾 *Recordatorio de saldo*";
+    function escapar(s) { var d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+    function formato(s) {
+      return s.replace(/(^|[^\w*])\*(?=\S)([^*\n]+?)(?<=\S)\*(?![\w*])/g, "$1<strong>$2</strong>")
+              .replace(/(^|[^\w_])_(?=\S)([^_\n]+?)(?<=\S)_(?![\w_])/g, "$1<em>$2</em>")
+              .replace(/\n/g, "<br>");
+    }
+    cuerpo.addEventListener("input", function () {
+      var t = cuerpo.value.trim()
+        .split("{nombre}").join(previa.dataset.nombre)
+        .split("{saldo}").join(previa.dataset.saldo)
+        .split("{negocio}").join(previa.dataset.negocio);
+      previa.innerHTML = formato(escapar(encabezado + "\n\n" + t));
+    });
+  })();
+</script>
+{% endblock %}

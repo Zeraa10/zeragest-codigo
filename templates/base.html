@@ -1,0 +1,42 @@
+{% load static i18n %}
+{% get_current_language as LANGUAGE_CODE %}
+<!doctype html>
+<html lang="{{ LANGUAGE_CODE|default:'es' }}" data-tema="{{ pref_tema|default:'indigo' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="{% if pref_tema_oscuro %}dark{% else %}light{% endif %}">
+  <title>{% block title %}{{ titulo_seccion|default:"ZeraGest" }} · ZeraGest{% endblock %}</title>
+  {% include "partials/_iconos_head.html" %}
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'css/layout.css' %}">
+  <link rel="stylesheet" href="{% static 'css/components.css' %}">
+  <link rel="stylesheet" href="{% static 'css/legal.css' %}">
+</head>
+<body>
+  <a class="saltar-al-contenido" href="#contenido-principal">{% trans "Saltar al contenido" %}</a>
+
+  <div class="app">
+    {% include "partials/_sidebar.html" %}
+    <div class="overlay" data-drawer-overlay></div>
+    {% include "partials/_topbar.html" %}
+
+    <main class="main" id="contenido-principal" tabindex="-1">
+      <div class="contenido {% block contenido_ancho %}{% endblock %}">
+        {% include "partials/_messages.html" %}
+        {% block contenido %}{% endblock %}
+        <footer class="pie-legal">
+          <span>© {% now "Y" %} ZeraGest</span>
+          <a href="{% url 'legal:privacidad' %}">{% trans "Privacidad" %}</a>
+          <a href="{% url 'legal:terminos' %}">{% trans "Términos de uso" %}</a>
+          <a href="{% url 'legal:cookies' %}">{% trans "Cookies" %}</a>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="{% static 'js/main.js' %}" defer></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

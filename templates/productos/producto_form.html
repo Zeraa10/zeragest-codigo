@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block contenido_ancho %}contenido--lectura{% endblock %}
+
+{% block contenido %}
+{% url 'productos:producto_list' as url_volver %}
+{% include "partials/_volver.html" with volver_url=url_volver volver_texto=_("Volver a Productos") %}
+<p class="migas">
+  <a href="{% url 'productos:producto_list' %}">{% trans "Productos" %}</a> /
+  {% if modo == 'editar' %}<a href="{% url 'productos:producto_detail' form.instance.pk %}">{{ form.instance.nombre }}</a> / {% trans "Editar" %}{% else %}{% trans "Nuevo" %}{% endif %}
+</p>
+
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__texto">
+    <h1>{% if modo == 'editar' %}{% trans "Editar producto" %}{% else %}{% trans "Nuevo producto" %}{% endif %}</h1>
+  </div>
+</div>
+
+<div class="tarjeta">
+  <div class="tarjeta__cuerpo">
+    <form method="post" class="form" data-una-vez novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="form__no-campo" role="alert">
+          {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+        </div>
+      {% endif %}
+
+      {% include "partials/_form_field.html" with field=form.categoria %}
+      {% include "partials/_form_field.html" with field=form.nombre %}
+      {% include "partials/_form_field.html" with field=form.precio %}
+
+      <div class="campo campo--switch {% if form.disponible.errors %}campo--error{% endif %}">
+        <label class="switch">
+          <input type="checkbox" name="{{ form.disponible.html_name }}"
+                 id="{{ form.disponible.id_for_label }}"
+                 {% if form.disponible.value %}checked{% endif %}>
+          <span class="switch__track" aria-hidden="true"></span>
+        </label>
+        <span>
+          <span class="campo__label">{% trans "Disponible para la venta" %}</span>
+          <span class="campo__ayuda">{% trans "Si está apagado, el producto no se puede agregar a pedidos." %}</span>
+          {% for error in form.disponible.errors %}<span class="campo__msg" role="alert">{{ error }}</span>{% endfor %}
+        </span>
+      </div>
+
+      {% include "partials/_form_field.html" with field=form.descripcion %}
+
+      <div class="form__acciones">
+        <button type="submit" class="btn btn--primario">
+          {% if modo == 'editar' %}{% trans "Guardar cambios" %}{% else %}{% trans "Crear producto" %}{% endif %}
+        </button>
+        <a class="btn" href="{% url 'productos:producto_list' %}">{% trans "Cancelar" %}</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

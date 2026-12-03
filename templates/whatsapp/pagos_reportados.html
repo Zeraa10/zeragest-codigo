@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% load i18n widget_tweaks %}
+
+{% block contenido %}
+{% url 'whatsapp:mensaje_list' as url_volver %}
+{% include "partials/_volver.html" with volver_url=url_volver volver_texto=_("Volver a WhatsApp") %}
+
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__texto">
+    <h1>{% trans "Pagos reportados" %}</h1>
+    <p class="texto-2">{% trans "Clientes que avisaron por chat que ya pagaron. Verifica antes de registrar el pago. Si pagaron de más, el sobrante se abona a su cuenta acumulada." %}</p>
+  </div>
+</div>
+
+<div class="chips" style="margin-bottom: var(--espacio-4)">
+  <a class="chip {% if ver == 'pendiente' %}chip--activo{% endif %}" href="?ver=pendiente">
+    {% trans "Pendientes" %} {% if total_pendientes %}<span class="chip__n">{{ total_pendientes }}</span>{% endif %}
+  </a>
+  <a class="chip {% if ver == 'verificado' %}chip--activo{% endif %}" href="?ver=verificado">{% trans "Verificados" %}</a>
+  <a class="chip {% if ver == 'rechazado' %}chip--activo{% endif %}" href="?ver=rechazado">{% trans "Rechazados" %}</a>
+  <a class="chip {% if ver == 'por_cobrar' %}chip--activo{% endif %}" href="?ver=por_cobrar">{% trans "Pedidos por cobrar" %}</a>
+</div>
+
+{% if ver == 'por_cobrar' %}
+<p class="texto-2" style="margin-bottom: var(--espacio-4)">{% trans "Pedidos del bot que aún tienen saldo, con el medio de pago que eligió el cliente (útil para cobrar los de efectivo al entregar)." %}</p>
+{% if por_cobrar %}
+<div class="tabla-envoltura"><div class="tabla-scroll">
+  <table class="tabla">
+    <thead>
+      <tr>
+        <th scope="col">#</th>
+        <th scope="col">{% trans "Cliente" %}</th>
+        <th scope="col">{% trans "Fecha" %}</th>
+        <th scope="col" class="num">{% trans "Saldo" %}</th>
+        <th scope="col">{% trans "Pagará con" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in por_cobrar %}
+      <tr>
+        <td><a class="ref-codigo" href="{% url 'pedidos:pedido_detail' p.pk %}">#{{ p.id }}</a></td>
+        <td>{{ p.cliente.nombre_o_referencia }}</td>
+        <td class="texto-2 nowrap">{{ p.fecha|date:"d/m H:i" }}</td>
+        <td class="num">${{ p.saldo|floatformat:0 }}</td>
+        <td>{% if p.metodo_pago %}{{ p.metodo_pago.nombre }}{% else %}<span class="texto-3">{% trans "Sin definir" %}</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% else %}
+<p class="texto-3">{% trans "No hay pedidos del bot pendientes de cobro." %}</p>
+{% endif %}
+{% else %}
+
+<div class="apilar" style="max-width:760px">
+  {% for fila in filas %}
+  <div class="tarjeta"><div class="tarjeta__cuerpo apilar">
+    <div class="rango-campo" style="justify-content:space-between; align-items:flex-start;">
+      <div>
+        <strong>{{ fila.cliente.nombre_o_referencia|default:fila.pago.conversacion.numero }}</strong>
+        <span class="texto-3"> · {{ fila.pago.conversacion.numero }} · {{ fila.pago.creado_en|date:"d/m/Y H:i" }}</span>
+      </div>
+      <span class="badge badge--{% if fila.pago.estado == 'verificado' %}exito{% elif fila.pago.estado == 'rechazado' %}error{% else %}aviso{% endif %}">
+        {{ fila.pago.get_estado_display }}
+      </span>
+    </div>
+
+    <p class="texto-2">
+      {% if fila.pago.valor %}{% trans "Valor reportado" %}: <strong>${{ fila.pago.valor }}</strong>{% else %}{% trans "No dijo el valor exacto." %}{% endif %}
+      {% if fila.pago.metodo_texto %} · {% trans "Método" %}: {{ fila.pago.metodo_texto }}{% endif %}
+      {% if fila.pedido %} · {% blocktranslate with n=fila.pedido.id %}pedido #{{ n }}{% endblocktranslate %}{% endif %}
+      {% if fila.pedido.metodo_pago %} · {% blocktranslate with m=fila.pedido.metodo_pago.nombre %}al pedir eligió {{ m }}{% endblocktranslate %}{% endif %}
+    </p>
+    {% if fila.pago.mensaje_cliente %}<p class="texto-3">"{{ fila.pago.mensaje_cliente }}"</p>{% endif %}
+    {% if fila.pago.es_comprobante_imagen and fila.pago.estado == 'pendiente' %}
+    <p class="texto-3">{% if fila.pago.valor %}{% trans "Valor leído del comprobante por la IA: compáralo con la imagen en el chat antes de verificar." %}{% else %}{% trans "No se pudo leer el valor: abre el chat, revisa el comprobante y escribe su valor." %}{% endif %}
+      <a href="{% url 'whatsapp:conversacion_panel' fila.pago.conversacion.numero %}">{% trans "Ver chat" %}</a></p>
+    {% endif %}
+    {% if fila.pago.sobrante %}
+    <p><span class="badge badge--aviso">{% blocktranslate with v=fila.pago.sobrante %}Sobrante sin aplicar: ${{ v }}{% endblocktranslate %}</span>
+      <span class="texto-3">{% trans "Devolver o resolver a mano." %}</span></p>
+    {% endif %}
+
+    {% if fila.pago.estado == 'pendiente' %}
+      {% if fila.cliente %}
+      <form method="post" action="{% url 'whatsapp:pago_reportado_verificar' fila.pago.pk %}" class="apilar">
+        {% csrf_token %}
+        <div class="rejilla-2">
+          {% include "partials/_form_field.html" with field=fila.form.metodo_pago %}
+          {% include "partials/_form_field.html" with field=fila.form.valor %}
+        </div>
+        {% include "partials/_form_field.html" with field=fila.form.pedido %}
+        {% include "partials/_form_field.html" with field=fila.form.nota %}
+        <div class="form__acciones">
+          <button type="submit" class="btn btn--primario btn--sm">{% trans "Verificar y registrar" %}</button>
+        </div>
+      </form>
+      {% else %}
+      <p class="texto-3"><span class="badge badge--neutro">{% trans "Sin cliente identificado" %}</span> {% trans "Regístralo manualmente desde Pagos una vez sepas quién es." %}</p>
+      {% endif %}
+      <form method="post" action="{% url 'whatsapp:pago_reportado_rechazar' fila.pago.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn--sm btn--peligro-sutil">{% trans "Rechazar" %}</button>
+      </form>
+    {% elif fila.pago.nota_verificacion %}
+      <p class="texto-3">{% trans "Nota" %}: {{ fila.pago.nota_verificacion }}</p>
+    {% endif %}
+  </div></div>
+  {% empty %}
+  <p class="texto-3">{% trans "No hay pagos reportados en este filtro." %}</p>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

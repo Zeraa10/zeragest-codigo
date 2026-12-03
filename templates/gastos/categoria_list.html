@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block contenido %}
+{% url 'gastos:gasto_list' as url_volver %}
+{% include "partials/_volver.html" with volver_url=url_volver volver_texto=_("Volver a Gastos") %}
+<p class="migas"><a href="{% url 'gastos:gasto_list' %}">{% trans "Gastos" %}</a> / {% trans "Categorías" %}</p>
+
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__texto">
+    <h1>{% trans "Categorías de gasto" %}</h1>
+    <p class="texto-2">{% trans "Son las mismas de tu Excel de cuentas. El detalle de cada gasto va en el concepto." %}</p>
+  </div>
+</div>
+
+<div class="rejilla-2">
+  <div class="tabla-envoltura">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th scope="col">{% trans "Nombre" %}</th>
+          <th scope="col">{% trans "Descripción" %}</th>
+          <th scope="col" class="acciones">{% trans "Acción" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in categorias %}
+        <tr>
+          <td>
+            {{ c.nombre }}
+            {% if c.nombre not in nombres_fijos %}<span class="badge badge--neutro">{% trans "No se usa" %}</span>{% endif %}
+          </td>
+          <td class="texto-2">{{ c.descripcion|default:"—"|truncatechars:80 }}</td>
+          <td class="acciones">
+            <a class="btn btn--sm" href="{% url 'gastos:categoria_editar' c.pk %}">{% trans "Editar" %}</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3" class="texto-2">{% trans "Aún no hay categorías de gasto." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tarjeta">
+    <div class="tarjeta__titulo">{% trans "Cómo se usan" %}</div>
+    <div class="tarjeta__cuerpo">
+      <ul class="lista-ayuda">
+        {% for nombre, descripcion in fijas %}
+        <li><strong>{{ nombre }}</strong> — {{ descripcion }}</li>
+        {% endfor %}
+      </ul>
+      {% if faltan %}
+      <p class="campo__ayuda">{% blocktranslate with f=faltan|join:", " %}Faltan por crear: {{ f }}.{% endblocktranslate %}</p>
+      <form method="post" action="{% url 'gastos:categoria_crear' %}" data-una-vez>
+        {% csrf_token %}
+        <button type="submit" class="btn btn--primario">{% trans "Crear las categorías que faltan" %}</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

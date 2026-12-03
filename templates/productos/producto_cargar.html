@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% load i18n dinero %}
+
+{% block contenido %}
+{% url 'productos:producto_list' as url_volver %}
+{% include "partials/_volver.html" with volver_url=url_volver volver_texto=_("Volver a Productos") %}
+<p class="migas"><a href="{% url 'productos:producto_list' %}">{% trans "Productos" %}</a> / {% trans "Cargar desde Excel" %}</p>
+
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__texto">
+    <h1>{% trans "Cargar productos desde Excel" %}</h1>
+    <p class="texto-2">{% trans "Sube todos tus productos de una vez. Si un producto ya existe, solo se actualiza su precio; no se borra nada." %}</p>
+  </div>
+  <div class="pagina-encabezado__acciones">
+    <a class="btn" href="{% url 'productos:producto_plantilla' %}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+      {% trans "Descargar plantilla" %}
+    </a>
+  </div>
+</div>
+
+<div class="reportes-secciones">
+{% if previa %}
+  <div class="tarjeta">
+    <div class="tarjeta__titulo">
+      {% trans "Revisa antes de cargar" %}
+      <span class="texto-2 texto-sm">{{ previa.archivo }}</span>
+    </div>
+    <div class="tarjeta__cuerpo historico-previa">
+      {% if previa.errores %}
+        <div class="form__no-campo" role="alert">
+          <strong>{% trans "El Excel tiene errores. Corrígelos y vuelve a subirlo:" %}</strong>
+          <ul>{% for e in previa.errores %}<li>{{ e }}</li>{% endfor %}</ul>
+        </div>
+      {% endif %}
+
+      <section class="historico-bloque">
+        <h2 class="historico-bloque__titulo">{% trans "Resumen" %}</h2>
+        <p class="historico-bloque__ayuda">
+          {% blocktranslate with t=resumen.total n=resumen.nuevos a=resumen.actualizados %}{{ t }} productos: {{ n }} nuevos y {{ a }} que ya existían (se actualiza su precio).{% endblocktranslate %}
+          {% if resumen.categorias_nuevas %}{% blocktranslate with c=resumen.categorias_nuevas|join:", " %}Categorías nuevas: {{ c }}.{% endblocktranslate %}{% endif %}
+        </p>
+      </section>
+
+      <section class="historico-bloque">
+        <h2 class="historico-bloque__titulo">{% trans "Productos" %}</h2>
+        <div class="tabla-scroll">
+          <table class="tabla tabla--tarjetas">
+            <thead>
+              <tr>
+                <th scope="col">{% trans "Producto" %}</th>
+                <th scope="col">{% trans "Categoría" %}</th>
+                <th scope="col" class="num">{% trans "Precio" %}</th>
+                <th scope="col"><span class="solo-lectores">{% trans "Estado" %}</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for categoria, nombre, precio, descripcion, accion in previa.filas %}
+              <tr>
+                <td class="celda-titulo">{{ nombre }}{% if descripcion %}<br><span class="texto-2 texto-sm">{{ descripcion }}</span>{% endif %}</td>
+                <td data-label="{% trans 'Categoría' %}">{{ categoria }}</td>
+                <td class="num" data-label="{% trans 'Precio' %}">{% dinero precio %}</td>
+                <td>{% if accion == 'nuevo' %}<span class="badge badge--exito">{% trans "Nuevo" %}</span>{% else %}<span class="badge badge--neutro">{% trans "Se actualiza" %}</span>{% endif %}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <form method="post" class="form__acciones historico-previa__acciones" data-una-vez>
+        {% csrf_token %}
+        {% if not previa.errores %}
+          <button type="submit" name="accion" value="confirmar" class="btn btn--primario">{% trans "Cargar productos" %}</button>
+        {% endif %}
+        <button type="submit" name="accion" value="descartar" class="btn">{% trans "Descartar" %}</button>
+      </form>
+    </div>
+  </div>
+{% else %}
+  <div class="tarjeta">
+    <div class="tarjeta__cuerpo">
+      <form method="post" enctype="multipart/form-data" class="form" data-una-vez novalidate>
+        {% csrf_token %}
+        {% include "partials/_form_field.html" with field=form.archivo %}
+        <p class="campo__ayuda">{% trans "La plantilla trae los productos actuales: puedes descargarla, cambiar precios o agregar filas y volver a subirla." %}</p>
+        <div class="form__acciones">
+          <button type="submit" class="btn btn--primario">{% trans "Revisar Excel" %}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endif %}
+</div>
+{% endblock %}

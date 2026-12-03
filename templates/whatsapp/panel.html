@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% load i18n whatsapp_tags %}
+
+{% block contenido_ancho %}contenido--ancho{% endblock %}
+
+{% block contenido %}
+{% if bot_apagado %}
+<p class="aviso-linea" role="status">
+  <span>✋ {% trans "El bot está apagado: los mensajes se responden a mano." %}</span>
+  <a href="{% url 'whatsapp:metricas' %}">{% trans "Encenderlo" %}</a>
+</p>
+{% endif %}
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__texto">
+    <h1>WhatsApp</h1>
+    <p class="texto-2">
+      {% if total_espera %}
+        {% blocktranslate count n=total_espera %}{{ n }} conversación esperando a una persona{% plural %}{{ n }} conversaciones esperando a una persona{% endblocktranslate %}
+      {% elif total_pendientes %}
+        {% blocktranslate count n=total_pendientes %}{{ n }} conversación con mensajes por atender{% plural %}{{ n }} conversaciones con mensajes por atender{% endblocktranslate %}
+      {% else %}
+        {% trans "Todo al día." %}
+      {% endif %}
+    </p>
+    {% if total_pendientes %}
+    <form method="post" action="{% url 'whatsapp:conversacion_marcar_atendidas' %}" class="wa__marcar-atendidas" data-una-vez>
+      {% csrf_token %}
+      <button type="submit" class="btn btn--sm">✓ {% trans "Marcar todo como atendido" %}</button>
+    </form>
+    {% endif %}
+  </div>
+  <div class="pagina-encabezado__acciones">
+    <a class="btn btn--primario" href="{% url 'whatsapp:menu_dia' %}">🍽️ {% trans "Menú de hoy" %}</a>
+    <a class="btn" href="{% url 'whatsapp:agotados' %}">🥣 {% trans "Se acabó hoy" %}</a>
+    <a class="btn" href="{% url 'whatsapp:pagos_reportados' %}">
+      💳 {% trans "Pagos reportados" %}
+      {% if total_pagos_pendientes %}<span class="chip__n">{{ total_pagos_pendientes }}</span>{% endif %}
+    </a>
+    <a class="btn" href="{% url 'whatsapp:metricas' %}">📊 {% trans "Métricas" %}</a>
+    <a class="btn" href="{% url 'whatsapp:recordatorios' %}">🧾 {% trans "Recordar saldos" %}</a>
+  </div>
+</div>
+
+<div class="wa {% if hay_seleccion %}wa--con-seleccion{% endif %}" data-wa-panel>
+  <aside class="wa__lista">
+    <form method="get" class="wa__filtros" role="search">
+      <div class="chips">
+        <a class="chip {% if not ver %}chip--activo{% endif %}" href="?{% if q %}q={{ q|urlencode }}{% endif %}">{% trans "Todas" %}</a>
+        <a class="chip {% if ver == 'espera_humano' %}chip--activo{% endif %}" href="?ver=espera_humano{% if q %}&q={{ q|urlencode }}{% endif %}">
+          {% trans "Espera humano" %} {% if total_espera %}<span class="chip__n">{{ total_espera }}</span>{% endif %}
+        </a>
+        <a class="chip {% if ver == 'pendientes' %}chip--activo{% endif %}" href="?ver=pendientes{% if q %}&q={{ q|urlencode }}{% endif %}">
+          {% trans "Por atender" %} {% if total_pendientes %}<span class="chip__n">{{ total_pendientes }}</span>{% endif %}
+        </a>
+      </div>
+      <label class="buscador">
+        <span class="solo-lectores">{% trans "Buscar" %}</span>
+        <svg class="buscador__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="search" name="q" value="{{ q }}" placeholder="{% trans 'Número o cliente…' %}" class="control">
+      </label>
+      {% if ver %}<input type="hidden" name="ver" value="{{ ver }}">{% endif %}
+      <noscript><button type="submit" class="btn btn--sm">{% trans "Buscar" %}</button></noscript>
+    </form>
+
+    <ul class="wa__convs">
+      {% for c in conversaciones %}
+      <li>
+        <a class="wa__conv {% if c.numero == seleccion %}is-activa{% endif %}"
+           href="{% url 'whatsapp:conversacion_panel' c.numero %}"
+           data-wa-conv data-wa-numero="{{ c.numero }}"
+           data-wa-url="{% url 'whatsapp:conversacion_panel' c.numero %}?panel=1">
+          <span class="wa__conv-fila">
+            <span class="wa__conv-nombre">
+              {% if c.cliente %}{{ c.cliente.nombre_o_referencia }}{% if c.contacto %} · {{ c.contacto }}{% endif %}{% elif c.contacto %}{{ c.contacto }}{% else %}{{ c.numero }}{% endif %}
+            </span>
+            <span class="wa__conv-hora">{{ c.fecha|date:"d/m H:i" }}</span>
+          </span>
+          <span class="wa__conv-fila">
+            <span class="wa__conv-extracto">{{ c.ultimo.extracto|sin_formato_wa }}</span>
+            <span class="wa__conv-marcas">
+              {% if c.pendientes %}<span class="chip__n" title="{% trans 'mensajes por atender' %}">{{ c.pendientes }}</span>{% endif %}
+              <span class="wa__estado" aria-label="{{ c.estado_label }}" title="{{ c.estado_label }}">{{ c.icono }}</span>
+            </span>
+          </span>
+        </a>
+      </li>
+      {% empty %}
+      <li class="wa__lista-vacia">
+        {% if q or ver %}{% trans "Ninguna conversación coincide." %}{% else %}{% trans "Aún no hay conversaciones de WhatsApp." %}{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </aside>
+
+  <section class="wa__hilo" data-wa-host aria-live="polite">
+    {% if hay_seleccion %}
+      {% include "whatsapp/_panel_conversacion.html" %}
+    {% else %}
+      <div class="wa__placeholder">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.38 8.38 0 0 1-4-1L3 21l1.5-5.5a8.38 8.38 0 0 1-1-4A8.5 8.5 0 0 1 21 11.5z"/></svg>
+        <p>{% trans "Elige una conversación de la lista para ver el chat." %}</p>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

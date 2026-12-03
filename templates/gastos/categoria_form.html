@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block contenido_ancho %}contenido--lectura{% endblock %}
+
+{% block contenido %}
+{% url 'gastos:categoria_list' as url_volver %}
+{% include "partials/_volver.html" with volver_url=url_volver volver_texto=_("Volver a Categorías de gasto") %}
+<p class="migas"><a href="{% url 'gastos:categoria_list' %}">{% trans "Categorías de gasto" %}</a> / {% trans "Editar" %}</p>
+
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__texto"><h1>{% trans "Editar categoría" %}</h1></div>
+</div>
+
+<div class="tarjeta">
+  <div class="tarjeta__cuerpo">
+    <form method="post" class="form" data-una-vez novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="form__no-campo" role="alert">
+          {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+        </div>
+      {% endif %}
+      {% include "partials/_form_field.html" with field=form.nombre %}
+      {% include "partials/_form_field.html" with field=form.descripcion %}
+      <div class="form__acciones">
+        <button type="submit" class="btn btn--primario">{% trans "Guardar cambios" %}</button>
+        <a class="btn" href="{% url 'gastos:categoria_list' %}">{% trans "Cancelar" %}</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block contenido %}
+{% url 'productos:producto_list' as url_volver %}
+{% include "partials/_volver.html" with volver_url=url_volver volver_texto=_("Volver a Productos") %}
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__texto">
+    <h1>{% trans "Categorías" %}</h1>
+    <p class="texto-2">{% trans "Agrupan los productos de la carta." %}</p>
+  </div>
+  <div class="pagina-encabezado__acciones">
+    <a class="btn" href="{% url 'productos:producto_list' %}">{% trans "Productos" %}</a>
+    <a class="btn btn--primario" href="{% url 'productos:categoria_crear' %}">{% trans "+ Nueva categoría" %}</a>
+  </div>
+</div>
+
+<div class="barra-listado">
+  <div class="chips">
+    <a class="chip {% if mostrar != 'todos' %}chip--activo{% endif %}" href="?mostrar=activos">{% trans "Activas" %}</a>
+    <a class="chip {% if mostrar == 'todos' %}chip--activo{% endif %}" href="?mostrar=todos">{% trans "Todas" %}</a>
+  </div>
+</div>
+
+<div class="tabla-envoltura">
+  {% if categorias %}
+  <div class="tabla-scroll">
+    <table class="tabla tabla--tarjetas">
+      <thead>
+        <tr>
+          <th scope="col">{% trans "Nombre" %}</th>
+          <th scope="col">{% trans "Descripción" %}</th>
+          <th scope="col" class="num">{% trans "Productos activos" %}</th>
+          <th scope="col">{% trans "Estado" %}</th>
+          <th scope="col" class="acciones">{% trans "Acciones" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in categorias %}
+        <tr>
+          <td class="celda-titulo">{{ c.nombre }}</td>
+          <td class="texto-2" data-label="{% trans 'Descripción' %}">{{ c.descripcion|default:"—"|truncatechars:60 }}</td>
+          <td class="num" data-label="{% trans 'Productos activos' %}">{{ c.num_productos }}</td>
+          <td data-label="{% trans 'Estado' %}">
+            {% if c.estado == 'activa' %}
+              <span class="badge badge--exito">{% trans "Activa" %}</span>
+            {% else %}
+              <span class="badge badge--neutro">{% trans "Inactiva" %}</span>
+            {% endif %}
+          </td>
+          <td class="acciones">
+            <div class="acciones-fila" style="justify-content: flex-end">
+              {% if c.estado == 'activa' %}
+                <a class="btn btn--sm" href="{% url 'productos:categoria_editar' c.pk %}">{% trans "Editar" %}</a>
+                <button type="button" class="btn btn--sm btn--peligro-sutil"
+                        data-confirmar="#dialogo-desactivar-categoria"
+                        data-form-action="{% url 'productos:categoria_desactivar' c.pk %}"
+                        data-nombre="{{ c.nombre }}">{% trans "Desactivar" %}</button>
+              {% else %}
+                <form method="post" action="{% url 'productos:categoria_reactivar' c.pk %}" data-una-vez>
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn--sm">{% trans "Reactivar" %}</button>
+                </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="vacio">
+    <svg class="vacio__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h10"/></svg>
+    <p class="vacio__titulo">{% trans "Aún no hay categorías" %} {% if mostrar != 'todos' %}{% trans "activas" %}{% endif %}</p>
+    <p>{% trans "Crea una categoría para poder registrar productos." %}</p>
+    <p style="margin-top: var(--espacio-4)">
+      <a class="btn btn--primario" href="{% url 'productos:categoria_crear' %}">+ Nueva categoría</a>
+    </p>
+  </div>
+  {% endif %}
+</div>
+
+{% include "partials/_pagination.html" %}
+
+{% include "partials/_dialogo_confirmar.html" with dialogo_id="dialogo-desactivar-categoria" dialogo_titulo=_("Desactivar categoría") dialogo_texto=_("Solo se puede desactivar si no tiene productos activos. Se desactivará:") dialogo_boton=_("Desactivar") %}
+{% endblock %}

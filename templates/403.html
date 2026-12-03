@@ -1,0 +1,6 @@
+{% extends "errores/_base_error.html" %}
+{% load i18n %}
+{% block titulo %}{% trans "Sin permiso" %}{% endblock %}
+{% block codigo %}403{% endblock %}
+{% block titulo_h1 %}{% trans "No tienes acceso a esta sección" %}{% endblock %}
+{% block mensaje %}{% trans "Tu rol no permite entrar aquí. Si necesitas usarla, pídele acceso a un administrador." %}{% endblock %}

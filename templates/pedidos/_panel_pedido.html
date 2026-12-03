@@ -1,0 +1,83 @@
+{% load i18n dinero humanize pedidos_tags %}
+{% comment %}
+  Panel de detalle de un pedido. Se usa dentro de la lista maestro-detalle
+  (se carga por fetch con ?panel=1) y como respuesta parcial.
+  Espera: pedido, detalles, pagado, saldo, convertido_a_cuenta, linea_estados,
+  siguiente_estado_label.
+{% endcomment %}
+<div class="panel-ped" tabindex="-1" aria-label="{% blocktranslate with id=pedido.id %}Detalle del pedido #{{ id }}{% endblocktranslate %}">
+  <div class="panel-ped__cab">
+    <div>
+      <p class="panel-ped__tag">{% blocktranslate with id=pedido.id %}Detalle #{{ id }}{% endblocktranslate %}</p>
+      <span class="badge badge--{{ pedido.estado|clase_estado_pedido }}">{{ pedido.get_estado_display }}</span>
+    </div>
+    <button type="button" class="panel-ped__cerrar" data-panel-cerrar aria-label="{% trans 'Cerrar panel' %}">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+
+  <div class="panel-ped__cuerpo">
+    <p class="panel-ped__rotulo">{% trans "Cliente" %}</p>
+    <p>{% if user.es_gestion %}<a href="{% url 'clientes:cliente_detail' pedido.cliente_id %}">{{ pedido.cliente.nombre_o_referencia }}</a>{% else %}{{ pedido.cliente.nombre_o_referencia }}{% endif %}</p>
+    {% if pedido.cliente.telefono %}<p class="texto-3">{{ pedido.cliente.telefono }}</p>{% endif %}
+    <p class="texto-3">
+      {{ pedido.fecha|date:"d/m/Y H:i" }} · {% include "partials/_origen_pedido.html" with pedido=pedido %}
+      {% if pedido.metodo_pago %} · 💳 {{ pedido.metodo_pago.nombre }}{% endif %}
+    </p>
+    {% with hora=pedido.observaciones|entrega %}{% if hora %}<p class="entrega-pedido">⏰ {{ hora }}</p>{% endif %}{% endwith %}
+    {% with lugar=pedido.observaciones|destino %}{% if lugar %}<p class="entrega-pedido">🏠 {% trans "Entregar en:" %} <strong>{{ lugar }}</strong></p>{% endif %}{% endwith %}
+
+    <p class="panel-ped__rotulo">{% trans "Productos" %}</p>
+    <ul class="panel-ped__items">
+      {% for d in detalles %}
+      <li>
+        <span>{{ d.cantidad }}× {{ d.producto.nombre }}{% if d.observaciones %} <span class="texto-3">· {{ d.observaciones }}</span>{% endif %}</span>
+        <span class="num">{% dinero d.subtotal %}</span>
+      </li>
+      {% endfor %}
+    </ul>
+
+    <div class="panel-ped__total">
+      <span>{% trans "Total" %}</span>
+      <span class="num">{% dinero pedido.total %}</span>
+    </div>
+    <dl class="definiciones panel-ped__pago">
+      <dt>{% trans "Pagado" %}</dt><dd>{% dinero pagado %}</dd>
+      <dt>{% if convertido_a_cuenta %}{% trans "En cuenta" %}{% else %}{% trans "Saldo" %}{% endif %}</dt>
+      <dd class="{% if saldo > 0 %}dinero-debe{% else %}dinero-ok{% endif %}">{% dinero saldo %}</dd>
+    </dl>
+
+    {% if le_debemos %}<p class="entrega-pedido">💵 {% trans "Le debemos:" %} <strong>{% dinero le_debemos %}</strong></p>{% endif %}
+
+    <p class="panel-ped__rotulo">{% trans "Estado" %}</p>
+    {% if pedido.estado == 'cancelado' %}
+    <p><span class="estados-linea__paso estados-linea__paso--cancelado">{% trans "Pedido cancelado" %}</span></p>
+    {% else %}
+    <ol class="estados-linea">
+      {% for e in linea_estados %}
+      <li>
+        {% if e.actual %}
+          <span class="estados-linea__paso estados-linea__paso--actual">{{ e.label }}</span>
+        {% elif e.es_siguiente %}
+          <form method="post" action="{% url 'pedidos:pedido_avanzar' pedido.pk %}" data-una-vez>
+            {% csrf_token %}
+            <input type="hidden" name="estado" value="{{ pedido.estado }}">
+            <input type="hidden" name="next" value="{% url 'pedidos:pedido_list' %}?sel={{ pedido.id }}">
+            <button type="submit" class="estados-linea__paso estados-linea__paso--accion">
+              {% blocktranslate with l=e.label %}Avanzar a «{{ l }}»{% endblocktranslate %}
+            </button>
+          </form>
+        {% else %}
+          <span class="estados-linea__paso {% if e.hecho %}estados-linea__paso--hecho{% endif %}">{{ e.label }}</span>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+    {% endif %}
+
+    <div class="panel-ped__acciones">
+      <a class="btn btn--primario btn--bloque" href="{% url 'pedidos:pedido_detail' pedido.pk %}">{% trans "Abrir pedido completo" %}</a>
+      {% if puede_editar %}<a class="btn btn--bloque" href="{% url 'pedidos:pedido_editar' pedido.pk %}">✏️ {% trans "Editar pedido" %}</a>{% endif %}
+    </div>
+  </div>
+</div>

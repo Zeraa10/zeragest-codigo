@@ -1,0 +1,6 @@
+{% load i18n %}
+<nav class="pie-legal pie-legal--auth" aria-label="{% trans 'Documentos legales' %}">
+  <a href="{% url 'legal:privacidad' %}">{% trans "Privacidad" %}</a>
+  <a href="{% url 'legal:terminos' %}">{% trans "Términos de uso" %}</a>
+  <a href="{% url 'legal:cookies' %}">{% trans "Cookies" %}</a>
+</nav>

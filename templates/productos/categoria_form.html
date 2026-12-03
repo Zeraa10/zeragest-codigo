@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block contenido_ancho %}contenido--lectura{% endblock %}
+
+{% block contenido %}
+{% url 'productos:categoria_list' as url_volver %}
+{% include "partials/_volver.html" with volver_url=url_volver volver_texto=_("Volver a Categorías") %}
+<p class="migas"><a href="{% url 'productos:categoria_list' %}">{% trans "Categorías" %}</a> / {% if modo == 'editar' %}{% trans "Editar" %}{% else %}{% trans "Nueva" %}{% endif %}</p>
+
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__texto">
+    <h1>{% if modo == 'editar' %}{% trans "Editar categoría" %}{% else %}{% trans "Nueva categoría" %}{% endif %}</h1>
+  </div>
+</div>
+
+<div class="tarjeta">
+  <div class="tarjeta__cuerpo">
+    <form method="post" class="form" data-una-vez novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="form__no-campo" role="alert">
+          {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+        </div>
+      {% endif %}
+
+      {% include "partials/_form_field.html" with field=form.nombre %}
+      {% include "partials/_form_field.html" with field=form.descripcion %}
+
+      <div class="form__acciones">
+        <button type="submit" class="btn btn--primario">
+          {% if modo == 'editar' %}{% trans "Guardar cambios" %}{% else %}{% trans "Crear categoría" %}{% endif %}
+        </button>
+        <a class="btn" href="{% url 'productos:categoria_list' %}">{% trans "Cancelar" %}</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -3,7 +3,7 @@
 **Sistema de gestión para un restaurante real, con bot de WhatsApp que toma pedidos con IA.**
 Proyecto productivo SENA · Django 6 · PostgreSQL 18 · Docker · Oracle Cloud · **en producción desde noviembre de 2026**.
 
-> Este repositorio es la **presentación** del proyecto. El código fuente completo es privado porque trabaja con datos reales de clientes del restaurante (Ley 1581 de protección de datos). Aquí están la arquitectura, las decisiones técnicas y extractos del código. Con gusto hago una demostración en vivo.
+> Este repositorio tiene el **código completo** del sistema que corre en producción, publicado sin el historial de desarrollo y sin datos del negocio: los números de pago y las direcciones se reemplazaron por datos ficticios, y la guía del servidor real no se publica (Ley 1581 de protección de datos). Con gusto hago una demostración en vivo.
 
 ---
 
@@ -76,18 +76,18 @@ El webhook **solo guarda** el mensaje entrante y responde enseguida. Un proceso 
 3. **Despachar** la cola de envíos con reintentos.
 4. Correr un **watchdog** que libera pedidos abandonados, recuerda comprobantes pendientes, vigila la sesión de WhatsApp y envía los recordatorios de saldo.
 
-Así el webhook nunca se cae por una respuesta lenta de la IA, y un error en un mensaje no detiene a los demás. → [extracto del worker](codigo/worker_bandeja.py)
+Así el webhook nunca se cae por una respuesta lenta de la IA, y un error en un mensaje no detiene a los demás. → [`wa_worker`](apps/whatsapp_bot/management/commands/wa_worker.py)
 
 ### La IA interpreta, la base de datos decide
 
-La IA (Claude Haiku) **solo traduce** el mensaje libre a una estructura: qué productos, cuántos, con qué observaciones y cómo paga. **Nunca pone precios.** Los precios, los descuentos y el total los calcula el servicio `crear_pedido` a partir de la base de datos. Además, el cliente siempre confirma antes de que el pedido llegue a cocina. → [extracto](codigo/ia_interpreta_bd_decide.py)
+La IA (Claude Haiku) **solo traduce** el mensaje libre a una estructura: qué productos, cuántos, con qué observaciones y cómo paga. **Nunca pone precios.** Los precios, los descuentos y el total los calcula el servicio `crear_pedido` a partir de la base de datos. Además, el cliente siempre confirma antes de que el pedido llegue a cocina. → [`ia.py`](apps/whatsapp_bot/ia.py) y `_resolver_items` en [`services.py`](apps/whatsapp_bot/services.py)
 
 El menú, los horarios y las respuestas frecuentes funcionan **sin IA**, con reglas, para mantener bajo el costo por pedido.
 
 ## Decisiones técnicas destacadas
 
-- **Lógica de negocio en servicios**, no en vistas: `crear_pedido`, `cambiar_estado`, `registrar_pago_pedido`, `registrar_abono_cuenta`… Las vistas, el bot y los comandos usan el mismo servicio. → [crear_pedido](codigo/servicio_crear_pedido.py)
-- **Transacciones y bloqueo de filas** (`select_for_update`) en todo lo que mueve dinero o estados. Dos tablets que tocan «Listo» al mismo tiempo no hacen avanzar el pedido dos pasos. → [cambiar_estado](codigo/cambio_de_estado_concurrente.py)
+- **Lógica de negocio en servicios**, no en vistas: `crear_pedido`, `cambiar_estado`, `registrar_pago_pedido`, `registrar_abono_cuenta`… Las vistas, el bot y los comandos usan el mismo servicio. → [`apps/pedidos/services.py`](apps/pedidos/services.py)
+- **Transacciones y bloqueo de filas** (`select_for_update`) en todo lo que mueve dinero o estados. Dos tablets que tocan «Listo» al mismo tiempo no hacen avanzar el pedido dos pasos. → `cambiar_estado` en [`apps/pedidos/services.py`](apps/pedidos/services.py)
 - **Notificaciones después del commit** (`transaction.on_commit`): si el pago se revierte, no sale el aviso, y si el aviso falla, no se revierte el pago.
 - **Esquema de negocio en SQL versionado**: las 12 tablas de negocio se diseñaron primero en PostgreSQL (`managed = False` en Django), los cambios van en scripts fechados (`database/2026-11-05_*.sql`) y las vistas de PostgreSQL alimentan los reportes. Las tablas de soporte (bot, push, cierres) sí usan migraciones de Django.
 - **No se borra nada con historial**: pedidos, clientes y productos cambian de `estado`. Un lote histórico mal cargado se anula, no se elimina.
@@ -98,10 +98,10 @@ El menú, los horarios y las respuestas frecuentes funcionan **sin IA**, con reg
 
 | | |
 |---|---|
-| Pruebas automatizadas | **~1.550** pruebas unitarias y de integración (`manage.py test`) |
+| Pruebas automatizadas | **1.564** pruebas unitarias y de integración (`manage.py test`) |
 | Prueba de sistema | Script de punta a punta contra la base de desarrollo que se limpia solo (~280 verificaciones) |
 | Revisión responsive | 390, 820, 1180 y 1440 px de ancho |
-| Tamaño | 12 apps Django · ~45.000 líneas de Python · 82 plantillas · 178 commits |
+| Tamaño | 12 apps Django · ~50.000 líneas de Python · 82 plantillas · 179 commits en el repositorio privado |
 | Bitácora | Cada mejora queda registrada con su problema, causa y solución |
 
 Buena parte de las pruebas del bot salen de **conversaciones reales**: cada malentendido detectado en producción se convierte primero en una prueba que falla y después se corrige.
@@ -113,7 +113,7 @@ Buena parte de las pruebas del bot salen de **conversaciones reales**: cada male
 - **Backups diarios** de PostgreSQL con copia fuera de la VM.
 - Reinicio programado de la sesión de WhatsApp y alertas si la sesión se cae.
 
-Ver [docker-compose de ejemplo](despliegue/docker-compose.ejemplo.yml) (sin datos reales).
+Ver [`docker-compose.yml`](docker-compose.yml), [`Dockerfile`](Dockerfile) y [`deploy/`](deploy/).
 
 ## Stack
 
@@ -129,4 +129,86 @@ Diseño, desarrollo y despliegue de principio a fin: entrevistas con la dueña d
 
 ---
 
-📄 Proyecto productivo SENA, 2026
+## Ejecutar en local
+
+### Arquitectura de datos
+
+El esquema PostgreSQL **ya existe** y ZeraGest se conecta a él directamente:
+
+- Los modelos de negocio usan `managed = False` y conservan su `db_table`.
+- **Nunca** se ejecuta `makemigrations` / `migrate` sobre modelos de negocio.
+- La autenticación usa la tabla `usuarios_usuario` (migraciones internas de Django sí aplican ahí).
+- El script de referencia del esquema está en [`database/zeragest_schema.sql`](database/zeragest_schema.sql); los cambios posteriores a tablas de negocio van como scripts fechados en la misma carpeta.
+- Las tablas de **soporte** (bot, suscripciones push, cierres de caja, histórico) sí se crean con migraciones de Django: `whatsapp_bot`, `notificaciones`, `pagos`, `reportes` y `usuarios`.
+
+### Puesta en marcha
+
+```powershell
+# 1. Clonar
+git clone <URL-del-repo> zeragest
+cd zeragest
+
+# 2. Entorno virtual
+python -m venv venv
+.\venv\Scripts\Activate
+
+# 3. Dependencias
+pip install -r requirements.txt
+
+# 4. Variables de entorno
+copy .env.example .env
+#   edita .env con SECRET_KEY y los datos reales de PostgreSQL
+
+# 5. Verificar y arrancar
+python manage.py check
+python manage.py runserver
+```
+
+- App: http://127.0.0.1:8000/
+- Admin: http://127.0.0.1:8000/admin/
+
+La base de datos PostgreSQL con el esquema ZeraGest debe estar creada y accesible antes de arrancar.
+Para crear el primer usuario administrador: `python manage.py createsuperuser`.
+
+### Internacionalización (ES/EN)
+
+El español es el idioma fuente. El catálogo de inglés se gestiona con un script propio
+(sin depender de `gettext`/`xgettext`, que no está en Windows):
+
+```powershell
+python scripts/traducciones.py extraer    # actualiza locale/en/LC_MESSAGES/django.po
+python scripts/traducciones.py compilar    # genera django.mo
+```
+
+### Pruebas
+
+```powershell
+# Pruebas unitarias (hay que nombrar cada app)
+python manage.py test apps.clientes.tests apps.gastos.tests apps.legal.tests apps.notificaciones.tests apps.pagos.tests apps.pedidos.tests apps.preferencias.tests apps.productos.tests apps.reportes.tests apps.usuarios.tests apps.whatsapp.tests apps.whatsapp_bot.tests
+
+# Prueba de sistema de toda la app contra la BD de desarrollo (borra lo que crea)
+python testeo/sistema.py
+```
+
+Detalles en [`testeo/README.md`](testeo/README.md).
+
+### Estructura del proyecto
+
+```
+config/            Configuración Django (settings, urls, wsgi/asgi)
+apps/              Apps del dominio (usuarios, clientes, productos, pedidos,
+                   pagos, gastos, reportes, whatsapp, whatsapp_bot,
+                   notificaciones, preferencias, legal)
+templates/         Plantillas (base.html + carpeta por módulo)
+static/            CSS, JS e imágenes (identidad visual del logo ZeraGest)
+locale/            Catálogo de traducción en inglés
+database/          Script SQL del esquema y cambios fechados
+deploy/            Caddyfile, backup.sh y reinicio programado de WAHA
+docs/capturas/     Capturas con datos de demostración
+testeo/            Prueba de sistema e inventario de la BD
+scripts/           Utilidades (gestor de traducciones)
+```
+
+---
+
+📄 Proyecto productivo SENA, 2026. © Zeraa10. Todos los derechos reservados: el código se puede leer y estudiar, pero no reutilizar en otros proyectos sin permiso.

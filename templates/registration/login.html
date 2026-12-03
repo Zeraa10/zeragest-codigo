@@ -1,0 +1,43 @@
+{% load static widget_tweaks i18n %}
+{% get_current_language as LANGUAGE_CODE %}
+<!doctype html>
+<html lang="{{ LANGUAGE_CODE|default:'es' }}" data-tema="{{ pref_tema|default:'indigo' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% trans "Ingresar" %} · ZeraGest</title>
+  {% include "partials/_iconos_head.html" %}
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'css/components.css' %}">
+  <link rel="stylesheet" href="{% static 'css/legal.css' %}">
+</head>
+<body>
+  <main class="login">
+    <div class="login__tarjeta">
+      <div class="login__marca">
+        <img src="{% static 'img/logo-wordmark.png' %}" alt="ZeraGest" class="login__logo">
+      </div>
+      <p class="login__sub">{% trans "Gestión de restaurante · inicia sesión para continuar" %}</p>
+
+      {% if form.non_field_errors %}
+        <div class="form__no-campo" role="alert">
+          {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+        </div>
+      {% endif %}
+
+      <form method="post" class="form" data-una-vez>
+        {% csrf_token %}
+        {% include "partials/_form_field.html" with field=form.username %}
+        {% include "partials/_form_field.html" with field=form.password %}
+        <p class="login__enlace"><a href="{% url 'password_reset' %}">{% trans "¿Olvidaste tu contraseña?" %}</a></p>
+        <input type="hidden" name="next" value="{{ next }}">
+        <button type="submit" class="btn btn--primario btn--bloque">{% trans "Ingresar" %}</button>
+      </form>
+      {% include "partials/_enlaces_legales.html" %}
+    </div>
+  </main>
+
+  <script type="module" src="{% static 'js/main.js' %}" defer></script>
+</body>
+</html>

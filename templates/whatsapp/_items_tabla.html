@@ -1,0 +1,76 @@
+{% load i18n %}
+{# Tabla editable de ítems de una franja: una fila por ítem y un solo «Guardar cambios». #}
+<form method="post" class="items-tabla" data-items-tabla data-una-vez>
+  {% csrf_token %}
+  {# Enter en un campo usa el primer botón del formulario: que sea «Guardar», no «Quitar». #}
+  <button type="submit" name="accion" value="guardar_todo" class="solo-lectores" tabindex="-1" aria-hidden="true">{% trans "Guardar cambios" %}</button>
+  {% comment %}Scroll propio con los títulos fijos: con muchos productos no hay
+  que bajar toda la página para llegar a «Añadir productos».{% endcomment %}
+  <div class="tabla-envoltura items-tabla__scroll" tabindex="0" role="region" aria-label="{% trans 'Lista de productos de la franja' %}">
+    <table class="tabla tabla--tarjetas tabla--compacta">
+      <thead>
+        <tr>
+          <th scope="col">{% trans "Nombre en el bot" %}</th>
+          <th scope="col">{% trans "Precio" %}</th>
+          <th scope="col">{% trans "Producto que vende el bot" %}</th>
+          <th scope="col">{% trans "Opciones" %}</th>
+          <th scope="col"><span class="solo-lectores">{% trans "Quitar" %}</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in lista %}
+        <tr{% if not item.producto_id or item.comparte_con %} class="fila--aviso"{% endif %}>
+          <td class="celda-titulo">
+            <input type="hidden" name="item" value="{{ item.pk }}">
+            <input type="text" name="nombre_{{ item.pk }}" value="{{ item.nombre }}" class="control" maxlength="40" aria-label="{% trans 'Nombre en el bot' %}">
+          </td>
+          <td class="items-tabla__c-precio" data-label="{% trans 'Precio' %}">
+            <input type="number" min="0" step="any" name="precio_{{ item.pk }}" value="{{ item.precio|floatformat:'-2u' }}" inputmode="decimal" class="control items-tabla__precio" aria-label="{% trans 'Precio' %}">
+          </td>
+          <td class="items-tabla__c-producto" data-label="{% trans 'Producto' %}">
+            <select name="producto_{{ item.pk }}" class="control items-tabla__producto" aria-label="{% trans 'Producto que vende el bot' %}">
+              {% if not item.producto_id %}
+              <option value="" {% if not item.sugerido_id %}selected{% endif %}>⚠️ {% trans "Sin enlazar — elige uno" %}</option>
+              <option value="nuevo">{% blocktranslate with c=categoria_nuevos %}➕ Crear producto nuevo (en «{{ c }}»){% endblocktranslate %}</option>
+              {% endif %}
+              {% for categoria, productos in productos_por_categoria %}
+              <optgroup label="{{ categoria }}">
+                {% for p in productos %}
+                <option value="{{ p.pk }}" {% if p.pk == item.sugerido_id %}selected{% endif %}>{{ p.nombre }} — ${{ p.precio|floatformat:0 }}</option>
+                {% endfor %}
+              </optgroup>
+              {% endfor %}
+            </select>
+            {% if item.comparte_con %}
+            <p class="items-tabla__comparte texto-sm">⚠️ {% blocktranslate with o=item.comparte_con p=item.nombre_producto %}Mismo producto que «{{ o }}»: en pedidos y cocina sale como «{{ p }}».{% endblocktranslate %}</p>
+            {% endif %}
+          </td>
+          <td class="items-tabla__c-opciones" data-label="{% trans 'Opciones' %}">
+            <div class="items-tabla__opciones">
+              {% if franja.es_menu and not son_adicionales %}
+              <label class="opcion-chip" title="{% trans 'No se incluye por defecto cada día' %}"><input type="checkbox" name="opcional_{{ item.pk }}" {% if item.opcional %}checked{% endif %}> {% trans "Opcional" %}</label>
+              {% elif not franja.es_menu %}
+              <label class="opcion-chip" title="{% trans 'El bot pregunta con cuáles salsas' %}"><input type="checkbox" name="lleva_salsas_{{ item.pk }}" {% if item.lleva_salsas %}checked{% endif %}> {% trans "Salsas" %}</label>
+              <label class="opcion-chip" title="{% trans 'El bot pide un sabor por unidad' %}"><input type="checkbox" name="lleva_sabores_{{ item.pk }}" {% if item.lleva_sabores %}checked{% endif %}> {% trans "Sabores" %}</label>
+              {% endif %}
+              <label class="opcion-chip" title="{% trans 'Si lo desmarcas, el bot no lo ofrece' %}"><input type="checkbox" name="activo_{{ item.pk }}" {% if item.activo %}checked{% endif %}> {% trans "Activo" %}</label>
+            </div>
+          </td>
+          <td class="acciones items-tabla__c-quitar">
+            <button type="submit" name="accion" value="quitar_{{ item.pk }}" class="btn btn--sm btn--sutil items-tabla__quitar"
+                    data-quitar="{% blocktranslate with n=item.nombre %}¿Quitar «{{ n }}» de esta franja? El producto sigue en Productos.{% endblocktranslate %}"
+                    aria-label="{% blocktranslate with n=item.nombre %}Quitar {{ n }}{% endblocktranslate %}" title="{% trans 'Quitar de la franja' %}">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+              <span class="items-tabla__quitar-texto">{% trans "Quitar" %}</span>
+            </button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="items-tabla__barra">
+    <span class="texto-2 texto-sm" data-items-cambios>{% trans "Edita lo que necesites y guarda todo de una vez." %}</span>
+    <button type="submit" name="accion" value="guardar_todo" class="btn btn--primario">{% trans "Guardar cambios" %}</button>
+  </div>
+</form>

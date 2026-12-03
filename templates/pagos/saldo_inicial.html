@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load i18n dinero %}
+
+{% block contenido %}
+{% url 'pagos:pago_list' as url_volver %}
+{% include "partials/_volver.html" with volver_url=url_volver volver_texto=_("Volver a Pagos") %}
+<p class="migas"><a href="{% url 'pagos:pago_list' %}">{% trans "Pagos" %}</a> / {% trans "Saldo inicial" %}</p>
+
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__texto">
+    <h1>{% trans "Saldo inicial" %}</h1>
+    <p class="texto-2">{% trans "Pasa a ZeraGest lo que cada cliente ya debía en el Excel. Se registra una sola vez por cliente, como un cargo a su cuenta acumulada." %}</p>
+  </div>
+  <div class="pagina-encabezado__acciones">
+    <a class="btn btn--primario" href="{% url 'pagos:saldos_excel' %}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+      {% trans "Cargar todos desde Excel" %}
+    </a>
+  </div>
+</div>
+
+<div class="rejilla-2">
+  <div class="tarjeta">
+    <div class="tarjeta__cuerpo">
+      {% if form.fields.cliente.queryset.exists %}
+      <form method="post" class="form" data-una-vez novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="form__no-campo" role="alert">
+            {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+          </div>
+        {% endif %}
+
+        {% include "partials/_form_field.html" with field=form.cliente %}
+        {% include "partials/_form_field.html" with field=form.valor %}
+        {% include "partials/_form_field.html" with field=form.fecha_corte %}
+        {% include "partials/_form_field.html" with field=form.observaciones %}
+
+        <p class="campo__ayuda">{% trans "Revisa el valor antes de guardar: el cargo no se borra. Si queda mal, se corrige con un abono de ajuste." %}</p>
+
+        <div class="form__acciones">
+          <button type="submit" class="btn btn--primario">{% trans "Cargar saldo inicial" %}</button>
+          <a class="btn" href="{% url 'pagos:pago_list' %}">{% trans "Cancelar" %}</a>
+        </div>
+      </form>
+      {% else %}
+        <div class="vacio">
+          <p class="vacio__titulo">{% trans "No hay clientes pendientes" %}</p>
+          <p>{% trans "Todos los clientes con cuenta acumulada activa ya tienen saldo inicial, o ninguno tiene la cuenta activa. Actívala desde el detalle del cliente." %}</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="tabla-envoltura">
+    <div class="tarjeta__titulo">
+      {% trans "Saldos iniciales cargados" %}
+      <span class="texto-2 texto-sm">{% trans "Total" %}: <strong>{% dinero total_cargado %}</strong></span>
+    </div>
+    {% if cargados %}
+      {% for m in cargados %}
+      <div class="lista-estados__item">
+        <span class="avatar-mini" aria-hidden="true">{{ m.cliente.iniciales }}</span>
+        <span>
+          <a href="{% url 'clientes:cliente_detail' m.cliente_id %}"><strong>{{ m.cliente.nombre_o_referencia }}</strong></a><br>
+          <span class="texto-2 texto-sm">{{ m.observaciones }}</span>
+        </span>
+        <span style="margin-left: auto; text-align: right"><strong>{% dinero m.valor %}</strong></span>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="vacio"><p class="vacio__titulo">{% trans "Sin saldos iniciales" %}</p><p>{% trans "Cuando cargues uno aparecerá aquí, con el total para compararlo con el Excel." %}</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

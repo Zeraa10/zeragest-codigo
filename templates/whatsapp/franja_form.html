@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% load i18n widget_tweaks %}
+
+{% block contenido %}
+{% url 'whatsapp:franja_list' as url_volver %}
+{% include "partials/_volver.html" with volver_url=url_volver volver_texto=_("Volver a Franjas") %}
+
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__texto">
+    <h1>{% if es_nueva %}{% trans "Nueva franja" %}{% else %}{{ franja.nombre }}{% endif %}</h1>
+    <p class="texto-2">{% trans "Cada horario en que atiende el bot: desayunos, almuerzos, comidas rápidas…" %}</p>
+  </div>
+</div>
+
+<form method="post" class="form franja-form" enctype="multipart/form-data" data-una-vez>
+  {% csrf_token %}
+
+  {% if form.non_field_errors %}<div class="form__no-campo" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+
+  <section class="tarjeta">
+    <h2 class="tarjeta__titulo">{% trans "Datos de la franja" %}</h2>
+    <div class="tarjeta__cuerpo apilar">
+      <div class="rejilla-2">
+        {% include "partials/_form_field.html" with field=form.nombre %}
+        {% include "partials/_form_field.html" with field=form.tipo %}
+      </div>
+      <div class="rejilla-2">
+        {% include "partials/_form_field.html" with field=form.orden %}
+        <div class="campo campo--checkbox franja-form__activa">
+          {% render_field form.activa %}
+          <label class="campo__label" for="{{ form.activa.id_for_label }}">{{ form.activa.label|capfirst }}</label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tarjeta">
+    <h2 class="tarjeta__titulo">{% trans "Días y horario" %}</h2>
+    <div class="tarjeta__cuerpo apilar">
+      <div class="campo dias-chips {% if form.dias.errors %}campo--error{% endif %}">
+        <span class="campo__label">{{ form.dias.label }}</span>
+        {{ form.dias }}
+        {% for e in form.dias.errors %}<p class="campo__msg" role="alert">{{ e }}</p>{% endfor %}
+      </div>
+      <div class="rejilla-2">
+        {% include "partials/_form_field.html" with field=form.hora_inicio %}
+        {% include "partials/_form_field.html" with field=form.hora_fin %}
+      </div>
+      <div class="campo campo--checkbox">
+        {% render_field form.cierra_festivos %}
+        <label class="campo__label" for="{{ form.cierra_festivos.id_for_label }}">{{ form.cierra_festivos.label|capfirst }}</label>
+      </div>
+      <p class="campo__ayuda">{{ form.cierra_festivos.help_text }}</p>
+
+      <div class="franja-form__opcional">
+        <h3 class="franja-form__subtitulo">{% trans "Algunos días cierra a otra hora" %} <span class="texto-3">({% trans "opcional" %})</span></h3>
+        <div class="campo {% if form.hora_fin_alterna.errors %}campo--error{% endif %}">
+          <label class="campo__label" for="{{ form.hora_fin_alterna.id_for_label }}">{{ form.hora_fin_alterna.label|capfirst }}</label>
+          <div class="campo-hora">
+            {% render_field form.hora_fin_alterna class="control" %}
+            <button type="button" class="btn btn--sm" hidden data-quitar-hora="#{{ form.hora_fin_alterna.id_for_label }}" data-quitar-casillas="#otra-hora-dias input">{% trans "Quitar" %}</button>
+          </div>
+          {% for e in form.hora_fin_alterna.errors %}<p class="campo__msg" role="alert">{{ e }}</p>{% endfor %}
+        </div>
+        <div id="otra-hora-dias" class="campo dias-chips {% if form.dias_hora_fin_alterna.errors %}campo--error{% endif %}">
+          <span class="campo__label">{{ form.dias_hora_fin_alterna.label }}</span>
+          {{ form.dias_hora_fin_alterna }}
+          <p class="campo__ayuda">{% trans "Ej.: lunes a jueves hasta las 8 pm y viernes a domingo hasta las 10 pm: hora de fin 20:00, otra hora 22:00 y marca viernes, sábado y domingo." %}</p>
+          {% for e in form.dias_hora_fin_alterna.errors %}<p class="campo__msg" role="alert">{{ e }}</p>{% endfor %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tarjeta">
+    <h2 class="tarjeta__titulo">{% trans "Domicilios y venta" %}</h2>
+    <div class="tarjeta__cuerpo apilar">
+      <div class="campo {% if form.hora_domicilios.errors %}campo--error{% endif %}">
+        <label class="campo__label" for="{{ form.hora_domicilios.id_for_label }}">{{ form.hora_domicilios.label|capfirst }}</label>
+        <div class="campo-hora">
+          {% render_field form.hora_domicilios class="control" %}
+          <button type="button" class="btn btn--sm" hidden data-quitar-hora="#{{ form.hora_domicilios.id_for_label }}">{% trans "Quitar" %}</button>
+        </div>
+        <p class="campo__ayuda">{{ form.hora_domicilios.help_text }}</p>
+        {% for e in form.hora_domicilios.errors %}<p class="campo__msg" role="alert">{{ e }}</p>{% endfor %}
+      </div>
+      <div class="campo campo--checkbox">
+        {% render_field form.complementaria %}
+        <label class="campo__label" for="{{ form.complementaria.id_for_label }}">{{ form.complementaria.label|capfirst }}</label>
+      </div>
+      <p class="campo__ayuda">{{ form.complementaria.help_text }}</p>
+    </div>
+  </section>
+
+  <section class="tarjeta">
+    <h2 class="tarjeta__titulo">{% trans "Imagen" %} <span class="texto-3 franja-form__solo">{% trans "solo tipo «imagen»" %}</span></h2>
+    <div class="tarjeta__cuerpo apilar">
+    {% if franja.imagen %}
+      <img src="{{ franja.imagen.url }}" alt="{% trans 'Imagen actual de la franja' %}" class="franja-imagen-preview">
+    {% endif %}
+    {% include "partials/_form_field.html" with field=form.imagen %}
+    {% include "partials/_form_field.html" with field=form.mensaje_imagen %}
+    {% include "partials/_form_field.html" with field=form.salsas %}
+    <details>
+      <summary class="texto-3">{% trans "Opción avanzada (solo para soporte técnico)" %}</summary>
+      <div style="margin-top: var(--espacio-3)">
+        {% include "partials/_form_field.html" with field=form.imagen_ruta %}
+      </div>
+    </details>
+    </div>
+  </section>
+
+  <section class="tarjeta">
+    <h2 class="tarjeta__titulo">{% trans "Textos fijos del mensaje" %} <span class="texto-3 franja-form__solo">{% trans "solo tipo «menú»" %}</span></h2>
+    <div class="tarjeta__cuerpo apilar">
+    {% include "partials/_form_field.html" with field=form.encabezado %}
+    {% include "partials/_form_field.html" with field=form.especiales_nota %}
+    {% include "partials/_form_field.html" with field=form.nota_pie %}
+    </div>
+  </section>
+
+  <div class="form__acciones">
+    <button type="submit" class="btn btn--primario">{% trans "Guardar" %}</button>
+    <a class="btn" href="{% url 'whatsapp:franja_list' %}">{% trans "Cancelar" %}</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% load static i18n %}
+{% comment %}
+  Base para pantallas de autenticación sin sesión (recuperar/restablecer
+  contraseña). Reutiliza el mismo look de login.html: una tarjeta centrada.
+  Bloques:
+    titulo_pagina   <title> de la pestaña
+    auth_contenido  contenido de la tarjeta (subtítulo, formulario, enlaces)
+{% endcomment %}
+{% get_current_language as LANGUAGE_CODE %}
+<!doctype html>
+<html lang="{{ LANGUAGE_CODE|default:'es' }}" data-tema="{{ pref_tema|default:'indigo' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo_pagina %}ZeraGest{% endblock %}</title>
+  {% include "partials/_iconos_head.html" %}
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'css/components.css' %}">
+  <link rel="stylesheet" href="{% static 'css/legal.css' %}">
+</head>
+<body>
+  <main class="login">
+    <div class="login__tarjeta">
+      <div class="login__marca">
+        <img src="{% static 'img/logo-wordmark.png' %}" alt="ZeraGest" class="login__logo">
+      </div>
+      {% include "partials/_messages.html" %}
+      {% block auth_contenido %}{% endblock %}
+      {% include "partials/_enlaces_legales.html" %}
+    </div>
+  </main>
+
+  <script type="module" src="{% static 'js/main.js' %}" defer></script>
+</body>
+</html>

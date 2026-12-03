@@ -1,0 +1,29 @@
+asgiref==3.12.1
+Django==6.1
+django-axes==8.3.1
+django-widget-tweaks==1.5.1
+Pillow==11.3.0
+anthropic==1.5.0
+polib==1.2.0
+psycopg2-binary==2.9.12
+python-decouple==3.8
+sqlparse==0.6.0
+tzdata==2026.3
+
+# Notificaciones al celular/tablet (Web Push con claves VAPID).
+pywebpush==2.5.0
+py-vapid==1.9.6
+http-ece==1.2.1
+cryptography==50.0.2
+
+# Notas de voz del bot: Whisper local (gratis, el audio no sale del servidor).
+# av fijo en 18.1.0: av 19 quitó un parámetro que faster-whisper 1.2.1 usa.
+faster-whisper==1.2.1
+av==18.1.0
+ctranslate2==4.8.2
+onnxruntime==1.30.0
+tokenizers==0.23.2
+huggingface-hub==1.33.0
+
+# Servidor WSGI de producción (solo se usa dentro del contenedor Docker).
+gunicorn==23.0.0

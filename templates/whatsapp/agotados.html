@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% load i18n %}{% load dinero pedidos_tags %}
+
+{% block contenido_ancho %}contenido--ancho{% endblock %}
+
+{% block contenido %}
+{% if request.user.es_gestion %}
+  {% url 'whatsapp:mensaje_list' as url_volver %}
+  {% include "partials/_volver.html" with volver_url=url_volver volver_texto=_("Volver a WhatsApp") %}
+{% else %}
+  {% url 'pedidos:cocina' as url_volver %}
+  {% include "partials/_volver.html" with volver_url=url_volver volver_texto=_("Volver a Cocina") %}
+{% endif %}
+
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__texto">
+    <h1>{% trans "Se acabó hoy" %}</h1>
+    <p class="texto-2">{% trans "Apaga lo que se acabó. El bot deja de ofrecerlo y avisa a quien lo pida. Mañana todo vuelve a estar disponible." %}</p>
+  </div>
+  <div class="pagina-encabezado__acciones">
+    <span class="chip">{{ hoy|date:"d/m/Y" }}</span>
+    {% if total_agotados %}
+    <span class="badge badge--aviso">{% blocktranslate count n=total_agotados %}{{ n }} agotado{% plural %}{{ n }} agotados{% endblocktranslate %}</span>
+    {% endif %}
+  </div>
+</div>
+
+{% if grupos %}
+<nav class="chips agotados__filtros" aria-label="{% trans 'Filtrar por franja' %}">
+  {% for grupo in grupos %}
+  <a class="chip{% if grupo.franja.pk == grupo_activo.franja.pk %} chip--activo{% endif %}" href="?franja={{ grupo.franja.pk }}"{% if grupo.franja.pk == grupo_activo.franja.pk %} aria-current="page"{% endif %}>{{ grupo.franja.nombre }}{% if grupo.agotados %} <span class="chip__n">{{ grupo.agotados }}</span>{% endif %}</a>
+  {% endfor %}
+</nav>
+{% if con_ingredientes %}
+<section class="tarjeta ingredientes-agotados" aria-labelledby="titulo-ingredientes">
+  <div class="tarjeta__cuerpo">
+    <h2 class="ingredientes-agotados__titulo" id="titulo-ingredientes">{% blocktranslate with f=grupo_activo.franja.nombre %}Ingredientes que se acabaron hoy en {{ f }}{% endblocktranslate %}</h2>
+    {% if es_rapidas %}
+    <p class="texto-2 texto-sm">{% trans "Si se acaba la carne desmechada o el pollo, el bot ofrece la otra opción en las arepas y salchipapas, también en desayunos y almuerzos. Los platos como la carne a la plancha se apagan en su franja." %}</p>
+    {% elif es_almuerzo %}
+    <p class="texto-2 texto-sm">{% trans "Marca la proteína o el principio que se acabó. Ese menú deja de salir y el bot ofrece el que queda con las dos opciones: si se acabó la proteína del Menú 2, el Menú 1 va con su principio o el del Menú 2." %}</p>
+    {% else %}
+    <p class="texto-2 texto-sm">{% trans "Si se acaba algo, el bot ofrece lo que queda (por ejemplo pan en vez de arepa) o deja de ofrecer ese sabor. Solo afecta esta franja y mañana vuelve solo." %}</p>
+    {% endif %}
+    {% if ingredientes %}
+    <ul class="chips ingredientes-agotados__lista">
+      {% for ingrediente in ingredientes %}
+      <li class="chip chip--aviso">
+        <span>{{ ingrediente }}</span>
+        <form method="post" class="ingredientes-agotados__form">
+          {% csrf_token %}
+          <input type="hidden" name="ingrediente" value="{{ ingrediente }}">
+          <input type="hidden" name="accion" value="hay">
+          <input type="hidden" name="franja" value="{{ grupo_activo.franja.pk }}">
+          <button type="submit" class="btn btn--sm" aria-label="{% blocktranslate with n=ingrediente %}Ya hay {{ n }}{% endblocktranslate %}">{% trans "Ya hay" %}</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% if menus_componentes %}
+    <ul class="menus-componentes">
+      {% for menu in menus_componentes %}
+      <li class="menus-componentes__menu{% if menu.agotados %} menus-componentes__menu--off{% endif %}">
+        <strong>{{ menu.nombre }}</strong>
+        {% if menu.agotados %}<span class="badge badge--aviso">{% trans "No sale hoy" %}</span>{% endif %}
+        <ul class="menus-componentes__partes">
+          {% for parte in menu.partes %}
+          <li>
+            <span class="texto-2 texto-sm">{{ parte.etiqueta }}:</span> {{ parte.linea }}
+            {% if parte.agotado %}
+              <span class="badge badge--aviso">{% trans "Se acabó" %}</span>
+            {% else %}
+              <form method="post" class="ingredientes-agotados__form">
+                {% csrf_token %}
+                <input type="hidden" name="ingrediente" value="{{ parte.linea|slice:':40' }}">
+                <input type="hidden" name="franja" value="{{ grupo_activo.franja.pk }}">
+                <button type="submit" class="btn btn--sm" aria-label="{% blocktranslate with n=parte.linea %}Se acabó {{ n }}{% endblocktranslate %}">{% trans "Se acabó" %}</button>
+              </form>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+        {% for tipo, alternativas in menu.opciones.items %}
+        <p class="texto-sm menus-componentes__ofrece">🤖 {% blocktranslate with a=alternativas|join:" o " %}El bot lo ofrece con: {{ a }}{% endblocktranslate %}</p>
+        {% endfor %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% elif es_almuerzo %}
+    <p class="texto-2 texto-sm">{% trans "El menú de hoy todavía no está publicado." %}</p>
+    {% endif %}
+    <div class="ingredientes-agotados__acciones">
+      {% for ingrediente in ingredientes_rapidos %}
+      <form method="post" class="ingredientes-agotados__form">
+        {% csrf_token %}
+        <input type="hidden" name="ingrediente" value="{{ ingrediente }}">
+        <input type="hidden" name="franja" value="{{ grupo_activo.franja.pk }}">
+        <button type="submit" class="btn">{% blocktranslate with n=ingrediente %}Se acabó: {{ n }}{% endblocktranslate %}</button>
+      </form>
+      {% endfor %}
+      <form method="post" class="ingredientes-agotados__form ingredientes-agotados__otro">
+        {% csrf_token %}
+        <input type="hidden" name="franja" value="{{ grupo_activo.franja.pk }}">
+        <input type="text" name="ingrediente" class="control" maxlength="40" required
+               placeholder="{% trans 'Otro: chorizo, maduro…' %}" aria-label="{% trans 'Otro ingrediente que se acabó' %}">
+        <button type="submit" class="btn">{% trans "Se acabó" %}</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% with grupo=grupo_activo %}
+<section class="tarjeta" aria-label="{{ grupo.franja.nombre }}">
+  <ul class="agotados__lista">
+    {% for fila in grupo.filas %}
+    <li class="agotado-fila{% if fila.agotado %} agotado-fila--off{% endif %}" id="p-{{ grupo.franja.pk }}-{{ fila.producto_id }}">
+      <span class="agotado-fila__texto">
+        <span class="agotado-fila__nombre">{{ fila.nombre }}</span>
+        <span class="agotado-fila__detalle">
+          {% dinero fila.precio %}{% if fila.etiqueta == "especial" %} · {% trans "Especial" %}{% elif fila.etiqueta == "adicional" %} · {% trans "Adicional" %}{% endif %}{% if fila.es_sopa %} · {% trans "Si se acaba, los menús se ofrecen sin sopa" %}{% endif %}{% if fila.se_acabo_con %} · {% blocktranslate with m=fila.se_acabo_con %}Se acabó con el {{ m }}{% endblocktranslate %}{% endif %}{% if fila.se_acabo_por %} · {% blocktranslate with m=fila.se_acabo_por %}Se acabó: {{ m }}{% endblocktranslate %}{% endif %}{% if fila.compartido %} · <strong>{% trans "Comparten producto: si se acaba uno, se acaban los dos" %}</strong>{% endif %}
+        </span>
+      </span>
+      <span class="badge {% if fila.agotado %}badge--aviso{% else %}badge--exito{% endif %}">{% if fila.agotado %}{% trans "Se acabó" %}{% else %}{% trans "Hay" %}{% endif %}</span>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="producto" value="{{ fila.producto_id }}">
+        <input type="hidden" name="franja" value="{{ grupo.franja.pk }}">
+        <label class="switch" title="{% trans 'Disponibilidad de hoy' %}">
+          <input type="checkbox" name="hay" value="1" {% if fila.se_acabo_con or fila.se_acabo_por %}disabled{% else %}data-autosubmit{% endif %} {% if not fila.agotado %}checked{% endif %}
+                 aria-label="{% blocktranslate with n=fila.nombre %}Hay {{ n }} hoy{% endblocktranslate %}">
+          <span class="switch__track" aria-hidden="true"></span>
+        </label>
+        {% if not fila.se_acabo_con and not fila.se_acabo_por %}<noscript><button type="submit" class="btn btn--sm">{% trans "Guardar" %}</button></noscript>{% endif %}
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endwith %}
+{% else %}
+<div class="tarjeta"><div class="tarjeta__cuerpo texto-2">{% trans "No hay productos enlazados a las franjas. Se agregan en «Franjas y textos»." %}</div></div>
+{% endif %}
+{% endblock %}

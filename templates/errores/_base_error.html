@@ -1,0 +1,17 @@
+{% extends "registration/_auth_base.html" %}
+{% load i18n %}
+{% comment %}
+  Base de las páginas de error (403/404/500). Django las usa solo con
+  DEBUG=False. La 500 se dibuja SIN contexto (ni usuario ni preferencias), por
+  eso aquí no se usa nada que dependa de la petición.
+  Bloques: codigo, titulo, mensaje.
+{% endcomment %}
+{% block titulo_pagina %}{% block titulo %}{% endblock %} · ZeraGest{% endblock %}
+{% block auth_contenido %}
+<div class="error-pagina">
+  <p class="error-pagina__codigo" aria-hidden="true">{% block codigo %}{% endblock %}</p>
+  <h1 class="error-pagina__titulo">{% block titulo_h1 %}{% endblock %}</h1>
+  <p class="error-pagina__texto">{% block mensaje %}{% endblock %}</p>
+  <a class="btn btn--primario btn--bloque" href="/">{% trans "Ir al panel" %}</a>
+</div>
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block contenido %}
+{% url 'whatsapp:mensaje_list' as url_volver %}
+{% include "partials/_volver.html" with volver_url=url_volver volver_texto=_("Volver a WhatsApp") %}
+
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__texto">
+    <h1>{% trans "Métricas de WhatsApp" %}</h1>
+    <p class="texto-2">{% trans "Lo que hizo el bot en el período elegido." %}</p>
+  </div>
+</div>
+
+<section class="tarjeta bot-interruptor{% if not bot.activo %} bot-interruptor--apagado{% endif %}" aria-labelledby="bot-interruptor-titulo">
+  <div class="bot-interruptor__texto">
+    <h2 id="bot-interruptor-titulo" class="bot-interruptor__titulo">
+      {% if bot.activo %}🤖 {% trans "Bot encendido" %}{% else %}✋ {% trans "Bot apagado: pedidos a mano" %}{% endif %}
+    </h2>
+    <p class="texto-2">
+      {% if bot.activo %}
+        {% trans "Responde y toma pedidos solo. Apágalo si no está funcionando bien: los mensajes seguirán llegando al panel y se responden a mano." %}
+      {% else %}
+        {% trans "No responde ni manda recordatorios. Los mensajes llegan al panel y avisan al personal; lo que llegue ahora no se responderá solo al encenderlo." %}
+      {% endif %}
+    </p>
+    {% if bot.cambiado_por %}
+      <p class="texto-3">{% trans "Último cambio:" %} {{ bot.cambiado_por.get_full_name|default:bot.cambiado_por.username }} · {{ bot.actualizado_en|date:"d/m H:i" }}</p>
+    {% endif %}
+  </div>
+  <form method="post" action="{% url 'whatsapp:bot_interruptor' %}" data-una-vez>
+    {% csrf_token %}
+    {% if bot.activo %}
+      <input type="hidden" name="activo" value="0">
+      <button type="submit" class="btn btn--peligro">{% trans "Apagar el bot" %}</button>
+    {% else %}
+      <input type="hidden" name="activo" value="1">
+      <button type="submit" class="btn btn--primario">{% trans "Encender el bot" %}</button>
+    {% endif %}
+  </form>
+</section>
+
+<form method="get" class="menu-fecha">
+  <label class="rango-campo">
+    {% trans "Desde" %}
+    <input type="date" name="desde" value="{{ desde|date:'Y-m-d' }}" max="{{ hoy_iso }}" class="control" data-autosubmit>
+  </label>
+  <label class="rango-campo">
+    {% trans "Hasta" %}
+    <input type="date" name="hasta" value="{{ hasta|date:'Y-m-d' }}" max="{{ hoy_iso }}" class="control" data-autosubmit>
+  </label>
+  <noscript><button type="submit" class="btn btn--sm">{% trans "Ver" %}</button></noscript>
+</form>
+
+<div class="rejilla-metricas">
+  <div class="tarjeta tarjeta--metrica">
+    <p class="metrica__etiqueta">{% trans "Pedidos por WhatsApp" %}</p>
+    <p class="metrica__valor">{{ pedidos_total }}</p>
+    <p class="texto-3">${{ pedidos_valor }}</p>
+  </div>
+
+  <div class="tarjeta tarjeta--metrica">
+    <p class="metrica__etiqueta">{% trans "Conversaciones esperando persona" %}</p>
+    <p class="metrica__valor">{{ conversaciones_espera_humano }}</p>
+    <p class="texto-3">{% trans "ahora mismo" %}</p>
+  </div>
+
+  <div class="tarjeta tarjeta--metrica">
+    <p class="metrica__etiqueta">{% trans "Mensajes leídos por la IA" %}</p>
+    <p class="metrica__valor">{{ ia_llamadas }}</p>
+    <p class="texto-3">
+      {% if ia_fallidas %}<span class="badge badge--aviso">{{ ia_fallidas }} {% trans "fallidas" %}</span>
+      {% else %}{% trans "todas exitosas" %}{% endif %}
+    </p>
+  </div>
+
+  <div class="tarjeta tarjeta--metrica">
+    <p class="metrica__etiqueta">{% trans "Costo estimado de IA" %}</p>
+    <p class="metrica__valor">${{ ia_costo_estimado_usd }} <span class="texto-3">USD</span></p>
+    <p class="texto-3">{{ ia_tokens_entrada }} + {{ ia_tokens_salida }} {% trans "tokens" %}</p>
+  </div>
+
+  <div class="tarjeta tarjeta--metrica">
+    <p class="metrica__etiqueta">{% trans "Pagos reportados" %}</p>
+    <p class="metrica__valor">{{ pagos_reportados_total }}</p>
+    <p class="texto-3">
+      {{ pagos_reportados_pendientes }} {% trans "pendientes" %} ·
+      {{ pagos_reportados_verificados }} {% trans "verificados" %} ·
+      {{ pagos_reportados_rechazados }} {% trans "rechazados" %}
+    </p>
+  </div>
+</div>
+
+<div class="tabla-envoltura" style="margin-top: var(--espacio-5); max-width: 640px">
+  <div class="tarjeta__titulo">{% trans "Pedidos por medio de pago" %}</div>
+  {% if por_medio_pago %}
+  <div class="tabla-scroll">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th scope="col">{% trans "Medio de pago" %}</th>
+          <th scope="col" class="num">{% trans "Pedidos" %}</th>
+          <th scope="col" class="num">{% trans "Valor" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in por_medio_pago %}
+        <tr>
+          <td>{{ f.metodo }}</td>
+          <td class="num">{{ f.cantidad }}</td>
+          <td class="num">${{ f.valor|floatformat:0 }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="texto-3" style="padding: var(--espacio-4)">{% trans "No hay pedidos del bot en este periodo." %}</p>
+  {% endif %}
+</div>
+
+<p class="texto-3" style="margin-top: var(--espacio-5)">
+  {% trans "El costo de la IA es aproximado; el valor real llega en la factura." %}
+</p>
+{% endblock %}

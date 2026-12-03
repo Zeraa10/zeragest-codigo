@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block contenido %}
+{% url 'whatsapp:mensaje_list' as url_volver %}
+{% include "partials/_volver.html" with volver_url=url_volver volver_texto=_("Volver a WhatsApp") %}
+
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__texto">
+    <h1>{% trans "Franjas y textos" %}</h1>
+    <p class="texto-2">{% trans "Horarios de servicio del bot y los textos fijos del mensaje (Nequi, saludo…)." %}</p>
+  </div>
+  <div class="pagina-encabezado__acciones">
+    <a class="btn btn--primario" href="{% url 'whatsapp:franja_crear' %}">+ {% trans "Nueva franja" %}</a>
+  </div>
+</div>
+
+{% if franjas %}
+<div class="franjas">
+  {% for f in franjas %}
+  <article class="franja-card">
+    <header class="franja-card__cabecera">
+      <a class="franja-card__nombre" href="{% url 'whatsapp:franja_editar' f.pk %}">{{ f.nombre }}</a>
+      <span class="franja-card__badges">
+        {% if f.tipo == 'menu' %}<span class="badge badge--acento">{% trans "Menú" %}</span>
+        {% else %}<span class="badge badge--info">{% trans "Imagen" %}</span>{% endif %}
+        {% if f.complementaria %}<span class="badge badge--neutro">{% trans "Todo el día" %}</span>{% endif %}
+      </span>
+    </header>
+
+    {% if f.activa %}
+    <form method="post" action="{% url 'whatsapp:franja_servicio_hoy' f.pk %}" class="franja-hoy{% if f.hoy.abierta %} franja-hoy--abierta{% endif %}">
+      {% csrf_token %}
+      <input type="hidden" name="abrir" value="{% if f.hoy.abierta %}0{% else %}1{% endif %}">
+      <span class="franja-hoy__texto">
+        <span class="franja-hoy__estado">{% if f.hoy.abierta %}{% trans "Hoy se vende" %}{% else %}{% trans "Hoy no se vende" %}{% endif %}</span>
+        <span class="franja-hoy__detalle">
+          {% if f.hoy.abierta and f.hoy.a_mano %}{% trans "Abierta solo por hoy" %} · {{ f.hora_inicio|time:"H:i" }}–{{ f.fin_hoy|time:"H:i" }}
+          {% elif f.hoy.abierta %}{{ f.hora_inicio|time:"H:i" }}–{{ f.fin_hoy|time:"H:i" }}
+          {% elif f.hoy.a_mano %}{% trans "Cerrada solo por hoy" %}
+          {% else %}{% trans "Hoy no le toca según su horario" %}{% endif %}
+        </span>
+      </span>
+      <label class="switch">
+        <input type="checkbox" data-autosubmit {% if f.hoy.abierta %}checked{% endif %}
+               aria-label="{% blocktranslate with nombre=f.nombre %}Vender {{ nombre }} hoy{% endblocktranslate %}">
+        <span class="switch__track" aria-hidden="true"></span>
+      </label>
+      <noscript><button type="submit" class="btn btn--sm">{% trans "Cambiar" %}</button></noscript>
+    </form>
+    {% else %}
+    <p class="franja-hoy franja-hoy--inactiva">
+      <span class="franja-hoy__texto">
+        <span class="franja-hoy__estado">{% trans "Inactiva" %}</span>
+        <span class="franja-hoy__detalle">{% trans "El bot no la usa. Actívala desde Editar." %}</span>
+      </span>
+    </p>
+    {% endif %}
+
+    <dl class="franja-card__datos">
+      <div>
+        <dt>{% trans "Días" %}</dt>
+        <dd>{{ f.dias_texto|capfirst }}</dd>
+      </div>
+      <div>
+        <dt>{% trans "Horario" %}</dt>
+        <dd>
+          {{ f.hora_inicio|time:"H:i" }}–{{ f.hora_fin|time:"H:i" }}
+          {% if f.dias_alterna_texto %}<span class="franja-card__nota">{{ f.dias_alterna_texto }}: {% trans "hasta" %} {{ f.hora_fin_alterna|time:"H:i" }}</span>{% endif %}
+          {% if f.cierra_festivos %}<span class="franja-card__nota">{% trans "No atiende festivos" %}</span>{% endif %}
+        </dd>
+      </div>
+    </dl>
+
+    <div class="franja-card__acciones">
+      {% if f.tipo == 'menu' %}
+      <a class="btn btn--sm" href="{% url 'whatsapp:menu_dia' %}?franja={{ f.clave }}">{% trans "Cargar menú" %}</a>
+      <a class="btn btn--sm" href="{% url 'whatsapp:franja_items' f.pk %}">{% trans "Menús y productos" %}</a>
+      {% else %}
+      <a class="btn btn--sm" href="{% url 'whatsapp:imagenes' %}">{% trans "Imagen" %}</a>
+      <a class="btn btn--sm" href="{% url 'whatsapp:franja_items' f.pk %}">{% trans "Productos" %}</a>
+      {% endif %}
+      <a class="btn btn--sm" href="{% url 'whatsapp:franja_editar' f.pk %}">{% trans "Editar" %}</a>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+<p class="franjas__ayuda">{% trans "El interruptor solo cambia el día de hoy: mañana cada franja sigue con su horario normal." %}</p>
+{% else %}
+<div class="tabla-envoltura">
+  <p class="texto-3" style="padding:var(--espacio-5)">{% trans "No hay franjas todavía." %}</p>
+</div>
+{% endif %}
+{% endblock %}

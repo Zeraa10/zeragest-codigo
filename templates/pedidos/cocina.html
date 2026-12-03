@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block contenido_ancho %}contenido--ancho{% endblock %}
+
+{% block contenido %}
+<div class="cocina" data-cocina data-cocina-url="{% url 'pedidos:cocina' %}?parcial=1">
+  <div class="pagina-encabezado cocina__encabezado">
+    <div class="pagina-encabezado__texto">
+      <h1>{% trans "Cocina" %}</h1>
+      <p class="texto-2">
+        <span class="cocina__ayuda">{% trans "Del más antiguo al más nuevo. Toca el botón de cada pedido para pasarlo al siguiente paso." %}</span>
+        <span class="cocina__vivo" data-cocina-estado data-texto-sin-conexion="{% trans 'Sin conexión: reintentando…' %}">{% trans "Se actualiza sola." %}</span>
+      </p>
+    </div>
+    <div class="pagina-encabezado__acciones">
+      <span class="chip cocina__entregados" title="{% trans 'Entregados hoy:' %} {{ entregados_hoy }}">
+        <span class="cocina__entregados-icono" aria-hidden="true">✓</span>
+        <span class="cocina__entregados-txt">{% trans "Entregados hoy:" %}</span>
+        <strong data-cocina-entregados>{{ entregados_hoy }}</strong>
+      </span>
+      <a class="btn cocina__agotados" href="{% url 'whatsapp:agotados' %}" title="{% trans 'Se acabó hoy' %}"><span aria-hidden="true">🥣</span> <span class="cocina__agotados-txt">{% trans "Se acabó hoy" %}</span></a>
+      <button type="button" class="btn" data-cocina-pantalla hidden data-texto-salir="{% trans 'Salir de pantalla completa' %}"
+              title="{% trans 'Pantalla completa' %}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span data-cocina-pantalla-texto>{% trans "Pantalla completa" %}</span>
+      </button>
+    </div>
+  </div>
+
+  <p class="cocina__leyenda texto-sm texto-2">
+    <span class="cocina__muestra cocina__muestra--aviso"></span> {% blocktranslate with m=espera_aviso %}más de {{ m }} min{% endblocktranslate %}
+    <span class="cocina__muestra cocina__muestra--urgente"></span> {% blocktranslate with m=espera_urgente %}más de {{ m }} min{% endblocktranslate %}
+  </p>
+
+  <div data-cocina-host>
+    {% include "pedidos/_cocina_tablero.html" %}
+  </div>
+
+  {# Paginador del modo tablet/celular (lo muestra el JS solo si hay más de una página) #}
+  <nav class="cocina-pager" data-cocina-pager hidden aria-label="{% trans 'Páginas de pedidos' %}">
+    <button type="button" class="btn cocina-pager__btn" data-cocina-pag="-1" aria-label="{% trans 'Página anterior' %}">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <span class="cocina-pager__texto" data-cocina-pag-texto aria-live="polite"></span>
+    <button type="button" class="btn cocina-pager__btn" data-cocina-pag="1" aria-label="{% trans 'Página siguiente' %}">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+  </nav>
+
+  {# Comanda completa (cuando un pedido largo no cabe en su tarjeta) #}
+  <dialog class="modal modal--comanda" data-cocina-detalle aria-label="{% trans 'Pedido completo' %}">
+    <div class="modal__cuerpo" data-cocina-detalle-cuerpo></div>
+    <div class="modal__acciones">
+      <button type="button" class="btn" data-cocina-detalle-cerrar>{% trans "Cerrar" %}</button>
+    </div>
+  </dialog>
+</div>
+{% endblock %}

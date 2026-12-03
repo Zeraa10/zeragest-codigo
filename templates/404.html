@@ -1,0 +1,6 @@
+{% extends "errores/_base_error.html" %}
+{% load i18n %}
+{% block titulo %}{% trans "Página no encontrada" %}{% endblock %}
+{% block codigo %}404{% endblock %}
+{% block titulo_h1 %}{% trans "No encontramos esta página" %}{% endblock %}
+{% block mensaje %}{% trans "Puede que el enlace esté mal escrito o que el registro ya no exista. Vuelve al panel y búscalo desde el menú." %}{% endblock %}

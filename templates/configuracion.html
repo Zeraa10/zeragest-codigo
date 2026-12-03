@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block contenido %}
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__texto">
+    <h1>{% trans "Configuración" %}</h1>
+    <p class="texto-2">{% trans "Apartados de administración y de tu cuenta." %}</p>
+  </div>
+</div>
+
+<div class="config-cards">
+  {% if user.is_superuser or user.rol == 'ADMIN' %}
+  <a class="config-card" href="{% url 'usuarios:lista' %}">
+    <span class="config-card__icono" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    </span>
+    <span class="config-card__titulo">{% trans "Usuarios" %}</span>
+    <span class="config-card__texto">{% trans "Personas con acceso a ZeraGest y su rol. Alta, edición, contraseñas y activación." %}</span>
+  </a>
+  {% endif %}
+
+  <a class="config-card" href="{% url 'password_change' %}">
+    <span class="config-card__icono" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    </span>
+    <span class="config-card__titulo">{% trans "Mi contraseña" %}</span>
+    <span class="config-card__texto">{% trans "Cambia la contraseña de tu propia cuenta." %}</span>
+  </a>
+
+  <a class="config-card" href="{% url 'preferencias:preferencias' %}">
+    <span class="config-card__icono" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>
+    </span>
+    <span class="config-card__titulo">{% trans "Preferencias" %}</span>
+    <span class="config-card__texto">{% trans "Idioma de la interfaz, tema de color y moneda para mostrar los importes." %}</span>
+  </a>
+
+  <a class="config-card" href="{% url 'notificaciones:lista' %}">
+    <span class="config-card__icono" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+    </span>
+    <span class="config-card__titulo">
+      {% trans "Notificaciones" %}
+      {% if notificaciones_no_leidas %}<span class="badge badge--acento">{% blocktranslate count n=notificaciones_no_leidas %}{{ n }} sin leer{% plural %}{{ n }} sin leer{% endblocktranslate %}</span>{% endif %}
+    </span>
+    <span class="config-card__texto">{% trans "Tus avisos del sistema: nuevos pedidos, cambios de estado y saldos." %}</span>
+  </a>
+
+  {% if user.is_superuser or user.rol == 'ADMIN' %}
+  <a class="config-card" href="{% url 'notificaciones:salud' %}">
+    <span class="config-card__icono" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+    </span>
+    <span class="config-card__titulo">{% trans "Salud del sistema" %}</span>
+    <span class="config-card__texto">{% trans "Si algo falla en la app o en el bot de WhatsApp, y los celulares con notificaciones." %}</span>
+  </a>
+  {% endif %}
+
+  {% if user.is_staff %}
+  <a class="config-card" href="{% url 'admin:index' %}">
+    <span class="config-card__icono" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5"/></svg>
+    </span>
+    <span class="config-card__titulo">{% trans "Administración de Django" %}</span>
+    <span class="config-card__texto">{% trans "Opciones avanzadas para soporte técnico. Úsalo con cuidado." %}</span>
+  </a>
+  {% endif %}
+</div>
+{% endblock %}

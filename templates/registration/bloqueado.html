@@ -1,0 +1,22 @@
+{% extends "registration/_auth_base.html" %}
+{% load i18n %}
+{% comment %}
+  Página que muestra django-axes (HTTP 429) cuando un usuario + IP superó el
+  límite de contraseñas erradas. Contexto de axes: failure_limit,
+  cooloff_timedelta, username.
+{% endcomment %}
+
+{% block titulo_pagina %}{% trans "Acceso bloqueado temporalmente" %} · ZeraGest{% endblock %}
+
+{% block auth_contenido %}
+  <div class="form__no-campo" role="alert">
+    <strong>{% trans "Acceso bloqueado temporalmente." %}</strong>
+    {% blocktrans with limite=failure_limit %}Se ingresó una contraseña incorrecta {{ limite }} veces seguidas.{% endblocktrans %}
+  </div>
+  <p class="login__sub">
+    {% trans "Por seguridad, espera unos minutos antes de volver a intentarlo." %}
+    {% trans "Si olvidaste tu contraseña, puedes recuperarla o pedirle a un administrador que la restablezca." %}
+  </p>
+  <p class="login__enlace"><a href="{% url 'password_reset' %}">{% trans "¿Olvidaste tu contraseña?" %}</a></p>
+  <a class="btn btn--primario btn--bloque" href="{% url 'login' %}">{% trans "Volver al inicio de sesión" %}</a>
+{% endblock %}

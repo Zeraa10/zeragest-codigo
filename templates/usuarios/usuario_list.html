@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block contenido %}
+{% url 'configuracion' as url_volver %}
+{% include "partials/_volver.html" with volver_url=url_volver volver_texto=_("Volver a Configuración") %}
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__texto">
+    <h1>{% trans "Usuarios" %}</h1>
+    <p class="texto-2">{% trans "Personas con acceso a ZeraGest y su rol." %}</p>
+  </div>
+  <div class="pagina-encabezado__acciones">
+    <a class="btn btn--primario" href="{% url 'usuarios:crear' %}">{% trans "+ Nuevo usuario" %}</a>
+  </div>
+</div>
+
+<form method="get" class="barra-listado" role="search">
+  <label class="buscador">
+    <span class="solo-lectores">{% trans "Buscar usuario" %}</span>
+    <svg class="buscador__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    <input type="search" name="q" value="{{ q }}" placeholder="{% trans 'Nombre, usuario o correo…' %}" class="control">
+  </label>
+  <select name="rol" class="control" data-autosubmit>
+    <option value="">{% trans "Todos los roles" %}</option>
+    {% for valor, etiqueta in roles %}
+      <option value="{{ valor }}" {% if valor == rol_sel %}selected{% endif %}>{{ etiqueta }}</option>
+    {% endfor %}
+  </select>
+  <div class="chips">
+    <a class="chip {% if mostrar != 'todos' %}chip--activo{% endif %}" href="{% querystring mostrar='activos' page=None %}">{% trans "Activos" %}</a>
+    <a class="chip {% if mostrar == 'todos' %}chip--activo{% endif %}" href="{% querystring mostrar='todos' page=None %}">{% trans "Todos" %}</a>
+  </div>
+  <noscript><button type="submit" class="btn">{% trans "Filtrar" %}</button></noscript>
+</form>
+
+<div class="tabla-envoltura">
+  {% if usuarios %}
+  <div class="tabla-scroll">
+    <table class="tabla tabla--tarjetas">
+      <thead>
+        <tr>
+          <th scope="col">{% trans "Usuario" %}</th>
+          <th scope="col">{% trans "Rol" %}</th>
+          <th scope="col">{% trans "Contacto" %}</th>
+          <th scope="col">{% trans "Estado" %}</th>
+          <th scope="col" class="acciones">{% trans "Acciones" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in usuarios %}
+        <tr>
+          <td class="celda-titulo">
+            <span class="celda-persona">
+              <span class="avatar-mini" aria-hidden="true">{{ u.first_name.0|default:u.username.0|upper }}</span>
+              <span>
+                {{ u.get_full_name|default:u.username }}
+                {% if u.pk == user.pk %}<span class="badge badge--acento">{% trans "Tú" %}</span>{% endif %}
+                <br><span class="texto-3">@{{ u.username }}</span>
+              </span>
+            </span>
+          </td>
+          <td data-label="{% trans 'Rol' %}">
+            <span class="acciones-fila">
+            {% if u.rol == 'ADMIN' %}<span class="badge badge--info">{{ u.get_rol_display }}</span>
+            {% elif u.rol == 'ENCARGADO_PEDIDOS' %}<span class="badge badge--acento">{{ u.get_rol_display }}</span>
+            {% elif u.rol == 'COCINERO' %}<span class="badge badge--aviso">{{ u.get_rol_display }}</span>
+            {% else %}<span class="badge badge--neutro">{{ u.get_rol_display }}</span>{% endif %}
+            {% if u.is_superuser %}<span class="badge badge--neutro">{% trans "Superusuario" %}</span>{% endif %}
+            </span>
+          </td>
+          <td class="texto-2" data-label="{% trans 'Contacto' %}">
+            <span>{{ u.email|default:"—" }}
+            {% if u.telefono %}<br><span class="texto-3">{{ u.telefono }}</span>{% endif %}</span>
+          </td>
+          <td data-label="{% trans 'Estado' %}">
+            {% if u.is_active %}<span class="badge badge--exito">{% trans "Activo" %}</span>
+            {% else %}<span class="badge badge--neutro">{% trans "Inactivo" %}</span>{% endif %}
+            {% if u.username in bloqueados %}
+              <span class="badge badge--error" title="{% trans 'Demasiadas contraseñas incorrectas seguidas' %}">{% trans "Bloqueado" %}</span>
+            {% endif %}
+          </td>
+          <td class="acciones">
+            <span class="acciones-fila">
+              {% if u.username in bloqueados %}
+              <form method="post" action="{% url 'usuarios:desbloquear' u.pk %}" data-una-vez>
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button type="submit" class="btn btn--sm btn--primario">{% trans "Desbloquear" %}</button>
+              </form>
+              {% endif %}
+              <a class="btn btn--sm" href="{% url 'usuarios:editar' u.pk %}">{% trans "Editar" %}</a>
+              <a class="btn btn--sm" href="{% url 'usuarios:password' u.pk %}">{% trans "Contraseña" %}</a>
+              {% if u.pk != user.pk %}
+                {% if u.is_active %}
+                <button type="button" class="btn btn--sm btn--peligro-sutil"
+                        data-confirmar="#dialogo-desactivar-usuario"
+                        data-form-action="{% url 'usuarios:desactivar' u.pk %}"
+                        data-nombre="@{{ u.username }}">{% trans "Desactivar" %}</button>
+                {% else %}
+                <form method="post" action="{% url 'usuarios:reactivar' u.pk %}" data-una-vez>
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                  <button type="submit" class="btn btn--sm">{% trans "Reactivar" %}</button>
+                </form>
+                {% endif %}
+              {% endif %}
+            </span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="vacio">
+    <svg class="vacio__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg>
+    <p class="vacio__titulo">
+      {% if q or rol_sel %}{% trans "Ningún usuario coincide con el filtro" %}{% else %}{% trans "No hay usuarios que mostrar" %}{% endif %}
+    </p>
+    <p style="margin-top: var(--espacio-4)">
+      <a class="btn btn--primario" href="{% url 'usuarios:crear' %}">{% trans "+ Nuevo usuario" %}</a>
+    </p>
+  </div>
+  {% endif %}
+</div>
+
+{% include "partials/_pagination.html" %}
+
+{% include "partials/_dialogo_confirmar.html" with dialogo_id="dialogo-desactivar-usuario" dialogo_titulo=_("Desactivar usuario") dialogo_texto=_("El usuario no podrá iniciar sesión, pero su historial se conserva. Puedes reactivarlo cuando quieras. Se desactivará:") dialogo_boton=_("Desactivar") %}
+{% endblock %}

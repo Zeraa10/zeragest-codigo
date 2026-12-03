@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+{% load i18n widget_tweaks %}
+
+{% block contenido %}
+{% url 'whatsapp:mensaje_list' as url_volver %}
+{% include "partials/_volver.html" with volver_url=url_volver volver_texto=_("Volver a WhatsApp") %}
+
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__texto">
+    <h1>{% trans "Menú de hoy" %}</h1>
+    <p class="texto-2">
+      {{ franja.nombre }} · {{ franja.dias_texto }} · {{ franja.hora_inicio|time:"H:i" }}–{{ franja.hora_fin|time:"H:i" }}
+    </p>
+  </div>
+  <div class="pagina-encabezado__acciones">
+    <a class="btn" href="{% url 'whatsapp:agotados' %}">🥣 {% trans "Se acabó hoy" %}</a>
+    <a class="btn" href="{% url 'whatsapp:franja_items' franja.pk %}">🍽️ {% trans "Menús de esta franja" %}</a>
+    <a class="btn" href="{% url 'whatsapp:imagenes' %}">🖼️ {% trans "Imágenes" %}</a>
+    <a class="btn" href="{% url 'whatsapp:franja_list' %}">⚙️ {% trans "Franjas y textos" %}</a>
+  </div>
+</div>
+
+<form method="get" class="menu-fecha">
+  {% if franjas|length > 1 %}
+  <label class="rango-campo">
+    {% trans "Franja" %}
+    <select name="franja" class="control" data-autosubmit>
+      {% for f in franjas %}
+      <option value="{{ f.clave }}" {% if f.pk == franja.pk %}selected{% endif %}>{{ f.nombre }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  {% endif %}
+  <label class="rango-campo">
+    {% trans "Fecha" %}
+    <input type="date" name="fecha" value="{{ fecha_iso }}" max="{{ hoy_iso }}" class="control" data-autosubmit>
+  </label>
+  {% if not menu_dia and hay_anterior %}
+    <a class="btn btn--sm" href="?franja={{ franja.clave }}&fecha={{ fecha_iso }}&copiar=1">{% trans "Traer el del día anterior" %}</a>
+  {% endif %}
+  {% if menu_dia %}
+    <span class="badge badge--{% if menu_dia.estado == 'publicado' %}exito{% elif menu_dia.estado == 'agotado' %}error{% else %}neutro{% endif %}">
+      {{ menu_dia.get_estado_display }}
+    </span>
+  {% endif %}
+  {% if franjas|length <= 1 %}<input type="hidden" name="franja" value="{{ franja.clave }}">{% endif %}
+  <noscript><button type="submit" class="btn btn--sm">{% trans "Ver" %}</button></noscript>
+</form>
+
+<div class="rejilla-2">
+  <form method="post" class="form" data-menu-dia>
+    {% csrf_token %}
+    <input type="hidden" name="fecha" value="{{ fecha_iso }}">
+    <input type="hidden" name="franja" value="{{ franja.clave }}">
+
+    {% for fila in filas_items %}
+    <div class="tarjeta"><div class="tarjeta__cuerpo apilar">
+      <label class="menu-item__cabecera">
+        <input type="checkbox" name="item_{{ fila.item.pk }}_incluir" {% if fila.incluir %}checked{% endif %}>
+        <span class="menu-bloque__titulo">{{ fila.item.nombre }}</span>
+        {% if fila.item.opcional %}<span class="texto-3">({% trans "opcional" %})</span>{% endif %}
+      </label>
+
+      {% if fila.por_campos %}
+      {# Por campos: el bot sabe cuál es la proteína y cuál el principio («Se acabó hoy»). #}
+      <div class="menu-campos">
+        <div class="campo menu-campos__ancho">
+          <label class="campo__label" for="item_{{ fila.item.pk }}_plato">{% trans "Nombre del plato" %} <span class="texto-3">({% trans "opcional" %})</span></label>
+          <input type="text" id="item_{{ fila.item.pk }}_plato" name="item_{{ fila.item.pk }}_plato" class="control"
+                 value="{{ fila.campos.plato }}" placeholder="{% trans 'Bandeja paisa' %}"
+                 aria-describedby="ayuda_{{ fila.item.pk }}_plato">
+          <p class="campo__ayuda" id="ayuda_{{ fila.item.pk }}_plato">{% trans "Solo si el plato tiene nombre propio. Va de primero en el mensaje." %}</p>
+        </div>
+        <div class="campo menu-campos__ancho">
+          <label class="campo__label" for="item_{{ fila.item.pk }}_sopa">{% trans "Sopa" %}</label>
+          <input type="text" id="item_{{ fila.item.pk }}_sopa" name="item_{{ fila.item.pk }}_sopa" class="control"
+                 value="{{ fila.campos.sopa }}" placeholder="{% trans 'Sopa de pasta, o fruta o huevo' %}">
+        </div>
+        <div class="campo">
+          <label class="campo__label" for="item_{{ fila.item.pk }}_proteina">{% trans "Proteína" %}</label>
+          <textarea id="item_{{ fila.item.pk }}_proteina" name="item_{{ fila.item.pk }}_proteina" rows="2"
+                    class="control" placeholder="{% trans 'Pollo guisado' %}"
+                    aria-describedby="ayuda_{{ fila.item.pk }}_proteina">{{ fila.campos.proteina }}</textarea>
+          <p class="campo__ayuda" id="ayuda_{{ fila.item.pk }}_proteina">{% trans "Si el plato trae varias (bandeja paisa), una por línea: si se acaba una, el menú sigue sin ella." %}</p>
+        </div>
+        <div class="campo">
+          <label class="campo__label" for="item_{{ fila.item.pk }}_principio">{% trans "Principio" %} <span class="texto-3">({% trans "opcional" %})</span></label>
+          <input type="text" id="item_{{ fila.item.pk }}_principio" name="item_{{ fila.item.pk }}_principio" class="control"
+                 value="{{ fila.campos.principio }}" placeholder="{% trans 'Frijoles' %}"
+                 aria-describedby="ayuda_{{ fila.item.pk }}_principio">
+          <p class="campo__ayuda" id="ayuda_{{ fila.item.pk }}_principio">{% trans "Déjalo vacío si el plato ya lo trae (arroz con pollo)." %}</p>
+        </div>
+        <div class="campo menu-campos__ancho">
+          <label class="campo__label" for="item_{{ fila.item.pk }}_acompanamientos">{% trans "Acompañamientos" %}</label>
+          <textarea id="item_{{ fila.item.pk }}_acompanamientos" name="item_{{ fila.item.pk }}_acompanamientos" rows="3"
+                    class="control" placeholder="{% trans 'Uno por línea: arroz, papa, jugo, ensalada…' %}">{{ fila.campos.acompanamientos }}</textarea>
+        </div>
+      </div>
+      {% else %}
+      <div class="campo">
+        <label class="campo__label" for="item_{{ fila.item.pk }}_texto">{% trans "Contenido de hoy" %}</label>
+        <textarea id="item_{{ fila.item.pk }}_texto" name="item_{{ fila.item.pk }}_texto" rows="5"
+                  class="control" placeholder="{% trans 'Un ítem por línea…' %}">{{ fila.texto }}</textarea>
+      </div>
+      {% endif %}
+
+      <div class="campo">
+        <label class="campo__label" for="item_{{ fila.item.pk }}_precio">{% trans "Precio" %}</label>
+        <input type="text" id="item_{{ fila.item.pk }}_precio" name="item_{{ fila.item.pk }}_precio"
+               value="{{ fila.precio|floatformat:'-2' }}" inputmode="decimal" class="control">
+        <p class="campo__ayuda">{% trans "Se guarda también en Productos." %}</p>
+      </div>
+    </div></div>
+    {% endfor %}
+
+    <details class="tarjeta menu-textos">
+      <summary class="menu-textos__resumen">
+        + {% trans "Añadir otro menú" %}
+        <span class="texto-3">{% trans "(Menú 3, Menú 4… se crea también en Productos)" %}</span>
+      </summary>
+      <div class="tarjeta__cuerpo apilar">
+        <div class="campo">
+          <label class="campo__label" for="nuevo_menu_nombre">{% trans "Nombre" %}</label>
+          <input type="text" id="nuevo_menu_nombre" name="nuevo_menu_nombre" class="control" placeholder="Menú 3">
+        </div>
+        <div class="campo">
+          <label class="campo__label" for="nuevo_menu_precio">{% trans "Precio" %}</label>
+          <input type="text" id="nuevo_menu_precio" name="nuevo_menu_precio" inputmode="decimal" class="control" value="14000">
+        </div>
+        <label class="campo campo--checkbox">
+          <input type="checkbox" name="nuevo_menu_opcional">
+          <span class="campo__label">{% trans "Opcional (no se incluye por defecto cada día)" %}</span>
+        </label>
+        <div>
+          <button type="submit" name="accion" value="agregar_menu" class="btn btn--sm">{% trans "Añadir menú" %}</button>
+        </div>
+      </div>
+    </details>
+
+    <div class="tarjeta"><div class="tarjeta__cuerpo apilar">
+      <h2 class="menu-bloque__titulo">{% trans "Especiales" %}</h2>
+      <div class="especiales-editor" data-especiales>
+        {% for e in especiales %}
+        <div class="especial-fila">
+          <input type="hidden" name="especial_producto_id" value="{{ e.producto_id|default_if_none:'' }}">
+          <input type="text" name="especial_nombre" value="{{ e.nombre }}" placeholder="{% trans 'Nombre' %}" class="control" aria-label="{% trans 'Nombre del especial' %}">
+          <input type="text" name="especial_precio" value="{{ e.precio }}" placeholder="{% trans 'Precio' %}" inputmode="decimal" class="control" aria-label="{% trans 'Precio del especial' %}">
+          <button type="button" class="btn btn--icono btn--sutil" data-especial-quitar aria-label="{% trans 'Quitar especial' %}">✕</button>
+        </div>
+        {% endfor %}
+      </div>
+      <button type="button" class="btn btn--sm" data-especial-agregar>+ {% trans "Agregar especial" %}</button>
+      <p class="campo__ayuda">{% trans "Escribe el nombre igual que en Productos (ej. «Pechuga a la plancha») para usar el mismo producto." %}</p>
+    </div></div>
+
+    <div class="tarjeta"><div class="tarjeta__cuerpo apilar">
+      <h2 class="menu-bloque__titulo">{% trans "Domicilios" %}</h2>
+      {% include "partials/_form_field.html" with field=meta_form.hora_domicilios %}
+      <p class="campo__ayuda">
+        {% if franja.hora_domicilios %}
+          {% blocktranslate with h=franja.hora_domicilios|time:"H:i" %}Vacío = horario normal ({{ h }}).{% endblocktranslate %}
+        {% else %}
+          {% trans "Vacío = no se menciona la hora de domicilios." %}
+        {% endif %}
+      </p>
+      {% include "partials/_form_field.html" with field=meta_form.nota_dia %}
+    </div></div>
+
+    <details class="tarjeta menu-textos" {% if textos_form.errors %}open{% endif %}>
+      <summary class="menu-textos__resumen">
+        {% trans "Textos fijos del mensaje" %}
+        <span class="texto-3">{% trans "(Nequi, saludo… se aplican todos los días)" %}</span>
+      </summary>
+      <div class="tarjeta__cuerpo apilar">
+        {% include "partials/_form_field.html" with field=textos_form.encabezado %}
+        {% include "partials/_form_field.html" with field=textos_form.especiales_nota %}
+        {% include "partials/_form_field.html" with field=textos_form.nota_pie %}
+        <p class="campo__ayuda">{% trans "También puedes editarlos, junto con los horarios, en" %}
+          <a href="{% url 'whatsapp:franja_editar' franja.pk %}">{% trans "Franjas y textos" %}</a>.</p>
+      </div>
+    </details>
+
+    {% if otras_franjas %}
+    <div class="tarjeta"><div class="tarjeta__cuerpo apilar">
+      <h2 class="menu-bloque__titulo">{% trans "Servicio de hoy" %}</h2>
+      <p class="campo__ayuda">{% trans "Abre o cierra las otras franjas solo para este día." %}</p>
+      {% for item in otras_franjas %}
+      <div class="campo campo--linea">
+        <label class="campo__label" for="ajuste_{{ item.franja.pk }}">
+          {{ item.franja.nombre }}
+          <span class="texto-3">({{ item.franja.dias_texto }}, {{ item.franja.hora_inicio|time:"H:i" }}–{{ item.franja.hora_fin|time:"H:i" }})</span>
+        </label>
+        <select name="ajuste_{{ item.franja.pk }}" id="ajuste_{{ item.franja.pk }}" class="control">
+          <option value="auto" {% if item.modo == 'auto' %}selected{% endif %}>{% trans "Según su horario" %}</option>
+          <option value="abrir" {% if item.modo == 'abrir' %}selected{% endif %}>{% trans "Abrir hoy" %}</option>
+          <option value="cerrar" {% if item.modo == 'cerrar' %}selected{% endif %}>{% trans "Cerrar hoy" %}</option>
+        </select>
+      </div>
+      {% endfor %}
+    </div></div>
+    {% endif %}
+
+    <div class="form__acciones form__acciones--fija">
+      <button type="submit" name="accion" value="publicar" class="btn btn--primario">{% trans "Publicar" %}</button>
+      <button type="submit" name="accion" value="borrador" class="btn">{% trans "Guardar borrador" %}</button>
+      <button type="submit" name="accion" value="agotado" class="btn btn--peligro-sutil">{% trans "Marcar agotado" %}</button>
+    </div>
+  </form>
+
+  <div class="menu-preview-col">
+    <div class="tarjeta">
+      <div class="tarjeta__titulo">
+        {% trans "Vista previa del mensaje" %}
+        {% if preview %}<button type="button" class="btn btn--sm" data-copiar-menu>{% trans "Copiar" %}</button>{% endif %}
+      </div>
+      <div class="tarjeta__cuerpo">
+        {% if preview %}
+          <pre class="menu-preview" data-menu-texto>{{ preview }}</pre>
+        {% else %}
+          <p class="texto-3">{% trans "Completa los campos y guarda para ver la vista previa." %}</p>
+        {% endif %}
+      </div>
+    </div>
+    <p class="texto-3" style="margin-top: var(--espacio-3)">
+      {% trans "Este es el texto que responde el bot cuando alguien escribe «menú» en ese horario. Cópialo también al grupo." %}
+    </p>
+  </div>
+</div>
+{% endblock %}

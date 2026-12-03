@@ -1,0 +1,8 @@
+# Dependencias solo de desarrollo (no van en producción).
+# Instalar con:  pip install -r requirements-dev.txt
+#                python -m playwright install chromium
+
+-r requirements.txt
+
+# Capturas de pantalla y pruebas de interfaz de ZeraGest
+playwright==1.62.0

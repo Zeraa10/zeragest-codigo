@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+{% load i18n dinero humanize pedidos_tags %}
+
+{% block contenido_ancho %}contenido--ancho{% endblock %}
+
+{% block contenido %}
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__texto">
+    <h1>{% trans "Pedidos" %}</h1>
+  </div>
+  <div class="pagina-encabezado__acciones">
+    <a class="btn" href="{% url 'pedidos:cocina' %}">{% trans "Pantalla de cocina" %}</a>
+    {% if user.es_gestion %}
+    <a class="btn btn--primario" href="{% url 'pedidos:pedido_crear' %}">{% trans "+ Nuevo pedido" %}</a>
+    {% endif %}
+  </div>
+</div>
+
+{% get_current_language as LANGUAGE_CODE %}
+<form method="get" class="barra-listado" role="search">
+  <div class="filtro-fecha" role="group" aria-label="{% trans 'Fecha de los pedidos' %}">
+    <div class="filtro-fecha__dia">
+      {% if fecha_sel %}
+      <a class="btn btn--icono" href="{% querystring fecha=fecha_anterior page=None sel=None %}"
+         aria-label="{% trans 'Día anterior' %}" title="{% trans 'Día anterior' %}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      </a>
+      {% endif %}
+      <label class="filtro-fecha__campo">
+        <span class="solo-lectores">{% trans "Fecha" %}</span>
+        <input type="date" name="fecha" class="control" value="{{ fecha_sel|date:'Y-m-d' }}"
+               max="{{ hoy|date:'Y-m-d' }}" data-autosubmit>
+      </label>
+      {% if fecha_sel %}
+        {% if fecha_siguiente %}
+        <a class="btn btn--icono" href="{% querystring fecha=fecha_siguiente page=None sel=None %}"
+           aria-label="{% trans 'Día siguiente' %}" title="{% trans 'Día siguiente' %}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </a>
+        {% else %}
+        <span class="btn btn--icono" aria-disabled="true" aria-label="{% trans 'Día siguiente' %}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </span>
+        {% endif %}
+      {% endif %}
+    </div>
+    <div class="chips filtro-fecha__atajos">
+      <a class="chip {% if fecha_sel == hoy %}chip--activo{% endif %}"
+         href="{% querystring fecha=None page=None sel=None %}"
+         {% if fecha_sel == hoy %}aria-current="true"{% endif %}>{% trans "Hoy" %}</a>
+      <a class="chip {% if not fecha_sel %}chip--activo{% endif %}"
+         href="{% querystring fecha='todas' page=None sel=None %}"
+         {% if not fecha_sel %}aria-current="true"{% endif %}>{% trans "Todas las fechas" %}</a>
+    {% if aviso_sel %}
+    <input type="hidden" name="aviso" value="1">
+    <a class="chip chip--activo" href="{% querystring aviso=None page=None sel=None %}" aria-current="true">
+      {% trans "Esperan aviso" %} <span class="chip__n">{{ esperan_aviso_n }}</span>
+    </a>
+    {% else %}
+    <a class="chip" href="{% querystring aviso='1' page=None sel=None %}">
+      {% trans "Esperan aviso" %}{% if esperan_aviso_n %} <span class="chip__n">{{ esperan_aviso_n }}</span>{% endif %}
+    </a>
+    {% endif %}
+    {% if user.es_gestion %}
+    {% if pago_sel %}
+    <input type="hidden" name="pago" value="sin_pagar">
+    <a class="chip chip--activo" href="{% querystring pago=None page=None sel=None %}" aria-current="true">
+      {% trans "Sin pagar" %} <span class="chip__n">{{ sin_pagar_n }}</span>
+    </a>
+    {% else %}
+    <a class="chip" href="{% querystring pago='sin_pagar' page=None sel=None %}">
+      {% trans "Sin pagar" %}{% if sin_pagar_n %} <span class="chip__n">{{ sin_pagar_n }}</span>{% endif %}
+    </a>
+    {% endif %}
+    {% endif %}
+    </div>
+  </div>
+
+  <label class="buscador">
+    <span class="solo-lectores">{% trans "Buscar por cliente" %}</span>
+    <svg class="buscador__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    <input type="search" name="q" value="{{ q }}" placeholder="{% trans 'Buscar cliente…' %}" class="control">
+  </label>
+  <select name="estado" class="control" data-autosubmit>
+    <option value="">{% trans "Todos los estados" %}</option>
+    {% for valor, etiqueta in estados %}
+      <option value="{{ valor }}" {% if valor == estado_sel %}selected{% endif %}>{{ etiqueta }}</option>
+    {% endfor %}
+  </select>
+  <select name="origen" class="control" data-autosubmit>
+    <option value="">{% trans "Todos los orígenes" %}</option>
+    {% for valor, etiqueta in origenes %}
+      <option value="{{ valor }}" {% if valor == origen_sel %}selected{% endif %}>{{ etiqueta }}</option>
+    {% endfor %}
+  </select>
+  <noscript><button type="submit" class="btn">{% trans "Filtrar" %}</button></noscript>
+</form>
+
+<div class="resumen-dia" aria-live="polite">
+  <strong class="resumen-dia__fecha">
+    {% if not fecha_sel %}{% trans "Todas las fechas" %}
+    {% else %}
+      {% if fecha_sel == hoy %}{% trans "Hoy" %} · {% endif %}
+      {% if LANGUAGE_CODE == 'en' %}{{ fecha_sel|date:"l, F j" }}{% else %}{{ fecha_sel|date:"l j \d\e F" }}{% endif %}
+    {% endif %}
+  </strong>
+  <span class="resumen-dia__datos">
+    <span class="resumen-dia__dato">
+      {% blocktranslate count n=resumen.n %}{{ n }} pedido{% plural %}{{ n }} pedidos{% endblocktranslate %}
+    </span>
+    {% if resumen.total %}<span class="resumen-dia__dato">{% dinero resumen.total %}</span>{% endif %}
+    {% if pago_sel and sin_pagar_falta %}<span class="resumen-dia__dato">{% trans "Falta por cobrar:" %} <strong>{% dinero sin_pagar_falta %}</strong></span>{% endif %}
+  </span>
+</div>
+
+{% if pendientes_anteriores %}
+<p class="aviso-linea" role="status">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg>
+  <span>
+    {% blocktranslate count n=pendientes_anteriores %}{{ n }} pedido de días anteriores sigue sin entregar.{% plural %}{{ n }} pedidos de días anteriores siguen sin entregar.{% endblocktranslate %}
+  </span>
+  <a href="?fecha=todas">{% trans "Ver" %}</a>
+</p>
+{% endif %}
+
+<div class="pedidos-maestro">
+  <div class="pedidos-maestro__lista">
+    <div class="tabla-envoltura">
+      {% if pedidos %}
+      <div class="tabla-scroll">
+        <table class="tabla tabla--seleccionable tabla--tarjetas tabla--pedidos">
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">{% trans "Cliente" %}</th>
+              <th scope="col">{% if fecha_sel %}{% trans "Hora" %}{% else %}{% trans "Fecha" %}{% endif %}</th>
+              <th scope="col" class="num">{% trans "Total" %}</th>
+              <th scope="col">{% trans "Origen" %}</th>
+              <th scope="col">{% trans "Pago" %}</th>
+              <th scope="col">{% trans "Estado" %}</th>
+              <th scope="col" class="acciones"><span class="solo-lectores">{% trans "Ver" %}</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in pedidos %}
+            <tr data-pedido-fila data-pedido-id="{{ p.id }}"
+                data-pedido-url="{% url 'pedidos:pedido_detail' p.pk %}?panel=1">
+              <td class="ped-num" data-label="{% trans 'Pedido' %}"><span class="ref-codigo">#{{ p.id }}</span></td>
+              <td class="celda-titulo">{{ p.cliente.nombre_o_referencia }}</td>
+              <td class="texto-2 nowrap ped-fecha" data-label="{% if fecha_sel %}{% trans 'Hora' %}{% else %}{% trans 'Fecha' %}{% endif %}">{% if not fecha_sel %}{{ p.fecha|date:"d/m" }} · {% endif %}{{ p.fecha|date:"H:i" }}</td>
+              <td class="num ped-total" data-label="{% trans 'Total' %}">{% dinero p.total %}{% if pago_sel %}<span class="ped-falta">{% trans "Falta" %} {% dinero p.falta %}</span>{% endif %}</td>
+              <td class="ped-origen" data-label="{% trans 'Origen' %}">{% include "partials/_origen_pedido.html" with pedido=p %}</td>
+              <td class="texto-2 ped-pago{% if not p.metodo_pago and p.id not in pedidos_en_cuenta %} ped-pago--vacio{% endif %}" data-label="{% trans 'Pago' %}">{% if p.id in pedidos_en_cuenta %}{% trans "En cuenta" %}{% else %}{{ p.metodo_pago.nombre|default:"—" }}{% endif %}</td>
+              <td class="ped-estado" data-label="{% trans 'Estado' %}"><span class="badge badge--{{ p.estado|clase_estado_pedido }}">{{ p.get_estado_display }}</span></td>
+              <td class="acciones">
+                <div class="acciones-fila">
+                  {% if p.id in pedidos_pasables %}
+                  <form method="post" action="{% url 'pedidos:pedido_convertir_cuenta' p.pk %}" data-pedido-accion data-una-vez>
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button type="submit" class="btn btn--sm"
+                            aria-label="{% blocktranslate with id=p.id %}Pasar el pedido #{{ id }} a la cuenta{% endblocktranslate %}">{% trans "A cuenta" %}</button>
+                  </form>
+                  {% endif %}
+                  <a class="btn btn--sm btn--icono" href="{% url 'pedidos:pedido_detail' p.pk %}"
+                     data-pedido-abrir aria-label="{% blocktranslate with id=p.id %}Ver pedido #{{ id }}{% endblocktranslate %}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </a>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="vacio">
+        <svg class="vacio__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 2h12l1 4H5zM5 6v14a1 1 0 0 0 1.4.9L9 20l3 1 3-1 2.6.9A1 1 0 0 0 19 20V6"/></svg>
+        <p class="vacio__titulo">
+          {% if pago_sel %}{% trans "No hay pedidos sin pagar" %}
+          {% elif q or estado_sel or origen_sel %}{% trans "Ningún pedido coincide con el filtro" %}
+          {% elif fecha_sel == hoy %}{% trans "Aún no hay pedidos hoy" %}
+          {% elif fecha_sel %}{% trans "No hubo pedidos este día" %}
+          {% else %}{% trans "Aún no hay pedidos" %}{% endif %}
+        </p>
+        {% if user.es_gestion %}
+        <p style="margin-top: var(--espacio-4)">
+          <a class="btn btn--primario" href="{% url 'pedidos:pedido_crear' %}">{% trans "+ Nuevo pedido" %}</a>
+        </p>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+
+    {% include "partials/_pagination.html" %}
+  </div>
+
+  <aside class="pedidos-maestro__panel" data-panel-host aria-live="polite">
+    <div class="panel-ped panel-ped--vacio">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+      <p>{% trans "Selecciona un pedido de la lista para ver su detalle y cambiar el estado sin salir de la página." %}</p>
+    </div>
+  </aside>
+</div>
+
+{% if sel %}<span hidden data-abrir-sel="{{ sel }}"></span>{% endif %}
+{% endblock %}

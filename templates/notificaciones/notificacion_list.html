@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block contenido %}
+{% url 'configuracion' as url_volver %}
+{% include "partials/_volver.html" with volver_url=url_volver %}
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__texto">
+    <h1>{% trans "Notificaciones" %}</h1>
+    <p class="texto-2">
+      {% if notificaciones_no_leidas %}{% blocktranslate count n=notificaciones_no_leidas %}Tienes {{ n }} sin leer.{% plural %}Tienes {{ n }} sin leer.{% endblocktranslate %}{% else %}{% trans "Estás al día." %}{% endif %}
+    </p>
+  </div>
+  {% if notificaciones_no_leidas %}
+  <div class="pagina-encabezado__acciones">
+    <form method="post" action="{% url 'notificaciones:marcar_todas' %}" data-una-vez>
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button type="submit" class="btn btn--primario">{% trans "Marcar todas como leídas" %}</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+
+<div class="chips" style="margin-bottom: var(--espacio-4)">
+  <a class="chip {% if solo_no_leidas %}chip--activo{% endif %}" href="{% querystring ver=None page=None %}">{% trans "No leídas" %}</a>
+  <a class="chip {% if not solo_no_leidas %}chip--activo{% endif %}" href="{% querystring ver='todas' page=None %}">{% trans "Todas" %}</a>
+</div>
+
+<div class="tarjeta" style="margin-bottom: var(--espacio-4)">
+  <div class="tarjeta__cuerpo" style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--espacio-3)">
+    <div style="flex: 1 1 260px">
+      <strong>{% trans "Sonidos" %}</strong>
+      <p class="texto-2 texto-sm">{% trans "Cada tipo de aviso suena distinto. Tócalos para aprender a reconocerlos." %}</p>
+    </div>
+    <div style="display: flex; gap: var(--espacio-2); flex-wrap: wrap">
+      <button type="button" class="btn" data-probar-sonido="nuevo">🆕 {% trans "Pedido nuevo" %}</button>
+      <button type="button" class="btn" data-probar-sonido="estado">🍳 {% trans "Cambio de estado" %}</button>
+      <button type="button" class="btn" data-probar-sonido="atencion">🚨 {% trans "Pagos y atención" %}</button>
+    </div>
+  </div>
+</div>
+
+{% if push_configurado %}
+<div class="tarjeta" style="margin-bottom: var(--espacio-4)" data-push
+     data-clave="{{ vapid_publica }}"
+     data-url-suscribir="{% url 'notificaciones:push_suscribir' %}"
+     data-url-desuscribir="{% url 'notificaciones:push_desuscribir' %}"
+     data-url-probar="{% url 'notificaciones:push_probar' %}"
+     data-sw="{% url 'service_worker' %}">
+  {% csrf_token %}
+  <div class="tarjeta__cuerpo" style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--espacio-3)">
+    <div style="flex: 1 1 260px">
+      <strong>{% trans "Notificaciones en este dispositivo" %}</strong>
+      <p class="texto-2 texto-sm" data-push-estado>{% trans "Recibe los avisos en la bandeja del celular o la tablet aunque ZeraGest esté cerrado." %}</p>
+    </div>
+    <div style="display: flex; gap: var(--espacio-2); flex-wrap: wrap">
+      <button type="button" class="btn btn--primario" data-push-activar hidden>{% trans "Activar en este dispositivo" %}</button>
+      <button type="button" class="btn" data-push-probar hidden>{% trans "Enviar prueba" %}</button>
+      <button type="button" class="btn btn--peligro-sutil" data-push-desactivar hidden>{% trans "Desactivar" %}</button>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="tabla-envoltura">
+  {% if notificaciones %}
+  <ul class="notif-lista">
+    {% for n in notificaciones %}
+    <li class="notif {% if not n.leida %}notif--no-leida{% endif %}">
+      <a class="notif__enlace" href="{% url 'notificaciones:abrir' n.pk %}">
+        <span class="notif__msg">{{ n.mensaje }}</span>
+        <span class="notif__meta">
+          {% if n.tipo == 'nuevo_pedido' %}<span class="badge badge--info">{{ n.get_tipo_display }}</span>
+          {% elif n.tipo == 'cambio_estado' %}<span class="badge badge--acento">{{ n.get_tipo_display }}</span>
+          {% elif n.tipo == 'saldo_pendiente' %}<span class="badge badge--aviso">{{ n.get_tipo_display }}</span>
+          {% else %}<span class="badge badge--neutro">{{ n.get_tipo_display }}</span>{% endif %}
+          · {{ n.fecha|date:"d/m/Y H:i" }}
+          {% if n.pedido_id %} · Pedido #{{ n.pedido_id }}{% endif %}
+        </span>
+      </a>
+      {% if not n.leida %}
+      <form method="post" action="{% url 'notificaciones:marcar_leida' n.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button type="submit" class="btn btn--sm" aria-label="{% trans 'Marcar como leída' %}">{% trans "Marcar leída" %}</button>
+      </form>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="vacio">
+    <svg class="vacio__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+    <p class="vacio__titulo">
+      {% if solo_no_leidas %}{% trans "No tienes notificaciones sin leer" %}{% else %}{% trans "Aún no tienes notificaciones" %}{% endif %}
+    </p>
+    {% if solo_no_leidas %}
+    <p style="margin-top: var(--espacio-4)"><a class="btn" href="{% querystring ver='todas' %}">{% trans "Ver todas" %}</a></p>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+{% include "partials/_pagination.html" %}
+{% endblock %}
+
+{% block extra_js %}
+{% if push_configurado %}
+<script>
+  // Activar / desactivar las notificaciones push en este dispositivo.
+  (function () {
+    var caja = document.querySelector("[data-push]");
+    if (!caja) return;
+    var estado = caja.querySelector("[data-push-estado]");
+    var btnActivar = caja.querySelector("[data-push-activar]");
+    var btnProbar = caja.querySelector("[data-push-probar]");
+    var btnDesactivar = caja.querySelector("[data-push-desactivar]");
+    var csrf = caja.querySelector("[name=csrfmiddlewaretoken]").value;
+    var TXT = {
+      noSoporta: "{% trans 'Este navegador no permite notificaciones push.' %}",
+      ios: "{% trans 'En iPhone o iPad: toca Compartir → «Agregar a pantalla de inicio» y abre ZeraGest desde ese ícono para activarlas.' %}",
+      bloqueadas: "{% trans 'Las notificaciones están bloqueadas para este sitio. Permítelas en los ajustes del navegador y recarga la página.' %}",
+      activas: "{% trans 'Activas: los avisos llegan a este dispositivo aunque ZeraGest esté cerrado.' %}",
+      inactivas: "{% trans 'Recibe los avisos en la bandeja del celular o la tablet aunque ZeraGest esté cerrado.' %}",
+      error: "{% trans 'No se pudo activar. Intenta de nuevo.' %}",
+      prueba: "{% trans 'Prueba enviada: debería llegar en unos segundos.' %}"
+    };
+
+    function mostrar(activa) {
+      btnActivar.hidden = activa;
+      btnProbar.hidden = !activa;
+      btnDesactivar.hidden = !activa;
+      estado.textContent = activa ? TXT.activas : TXT.inactivas;
+    }
+
+    function claveBytes(b64) {
+      var relleno = "=".repeat((4 - (b64.length % 4)) % 4);
+      var crudo = atob((b64 + relleno).replace(/-/g, "+").replace(/_/g, "/"));
+      return Uint8Array.from(crudo, function (c) { return c.charCodeAt(0); });
+    }
+
+    function enviar(url, datos) {
+      return fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRFToken": csrf },
+        body: JSON.stringify(datos || {}),
+      });
+    }
+
+    var esIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    var instalada = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+      estado.textContent = esIOS && !instalada ? TXT.ios : TXT.noSoporta;
+      return;
+    }
+    if (Notification.permission === "denied") {
+      estado.textContent = TXT.bloqueadas;
+      return;
+    }
+
+    var registro = navigator.serviceWorker.register(caja.dataset.sw, { scope: "/" });
+    registro.then(function (r) { return r.pushManager.getSubscription(); })
+      .then(function (s) {
+        mostrar(Boolean(s));
+        // Re-sincroniza por si la suscripción quedó a nombre de otra persona.
+        if (s) enviar(caja.dataset.urlSuscribir, s.toJSON());
+      });
+
+    btnActivar.addEventListener("click", function () {
+      btnActivar.disabled = true;
+      Notification.requestPermission()
+        .then(function (permiso) {
+          if (permiso !== "granted") throw new Error(permiso);
+          return registro;
+        })
+        .then(function (r) {
+          return r.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: claveBytes(caja.dataset.clave),
+          });
+        })
+        .then(function (s) { return enviar(caja.dataset.urlSuscribir, s.toJSON()); })
+        .then(function (resp) {
+          if (!resp.ok) throw new Error(resp.status);
+          mostrar(true);
+        })
+        .catch(function () {
+          estado.textContent = Notification.permission === "denied" ? TXT.bloqueadas : TXT.error;
+        })
+        .finally(function () { btnActivar.disabled = false; });
+    });
+
+    btnProbar.addEventListener("click", function () {
+      enviar(caja.dataset.urlProbar).then(function () { estado.textContent = TXT.prueba; });
+    });
+
+    btnDesactivar.addEventListener("click", function () {
+      registro.then(function (r) { return r.pushManager.getSubscription(); })
+        .then(function (s) {
+          if (!s) return;
+          return enviar(caja.dataset.urlDesuscribir, { endpoint: s.endpoint })
+            .then(function () { return s.unsubscribe(); });
+        })
+        .then(function () { mostrar(false); });
+    });
+  })();
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,140 @@
+{% load dinero i18n whatsapp_tags %}
+{% comment %}
+Hilo de una conversación de WhatsApp. Se renderiza suelto (sin base.html) cuando
+el panel lo carga por fetch, y también incrustado en panel.html en la carga
+inicial sin JavaScript.
+{% endcomment %}
+<div class="wa-conv" data-wa-thread data-wa-numero="{{ numero }}">
+  <header class="wa-conv__cab">
+    <a class="btn btn--sm wa-conv__volver" href="{% url 'whatsapp:mensaje_list' %}" aria-label="{% trans 'Volver a conversaciones' %}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      <span class="wa-conv__volver-texto">{% trans "Conversaciones" %}</span>
+    </a>
+    <span class="wa-conv__avatar" aria-hidden="true">{% if cliente %}{{ cliente.nombre_o_referencia|first|upper }}{% else %}#{% endif %}</span>
+    <div class="wa-conv__id">
+      <span class="wa-conv__titulo">
+        {% if cliente %}{{ cliente.nombre_o_referencia }}{% if conversacion.nombre_quien_escribe %} · {{ conversacion.nombre_quien_escribe }}{% endif %}{% elif conversacion.nombre_quien_escribe %}{{ conversacion.nombre_quien_escribe }}{% else %}{{ numero }}{% endif %}
+      </span>
+      <span class="wa-conv__sub">
+        {{ numero }}
+        · <span class="wa-conv__estado">{{ icono }} {{ estado_label }}</span>
+        {% if tomada_por %} · {% blocktranslate with quien=tomada_por.get_full_name|default:tomada_por.username %}Atiende {{ quien }}{% endblocktranslate %}{% endif %}
+      </span>
+    </div>
+    <div class="wa-conv__acciones">
+      {% if cliente %}
+        <a class="btn btn--sm" href="{% url 'clientes:cliente_detail' cliente.id %}">{% trans "Ver cliente" %}</a>
+      {% endif %}
+      {% if not sin_numero %}
+        <a class="btn btn--sm" href="https://wa.me/{{ numero }}" target="_blank" rel="noopener">{% trans "Abrir en WhatsApp" %}</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <details class="wa-conv__cliente"{% if sin_numero and not cliente %} open{% endif %}>
+    <summary>
+      {% if cliente %}
+        {% blocktranslate with nombre=cliente.nombre_o_referencia %}Cliente de este chat: {{ nombre }}{% endblocktranslate %} · <span class="wa-conv__cliente-cambiar">{% trans "Cambiar" %}</span>
+      {% else %}
+        {% trans "Enlazar este chat con un cliente" %}
+      {% endif %}
+    </summary>
+    <form method="post" action="{% url 'whatsapp:conversacion_cliente' %}" class="wa-conv__cliente-form" data-una-vez>
+      {% csrf_token %}
+      <input type="hidden" name="numero" value="{{ numero }}">
+      <label class="solo-lectores" for="wa-cliente">{% trans "Cliente" %}</label>
+      <select id="wa-cliente" name="cliente" class="control" required>
+        <option value="">{% trans "Elige el cliente…" %}</option>
+        {% for c in clientes_activos %}
+          <option value="{{ c.id }}"{% if cliente and c.id == cliente.id %} selected{% endif %}>
+            {{ c.nombre_o_referencia }}{% if c.cuenta_acumulada_activa %} · {% trans "cuenta" %} {% dinero c.saldo_pendiente %}{% endif %}
+          </option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn--sm btn--primario">{% trans "Enlazar" %}</button>
+    </form>
+    <form method="post" action="{% url 'whatsapp:conversacion_contacto' %}" class="wa-conv__cliente-form" data-una-vez>
+      {% csrf_token %}
+      <input type="hidden" name="numero" value="{{ numero }}">
+      <label class="solo-lectores" for="wa-contacto">{% trans "Nombre de quien escribe" %}</label>
+      <input id="wa-contacto" name="nombre" class="control" maxlength="80" value="{{ conversacion.nombre_contacto }}"
+             placeholder="{% if conversacion.nombre_perfil %}{{ conversacion.nombre_perfil }}{% else %}{% trans 'Nombre de quien escribe' %}{% endif %}">
+      <button type="submit" class="btn btn--sm">{% trans "Guardar nombre" %}</button>
+    </form>
+    <p class="texto-3">{% trans "Sirve para distinguir los números de un mismo apartamento. Comparten el cliente y la cuenta." %}</p>
+    <p class="texto-3">
+      {% if sin_numero %}
+        {% trans "Este cliente escribe con usuario (@) y WhatsApp no deja ver su número. Enlázalo con su cliente: el bot le cargará los pedidos a esa cuenta sin crear otro y le dirá cuánto debe si lo pregunta." %}
+      {% else %}
+        {% trans "El bot le cargará los pedidos de este chat a ese cliente sin preguntar el apartamento." %}
+      {% endif %}
+    </p>
+  </details>
+
+  <div class="wa-conv__estado-bar">
+    {% if en_espera_humano %}
+      <form method="post" action="{% url 'whatsapp:conversacion_reactivar' %}" data-una-vez>
+        {% csrf_token %}
+        <input type="hidden" name="numero" value="{{ numero }}">
+        <button type="submit" class="btn btn--sm btn--primario">{% trans "Reactivar bot" %}</button>
+      </form>
+      <span class="texto-3">{% trans "El bot no responde mientras la atiende una persona." %}</span>
+    {% else %}
+      {% if not es_mia %}
+      <form method="post" action="{% url 'whatsapp:conversacion_tomar' %}" data-una-vez>
+        {% csrf_token %}
+        <input type="hidden" name="numero" value="{{ numero }}">
+        <button type="submit" class="btn btn--sm">{% trans "Tomar conversación" %}</button>
+      </form>
+      {% endif %}
+      <span class="texto-3">{% if bot_apagado %}{% trans "El bot está apagado: esta conversación se responde a mano." %}{% else %}{% trans "El bot está atendiendo esta conversación." %}{% endif %}</span>
+    {% endif %}
+  </div>
+
+  <div class="wa-conv__hilo chat" data-wa-scroll>
+    {% for m in mensajes %}
+    {% ifchanged m.fecha|date:"Y-m-d" %}<div class="chat__dia"><span>{{ m.fecha|date:"d/m/Y" }}</span></div>{% endifchanged %}
+    <div class="chat__linea chat__linea--{% if m.tipo == 'entrante' %}entrante{% else %}saliente{% endif %}">
+      <div class="chat__burbuja">
+        {{ m.mensaje|formato_wa }}
+        <span class="chat__meta">
+          {% if m.tipo == 'automatico' %}🤖 {% trans "Bot" %} · {% elif m.tipo == 'saliente' %}✍️ {% trans "Tú" %} · {% endif %}{{ m.fecha|date:"H:i" }}
+          {% if m.ack is not None %}
+            {% if m.ack < 0 %}<span class="chat__ack chat__ack--error" title="{% trans 'WhatsApp no pudo entregarlo' %}">⚠️</span>
+            {% elif m.ack == 0 %}<span class="chat__ack" title="{% trans 'WhatsApp aún no lo confirma' %}">🕓</span>
+            {% elif m.ack == 1 %}<span class="chat__ack" title="{% trans 'Enviado' %}">✓</span>
+            {% elif m.ack == 2 %}<span class="chat__ack" title="{% trans 'Entregado' %}">✓✓</span>
+            {% else %}<span class="chat__ack chat__ack--leido" title="{% trans 'Leído' %}">✓✓</span>{% endif %}
+          {% endif %}
+        </span>
+      </div>
+    </div>
+    {% empty %}
+    <p class="wa-conv__sin-mensajes">{% trans "Sin mensajes todavía." %}</p>
+    {% endfor %}
+
+    {% for e in en_cola %}
+    <div class="chat__linea chat__linea--saliente">
+      <div class="chat__burbuja chat__burbuja--cola">
+        {{ e.texto|formato_wa }}
+        <span class="chat__meta">
+          {% if e.estado == 'error' %}⚠️ {% trans "No se pudo enviar" %}{% else %}⏳ {% trans "En cola de envío…" %}{% endif %}
+        </span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <form class="wa-conv__redactar" method="post" action="{% url 'whatsapp:conversacion_enviar' %}" data-una-vez>
+    {% csrf_token %}
+    <input type="hidden" name="numero" value="{{ numero }}">
+    <label class="solo-lectores" for="wa-texto">{% trans "Mensaje" %}</label>
+    <textarea id="wa-texto" name="texto" class="control" rows="2" required
+              placeholder="{% trans 'Escribe un mensaje…' %}"></textarea>
+    <button type="submit" class="btn btn--primario wa-conv__enviar">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg>
+      <span class="wa-conv__enviar-texto">{% trans "Enviar" %}</span>
+    </button>
+  </form>
+  <p class="wa-conv__nota texto-3">{% trans "El mensaje sale en unos segundos." %}</p>
+</div>

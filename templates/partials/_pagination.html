@@ -1,0 +1,18 @@
+{% load i18n %}
+{% if page_obj.paginator.num_pages > 1 %}
+<nav class="paginacion" aria-label="{% trans 'Paginación' %}">
+  {% if page_obj.has_previous %}
+    <a class="btn btn--sm" href="{% querystring page=page_obj.previous_page_number %}">{% trans "Anterior" %}</a>
+  {% else %}
+    <span class="btn btn--sm" aria-disabled="true">{% trans "Anterior" %}</span>
+  {% endif %}
+
+  <span>{% blocktranslate with n=page_obj.number t=page_obj.paginator.num_pages %}Página {{ n }} de {{ t }}{% endblocktranslate %}</span>
+
+  {% if page_obj.has_next %}
+    <a class="btn btn--sm" href="{% querystring page=page_obj.next_page_number %}">{% trans "Siguiente" %}</a>
+  {% else %}
+    <span class="btn btn--sm" aria-disabled="true">{% trans "Siguiente" %}</span>
+  {% endif %}
+</nav>
+{% endif %}

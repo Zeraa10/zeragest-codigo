@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+{% load dinero humanize pedidos_tags i18n %}
+
+{% block contenido %}
+{% url 'clientes:cliente_list' as url_volver %}
+{% include "partials/_volver.html" with volver_url=url_volver volver_texto=_("Volver a Clientes") %}
+<p class="migas"><a href="{% url 'clientes:cliente_list' %}">{% trans "Clientes" %}</a> / {{ cliente.nombre_o_referencia }}</p>
+
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__texto">
+    <h1>{{ cliente.nombre_o_referencia }}</h1>
+    <p class="texto-2"><span class="ref-codigo">{{ cliente.codigo }}</span>
+      {% if cliente.estado != 'activo' %} · <span class="badge badge--neutro">{% trans "Inactivo" %}</span>{% endif %}
+    </p>
+  </div>
+  <div class="pagina-encabezado__acciones">
+    {% if cliente.estado == 'activo' %}
+      <a class="btn btn--primario" href="{% url 'clientes:cliente_editar' cliente.pk %}">{% trans "Editar" %}</a>
+      <button type="button" class="btn btn--peligro-sutil"
+              data-confirmar="#dialogo-desactivar-cliente"
+              data-form-action="{% url 'clientes:cliente_desactivar' cliente.pk %}"
+              data-nombre="{{ cliente.nombre_o_referencia }}">{% trans "Desactivar" %}</button>
+    {% else %}
+      <form method="post" action="{% url 'clientes:cliente_reactivar' cliente.pk %}" data-una-vez>
+        {% csrf_token %}
+        <button type="submit" class="btn btn--primario">{% trans "Reactivar cliente" %}</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+<section class="stats" aria-label="{% trans 'Resumen del cliente' %}">
+  <div class="stat {% if cliente.saldo_pendiente > 0 %}stat--aviso{% endif %}">
+    <div class="stat__etiqueta">{% trans "Saldo pendiente" %}</div>
+    <div class="stat__valor">{% dinero cliente.saldo_pendiente %}</div>
+  </div>
+  <div class="stat">
+    <div class="stat__etiqueta">{% trans "Cuenta acumulada" %}</div>
+    <div class="stat__valor" style="font-size: var(--texto-lg); margin-top: var(--espacio-3)">
+      {% if cliente.cuenta_acumulada_activa %}
+        <span class="badge badge--exito">{% trans "Activa" %}</span>
+      {% else %}
+        <span class="badge badge--neutro">{% trans "Inactiva" %}</span>
+      {% endif %}
+    </div>
+    {% if cliente.estado == 'activo' %}
+    <form method="post" action="{% url 'clientes:cliente_cuenta' cliente.pk %}" data-una-vez style="margin-top: var(--espacio-3)">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.path }}">
+      <button type="submit" class="btn btn--sm">
+        {% if cliente.cuenta_acumulada_activa %}{% trans "Desactivar cuenta" %}{% else %}{% trans "Activar cuenta" %}{% endif %}
+      </button>
+    </form>
+    {% endif %}
+  </div>
+  <div class="stat">
+    <div class="stat__etiqueta">{% trans "Teléfono" %}</div>
+    <div class="stat__valor" style="font-size: var(--texto-lg); margin-top: var(--espacio-3)">{{ cliente.telefono|default:"—" }}</div>
+  </div>
+  {% if cliente.tiene_acuerdo %}
+  <div class="stat">
+    <div class="stat__etiqueta">{% trans "Cliente con acuerdo" %}</div>
+    <div class="stat__valor" style="font-size: var(--texto-lg); margin-top: var(--espacio-3)">{% if cliente.precio_menu_acordado %}{% trans "Menús a" %} {% dinero cliente.precio_menu_acordado %}{% else %}{% trans "$2.000 menos en menús y bandejas" %}{% endif %}</div>
+  </div>
+  {% endif %}
+</section>
+
+{% if cliente.observaciones %}
+<div class="tarjeta" style="margin-bottom: var(--espacio-5)">
+  <div class="tarjeta__cuerpo">
+    <p class="texto-sm texto-2" style="margin-bottom: var(--espacio-1)">{% trans "Observaciones" %}</p>
+    {{ cliente.observaciones|linebreaksbr }}
+  </div>
+</div>
+{% endif %}
+
+{% if cuenta %}
+<div class="tabla-envoltura" style="margin-bottom: var(--espacio-5)">
+  <div class="tarjeta__titulo">
+    {% trans "Días que pidió" %}
+    <span class="texto-3">
+      {% if cuenta.desde %}{% blocktranslate with f=cuenta.desde|date:"d/m/Y" %}lo que debe desde que quedó a paz y salvo ({{ f }}){% endblocktranslate %}{% else %}{% trans "lo que debe hoy" %}{% endif %}
+    </span>
+    {% if cuenta.dias %}<button type="button" class="btn btn--sm" data-copiar-cuenta>{% trans "Copiar para WhatsApp" %}</button>{% endif %}
+  </div>
+  {% if cuenta.dias %}
+  <div class="tabla-scroll">
+    <table class="tabla tabla--tarjetas">
+      <thead>
+        <tr>
+          <th scope="col">{% trans "Día" %}</th>
+          <th scope="col">{% trans "Qué pidió" %}</th>
+          <th scope="col" class="num">{% trans "Valor" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in cuenta.dias reversed %}
+        <tr>
+          <td class="celda-titulo nowrap">{{ d.fecha|date:"D d/m/Y" }}</td>
+          <td data-label="{% trans 'Qué pidió' %}">
+            {% for i in d.items %}
+              {% if i.pedido_id %}<a href="{% url 'pedidos:pedido_detail' i.pedido_id %}">#{{ i.pedido_id }}</a> {% endif %}{{ i.detalle }}{% if d.items|length > 1 %} <span class="texto-3">({% dinero i.valor %})</span>{% endif %}{% if not forloop.last %}<br>{% endif %}
+            {% endfor %}
+          </td>
+          <td class="num" data-label="{% trans 'Valor' %}">{% dinero d.total %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        {% if cuenta.abonado %}
+        <tr><td colspan="2">{% trans "Total pedido" %}</td><td class="num">{% dinero cuenta.cargado %}</td></tr>
+        <tr><td colspan="2">{% trans "Abonos" %}</td><td class="num dinero-ok">−{% dinero cuenta.abonado %}</td></tr>
+        {% endif %}
+        <tr><td colspan="2">{% trans "Saldo pendiente" %}</td><td class="num dinero-debe">{% dinero cuenta.saldo %}</td></tr>
+      </tfoot>
+    </table>
+  </div>
+  <pre hidden data-cuenta-texto>{{ cuenta_texto }}</pre>
+  {% else %}
+  <div class="vacio"><p class="vacio__titulo">{% trans "Está a paz y salvo" %}</p><p>{% trans "No tiene días pendientes por pagar." %}</p></div>
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="rejilla-2">
+  <div class="tabla-envoltura">
+    <div class="tarjeta__titulo">{% trans "Movimientos de cuenta" %}</div>
+    {% if movimientos %}
+    <div class="tabla-scroll">
+      <table class="tabla tabla--tarjetas">
+        <thead>
+          <tr>
+            <th scope="col">{% trans "Fecha" %}</th>
+            <th scope="col">{% trans "Tipo" %}</th>
+            <th scope="col" class="num">{% trans "Valor" %}</th>
+            <th scope="col" class="num">{% trans "Saldo" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in movimientos %}
+          <tr>
+            <td class="texto-2" data-label="{% trans 'Fecha' %}">{{ m.fecha|date:"d/m/Y H:i" }}</td>
+            <td class="celda-titulo">
+              {% if m.tipo_movimiento == 'cargo' %}
+                <span class="badge badge--aviso">{% trans "Cargo" %}</span>
+              {% else %}
+                <span class="badge badge--exito">{% trans "Abono" %}</span>
+              {% endif %}
+              {% if m.pedido_id %}<br><a class="texto-sm" href="{% url 'pedidos:pedido_detail' m.pedido_id %}">{% blocktranslate with id=m.pedido_id %}Pedido #{{ id }}{% endblocktranslate %}</a>{% endif %}
+              {% if not m.pedido_id and not m.pago_id and m.observaciones %}<br><span class="texto-2 texto-sm">{{ m.observaciones }}</span>{% endif %}
+            </td>
+            <td class="num" data-label="{% trans 'Valor' %}">{% dinero m.valor %}</td>
+            <td class="num texto-2" data-label="{% trans 'Saldo' %}">{% dinero m.saldo_resultante %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="vacio"><p class="vacio__titulo">{% trans "Sin movimientos" %}</p><p>{% trans "Este cliente no tiene cargos ni abonos registrados." %}</p></div>
+    {% endif %}
+  </div>
+
+  {% if saldos_favor %}
+  <div class="tabla-envoltura">
+    <div class="tarjeta__titulo">{% trans "Le debemos:" %} {% dinero le_debemos %}</div>
+    <div class="tabla-scroll">
+      <table class="tabla tabla--tarjetas">
+        <thead>
+          <tr>
+            <th scope="col">{% trans "Pedido" %}</th>
+            <th scope="col">{% trans "Fecha" %}</th>
+            <th scope="col">{% trans "Tipo" %}</th>
+            <th scope="col" class="num">{% trans "Le debemos" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in saldos_favor %}
+          <tr>
+            <td class="celda-titulo celda-titulo--corta"><a href="{% url 'pedidos:pedido_detail' s.pedido_id %}">#{{ s.pedido_id }}</a></td>
+            <td class="texto-2" data-label="{% trans 'Fecha' %}">{{ s.fecha|date:"d/m/Y" }}</td>
+            <td data-label="{% trans 'Tipo' %}">{{ s.get_tipo_display }}</td>
+            <td class="num" data-label="{% trans 'Le debemos' %}">{% dinero s.pendiente %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="tabla-envoltura">
+    <div class="tarjeta__titulo">{% trans "Pedidos recientes" %}</div>
+    {% if pedidos %}
+    <div class="tabla-scroll">
+      <table class="tabla tabla--tarjetas">
+        <thead>
+          <tr>
+            <th scope="col">{% trans "Pedido" %}</th>
+            <th scope="col">{% trans "Fecha" %}</th>
+            <th scope="col" class="num">{% trans "Total" %}</th>
+            <th scope="col">{% trans "Estado" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in pedidos %}
+          <tr>
+            <td class="celda-titulo celda-titulo--corta"><a href="{% url 'pedidos:pedido_detail' p.pk %}">#{{ p.id }}</a></td>
+            <td class="texto-2" data-label="{% trans 'Fecha' %}">{{ p.fecha|date:"d/m/Y" }}</td>
+            <td class="num" data-label="{% trans 'Total' %}">{% dinero p.total %}</td>
+            <td data-label="{% trans 'Estado' %}"><span class="badge badge--{{ p.estado|clase_estado_pedido }}">{{ p.get_estado_display }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="vacio"><p class="vacio__titulo">{% trans "Sin pedidos" %}</p><p>{% trans "Aún no se ha registrado ningún pedido de este cliente." %}</p></div>
+    {% endif %}
+  </div>
+</div>
+
+{% include "partials/_dialogo_confirmar.html" with dialogo_id="dialogo-desactivar-cliente" dialogo_titulo=_("Desactivar cliente") dialogo_texto=_("Solo se puede desactivar si no tiene saldo pendiente. El historial se conserva. Se desactivará:") dialogo_boton=_("Desactivar") %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Copia el estado de cuenta listo para pegar en el chat del cliente.
+  (function () {
+    var btn = document.querySelector("[data-copiar-cuenta]");
+    var pre = document.querySelector("[data-cuenta-texto]");
+    if (!btn || !pre) return;
+    btn.addEventListener("click", function () {
+      var antes = btn.textContent;
+      navigator.clipboard.writeText(pre.textContent).then(function () {
+        btn.textContent = "{% trans 'Copiado' %} ✓";
+        setTimeout(function () { btn.textContent = antes; }, 1500);
+      }, function () {
+        btn.textContent = "{% trans 'No se pudo copiar' %}";
+        setTimeout(function () { btn.textContent = antes; }, 2000);
+      });
+    });
+  })();
+</script>
+{% endblock %}

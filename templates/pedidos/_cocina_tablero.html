@@ -1,0 +1,94 @@
+{% load i18n dinero pedidos_tags %}
+{% comment %}
+  Tablero de la pantalla de cocina. Se pinta dentro de cocina.html y también
+  suelto (?parcial=1) cuando la página se actualiza sola. `data-firma` cambia
+  solo si cambió algo visible; así el JS no repinta en vano.
+  En PC se ven las tres columnas. En tablet/celular el JS activa el modo
+  paginado (.cocina--paginada): pestañas por estado + cuadrícula por páginas.
+{% endcomment %}
+<div class="cocina__tablero" data-cocina-tablero data-firma="{{ firma }}" data-entregados="{{ entregados_hoy }}">
+  <div class="cocina-tabs" role="tablist" aria-label="{% trans 'Estados de los pedidos' %}" data-cocina-tabs>
+    {% for col in columnas %}
+    <button type="button" class="cocina-tab cocina-tab--{{ col.estado }}" role="tab"
+            data-cocina-tab="{{ col.estado }}" aria-controls="cocina-col-{{ col.estado }}">
+      <span class="cocina-tab__corto" aria-hidden="true">{{ col.corto }}</span><span class="cocina-tab__texto">{{ col.label }}</span>
+      <span class="cocina-tab__n">{{ col.pedidos|length }}</span>
+    </button>
+    {% endfor %}
+  </div>
+
+  {% for col in columnas %}
+  <section class="cocina-col cocina-col--{{ col.estado }}" id="cocina-col-{{ col.estado }}"
+           data-cocina-col="{{ col.estado }}" aria-labelledby="cocina-col-titulo-{{ col.estado }}">
+    <header class="cocina-col__cab">
+      <h2 class="cocina-col__titulo" id="cocina-col-titulo-{{ col.estado }}">{{ col.label }}</h2>
+      <span class="cocina-col__n" aria-label="{% blocktranslate count n=col.pedidos|length %}{{ n }} pedido{% plural %}{{ n }} pedidos{% endblocktranslate %}">{{ col.pedidos|length }}</span>
+    </header>
+    <div class="cocina-col__lista" data-cocina-lista>
+      {% for p in col.pedidos %}
+      <article class="comanda comanda--{{ p.nivel }}" data-pedido-id="{{ p.id }}">
+        <header class="comanda__cab">
+          <span class="comanda__num">{% if p.turno %}<span class="comanda__turno" title="{% trans 'Turno en la fila' %}">{{ p.turno }}º</span>{% endif %}#{{ p.id }}</span>
+          <span class="comanda__tiempo" title="{% trans 'Tiempo desde que llegó el pedido' %}">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            {% if p.de_otro_dia %}{{ p.fecha|date:"d/m H:i" }}{% else %}{% blocktranslate with m=p.minutos %}{{ m }} min{% endblocktranslate %}{% endif %}
+          </span>
+        </header>
+        <p class="comanda__cliente">
+          {{ p.cliente.nombre_o_referencia }}
+          <span class="comanda__origen">{% include "partials/_origen_pedido.html" with pedido=p %} · {{ p.fecha|date:"H:i" }} · <span class="comanda__pago" title="{% trans 'Medio de pago' %}">💳 {% if p.en_cuenta %}{% trans "En cuenta" %}{% elif p.observaciones|pago_dividido %}{{ p.observaciones|pago_dividido }}{% elif p.metodo_pago %}{{ p.metodo_pago.nombre }}{% else %}{% trans "Sin medio acordado" %}{% endif %}</span> · <span class="comanda__pago" title="{% trans 'Total del pedido' %}">{% dinero p.total %}</span></span>
+        </p>
+        {% with hora=p.observaciones|entrega %}{% if hora %}
+        <p class="comanda__entrega comanda__entrega--{{ p.nivel }}">{% if p.espera_aviso %}⏸{% else %}⏰{% endif %} {{ hora }}
+          {% if p.restantes is not None %}<span class="comanda__entrega-falta">·
+            {% if p.restantes > 0 %}{% blocktranslate with m=p.restantes %}faltan {{ m }} min{% endblocktranslate %}{% elif p.restantes == 0 %}{% trans "¡ya es la hora!" %}{% else %}{% blocktranslate with m=p.atraso %}{{ m }} min tarde{% endblocktranslate %}{% endif %}
+          </span>{% endif %}
+        </p>
+        {% endif %}{% endwith %}
+        {% with lugar=p.observaciones|destino %}{% if lugar %}
+        <p class="comanda__entrega">🏠 {% trans "Entregar en:" %} <strong>{{ lugar }}</strong></p>
+        {% endif %}{% endwith %}
+        {% if p.le_debemos %}
+        <p class="comanda__entrega comanda__entrega--aviso">💵 {% trans "Le debemos:" %} <strong>{% dinero p.le_debemos %}</strong></p>
+        {% endif %}
+        <div class="comanda__cuerpo" data-comanda-cuerpo>
+          <ul class="comanda__items">
+            {% for d in p.detalles.all %}
+            <li>
+              <span class="comanda__cant">{{ d.cantidad }}×</span>
+              <span class="comanda__producto">
+                {{ d.producto.nombre }}
+                {% if d.observaciones %}<span class="comanda__nota">{{ d.observaciones }}</span>{% endif %}
+              </span>
+            </li>
+            {% endfor %}
+          </ul>
+          {% with nota=p.observaciones|sin_entrega %}{% if nota %}<p class="comanda__obs"><strong>{% trans "Nota:" %}</strong> {{ nota }}</p>{% endif %}{% endwith %}
+        </div>
+        <button type="button" class="comanda__ver-todo" data-comanda-ver-todo>
+          {% trans "Ver pedido completo" %}
+        </button>
+        {% if p.espera_aviso %}
+        <form method="post" action="{% url 'pedidos:pedido_ya_aviso' p.pk %}" class="comanda__form" data-una-vez>
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{% url 'pedidos:cocina' %}">
+          <button type="submit" class="btn btn--bloque">{% trans "El cliente ya avisó" %}</button>
+        </form>
+        {% endif %}
+        <form method="post" action="{% url 'pedidos:pedido_avanzar' p.pk %}" class="comanda__form" data-una-vez>
+          {% csrf_token %}
+          <input type="hidden" name="estado" value="{{ p.estado }}">
+          <input type="hidden" name="next" value="{% url 'pedidos:cocina' %}">
+          <button type="submit" class="btn btn--primario btn--bloque comanda__accion">{{ col.accion }}</button>
+        </form>
+        {% if user.es_gestion %}
+        <a class="texto-sm" href="{% url 'pedidos:pedido_detail' p.pk %}">{% trans "Abrir pedido" %}</a>
+        {% endif %}
+      </article>
+      {% empty %}
+      <p class="cocina-col__vacio">{% trans "Nada por aquí." %}</p>
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+</div>

@@ -1,0 +1,469 @@
+{% extends "base.html" %}
+{% load i18n dinero %}
+
+{% block contenido %}
+{% url 'pagos:pago_list' as url_volver %}
+{% include "partials/_volver.html" with volver_url=url_volver volver_texto=_("Volver a Pagos") %}
+
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__texto">
+    <h1>{% if es_rapidas %}{% trans "Cierre de comidas rápidas" %}{% else %}{% trans "Cierre de caja" %}{% endif %}</h1>
+    <p class="texto-2">
+      {% if dia == hoy %}{% trans "Hoy" %} · {% endif %}{{ dia|date:"l j \d\e F \d\e Y" }}
+    </p>
+  </div>
+  <div class="pagina-encabezado__acciones">
+    <button type="button" class="btn" onclick="window.print()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>
+      {% trans "Imprimir" %}
+    </button>
+  </div>
+</div>
+
+<nav class="caja-negocios" aria-label="{% trans 'Negocio' %}">
+  <a class="chip{% if not es_rapidas %} chip--activo{% endif %}" href="?fecha={{ dia|date:'Y-m-d' }}&negocio=restaurante"{% if not es_rapidas %} aria-current="page"{% endif %}>{% trans "Restaurante" %}</a>
+  <a class="chip{% if es_rapidas %} chip--activo{% endif %}" href="?fecha={{ dia|date:'Y-m-d' }}&negocio=rapidas"{% if es_rapidas %} aria-current="page"{% endif %}>{% trans "Comidas rápidas" %}</a>
+  {% if es_rapidas and user.is_superuser or es_rapidas and user.rol == 'ADMIN' %}<a class="chip" href="{% url 'reportes:comidas_rapidas' %}">{% trans "Ver reporte del fin de semana" %} &rarr;</a>{% endif %}
+</nav>
+
+<form method="get" class="filtro-fecha caja-fecha" role="group" aria-label="{% trans 'Día del cierre' %}">
+  <input type="hidden" name="negocio" value="{{ negocio }}">
+  <div class="filtro-fecha__dia">
+    <a class="btn btn--icono" href="?fecha={{ dia_anterior|date:'Y-m-d' }}&negocio={{ negocio }}" aria-label="{% trans 'Día anterior' %}" title="{% trans 'Día anterior' %}">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    </a>
+    <label class="filtro-fecha__campo">
+      <span class="solo-lectores">{% trans "Fecha" %}</span>
+      <input type="date" name="fecha" class="control" value="{{ dia|date:'Y-m-d' }}" max="{{ hoy|date:'Y-m-d' }}" data-autosubmit>
+    </label>
+    {% if dia_siguiente %}
+    <a class="btn btn--icono" href="?fecha={{ dia_siguiente|date:'Y-m-d' }}&negocio={{ negocio }}" aria-label="{% trans 'Día siguiente' %}" title="{% trans 'Día siguiente' %}">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+    </a>
+    {% else %}
+    <span class="btn btn--icono" aria-disabled="true" aria-label="{% trans 'Día siguiente' %}">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+    </span>
+    {% endif %}
+  </div>
+  {% if dia != hoy %}<a class="chip" href="?negocio={{ negocio }}">{% trans "Hoy" %}</a>{% endif %}
+  <noscript><button type="submit" class="btn">{% trans "Ver" %}</button></noscript>
+</form>
+
+{% if es_rapidas and not dia_de_rapidas %}
+<p class="aviso-linea caja-estado" role="status"><span>{% trans "De lunes a jueves las comidas rápidas son del restaurante. Aquí solo sale lo cobrado hoy de ventas de un fin de semana o festivo, y los gastos marcados como comidas rápidas." %}</span></p>
+{% elif not es_rapidas and dia_de_rapidas %}
+<p class="aviso-linea caja-estado" role="status"><span>{% trans "Las comidas rápidas de hoy van en su propio cierre." %}</span></p>
+{% endif %}
+
+{% if cierre %}
+<p class="aviso-linea caja-estado{% if not cierre_desactualizado %} caja-estado--ok{% endif %}" role="status">
+  {% if cierre_desactualizado %}
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+  <span>{% trans "Entraron pagos o gastos después de guardar el cierre. Vuelve a contar y guarda otra vez." %}</span>
+  {% else %}
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+  <span>{% blocktranslate with u=cierre.usuario.get_full_name|default:cierre.usuario.username|default:"—" h=cierre.actualizado_en|date:"d/m H:i" %}Caja cerrada por {{ u }} ({{ h }}).{% endblocktranslate %}</span>
+  {% endif %}
+</p>
+{% endif %}
+
+{% if cierre.forzado %}
+<p class="aviso-linea caja-estado" role="status"><span>{% trans "Se dio por cuadrado para empezar el cierre nuevo. Diferencia antes de forzar:" %} <strong>{% dinero cierre.diferencia_original %}</strong></span></p>
+{% endif %}
+
+<section class="stats stats--caja" aria-label="{% trans 'Resumen del día' %}">
+  <div class="stat">
+    <div class="stat__etiqueta">{% trans "Vendido" %}</div>
+    <div class="stat__valor">{% dinero caja.vendido %}</div>
+    <div class="stat__pie">{% blocktranslate count n=caja.pedidos_n %}{{ n }} pedido{% plural %}{{ n }} pedidos{% endblocktranslate %}</div>
+  </div>
+  <div class="stat">
+    <div class="stat__etiqueta">{% trans "Recibido" %}</div>
+    <div class="stat__valor">{% dinero caja.total_ingresos %}</div>
+    <div class="stat__pie">{% trans "todos los medios" %}</div>
+  </div>
+  <div class="stat">
+    <div class="stat__etiqueta">{% trans "A cuenta acumulada" %}</div>
+    <div class="stat__valor">{% dinero caja.a_cuenta %}</div>
+    <div class="stat__pie">{% trans "el cliente paga después" %}</div>
+  </div>
+  <div class="stat {% if caja.sin_pagar %}stat--aviso{% endif %}">
+    <div class="stat__etiqueta">{% trans "No pagaron" %}</div>
+    <div class="stat__valor">{% dinero caja.sin_pagar %}</div>
+    <div class="stat__pie">{% if caja.por_cobrar %}<a href="#por-cobrar" data-abrir-pestana="por-cobrar">{% trans "Ver quiénes" %}</a>{% else %}{% trans "Todo cobrado" %}{% endif %}</div>
+  </div>
+  <div class="stat">
+    <div class="stat__etiqueta">{% trans "Vueltas por devolver" %}</div>
+    <div class="stat__valor">{% dinero caja.vueltas_pendientes %}</div>
+    <div class="stat__pie">{% trans "se quedan en la caja" %}</div>
+  </div>
+  <div class="stat">
+    <div class="stat__etiqueta">{% trans "Gastos del día" %}</div>
+    <div class="stat__valor">{% dinero caja.gastos_total %}</div>
+    <div class="stat__pie">{% if caja.gastos_repartidos %}{% trans "incluye compras repartidas:" %} {% dinero caja.gastos_repartidos %}{% else %}{% blocktranslate count n=caja.gastos_n %}{{ n }} gasto{% plural %}{{ n }} gastos{% endblocktranslate %}{% endif %}</div>
+  </div>
+  <div class="stat {% if caja.quedo_libre < 0 %}stat--aviso{% endif %}">
+    <div class="stat__etiqueta">{% if caja.quedo_libre < 0 %}{% trans "Pérdida del día" %}{% else %}{% trans "Quedó libre" %}{% endif %}</div>
+    <div class="stat__valor">{% dinero caja.quedo_libre %}</div>
+    <div class="stat__pie">{% trans "ventas menos gastos" %}</div>
+  </div>
+</section>
+
+{% comment %}Dos pasos: 1) cuánto debe haber en cada lugar, desde los pedidos y
+sin mirar el saldo de ninguna app, y 2) contar el efectivo.{% endcomment %}
+<div class="rejilla-2 caja-pasos" data-cuadre data-efectivo="{{ caja.efectivo|stringformat:'.0f' }}" data-gastos-base="{{ caja.gastos_base|stringformat:'.0f' }}" data-vueltas="{{ caja.vueltas_pendientes|stringformat:'.0f' }}"{% if cierre.forzado %} data-forzado{% endif %}>
+  <section class="tarjeta caja-paso" aria-labelledby="paso-1">
+    <div class="tarjeta__cuerpo apilar">
+      <h2 class="caja-paso__titulo" id="paso-1"><span class="caja-paso__n" aria-hidden="true">1</span> {% trans "Cuánto debe haber" %}</h2>
+
+      <div class="caja-medio caja-medio--efectivo">
+        <div class="caja-medio__fila">
+          <span class="caja-medio__nombre">💵 {% if es_rapidas %}{% trans "Tu efectivo de comidas rápidas" %}{% else %}{% trans "Efectivo en la caja" %}{% endif %}</span>
+          <strong class="caja-medio__valor" data-cuadre-esperado>{% dinero esperado_efectivo %}</strong>
+        </div>
+        <p class="caja-medio__desglose texto-sm texto-2">
+          {% trans "Base" %} <span data-cuadre-base>{% dinero base %}</span>
+          + {% trans "cobrado" %} {% dinero caja.efectivo %}
+          {% if caja.gastos_base %}− {% if metodo_anterior %}{% trans "gastos en efectivo" %}{% else %}{% trans "gastos de la base" %}{% endif %} {% dinero caja.gastos_base %}{% endif %}
+          {% if caja.vueltas_pendientes %}+ {% trans "vueltas por devolver" %} {% dinero caja.vueltas_pendientes %}{% endif %}
+        </p>
+        {% if caja.medio_efectivo.sin_pagar %}
+        <p class="caja-medio__desglose texto-sm texto-2">{% trans "No pagaron" %} <span class="dinero-debe">{% dinero caja.medio_efectivo.sin_pagar %}</span></p>
+        {% endif %}
+      </div>
+
+      {% for m in caja.medios %}
+      <div class="caja-medio">
+        <div class="caja-medio__fila">
+          <span class="caja-medio__nombre">📱 {% blocktranslate with n=m.nombre %}En {{ n }}{% endblocktranslate %}</span>
+          <strong class="caja-medio__valor">{% dinero m.entro %}</strong>
+        </div>
+        {% if m.transferencias or m.sin_pagar %}
+        <p class="caja-medio__desglose texto-sm texto-2">
+          {% if m.transferencias %}{% trans "incluye" %} {% dinero m.transferencias %} {% trans "de transferencias" %}{% endif %}
+          {% if m.transferencias and m.sin_pagar %}·{% endif %}
+          {% if m.sin_pagar %}{% trans "No pagaron" %} <span class="dinero-debe">{% dinero m.sin_pagar %}</span>{% endif %}
+        </p>
+        {% endif %}
+      </div>
+      {% empty %}
+      <p class="texto-sm texto-3">{% trans "Ese día no entró plata por Nequi, Daviplata ni transferencia." %}</p>
+      {% endfor %}
+
+      {% if caja.sin_medio %}
+      <p class="caja-sin-medio texto-sm texto-2">
+        <span>{% trans "Sin medio acordado" %}</span>
+        <span>
+          {% if caja.sin_medio.entro %}{% trans "Entró" %} {% dinero caja.sin_medio.entro %} · {% endif %}
+          {% trans "No pagaron" %} <span class="dinero-debe">{% dinero caja.sin_medio.sin_pagar %}</span>
+        </span>
+      </p>
+      {% endif %}
+
+      {% if caja.otros_cobros %}
+      <p class="texto-xs texto-3">{% trans "Además entraron abonos y pagos de otros días, que no son ventas de hoy:" %} {% dinero caja.otros_cobros %}{% if caja.efectivo_otros %} ({% dinero caja.efectivo_otros %} {% trans "en efectivo" %}){% endif %}.</p>
+      {% endif %}
+      <p class="texto-xs texto-3">{% trans "Compara con los movimientos de cada app, no con el saldo: a la cuenta también puede entrar plata ajena." %}</p>
+    </div>
+  </section>
+
+  <form method="post" class="tarjeta caja-paso caja-cuadre" aria-labelledby="paso-2" data-una-vez novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="fecha" value="{{ dia|date:'Y-m-d' }}">
+    <input type="hidden" name="negocio" value="{{ negocio }}">
+    <div class="tarjeta__cuerpo form">
+      <h2 class="caja-paso__titulo" id="paso-2"><span class="caja-paso__n" aria-hidden="true">2</span> {% trans "Cuenta el efectivo" %}</h2>
+      {% if form.non_field_errors %}
+      <div class="form__no-campo" role="alert">{% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}</div>
+      {% endif %}
+      <div>
+        <div class="caja-cuadre__fila">
+          <label for="{{ form.base.id_for_label }}">{% trans "Base con la que abriste" %}</label>
+          {{ form.base }}
+        </div>
+        <p class="texto-xs texto-3">{% trans "Si hoy agregaste o sacaste plata de la base, cambia este valor." %}</p>
+      </div>
+      <div class="caja-cuadre__fila caja-cuadre__fila--contado">
+        <label for="{{ form.contado.id_for_label }}">{% trans "¿Cuánto efectivo hay?" %}</label>
+        {{ form.contado }}
+      </div>
+      {% for e in form.contado.errors %}<p class="campo__msg" role="alert">{{ e }}</p>{% endfor %}
+      <p class="caja-cuadre__resultado" data-cuadre-resultado aria-live="polite"
+         data-texto-cuadra="{% trans 'La caja cuadra.' %}"
+         data-texto-forzado="{% trans 'Cuadre forzado' %}"
+         data-texto-falta="{% trans 'Faltan' %}"
+         data-texto-sobra="{% trans 'Sobran' %}"></p>
+      {% if caja.debidas_hoy or caja.pagadas_hoy %}
+      <div class="caja-cuadre__explica texto-sm texto-2">
+        {% if caja.debidas_hoy %}<p>{% trans "Quedamos debiendo este día:" %} <strong>{% dinero caja.debidas_hoy %}</strong>. {% trans "Ya está sumado en lo que debe haber." %}</p>{% endif %}
+        {% if caja.pagadas_hoy %}<p>{% trans "Entregado o descontado este día:" %} <strong>{% dinero caja.pagadas_hoy %}</strong>. {% trans "Ya no se cuenta como vueltas por devolver." %}</p>{% endif %}
+      </div>
+      {% endif %}
+      <div class="caja-cuadre__fila">
+        <label for="{{ form.deja_base.id_for_label }}">{% trans "Base que dejas para mañana" %}</label>
+        {{ form.deja_base }}
+      </div>
+      {% for e in form.deja_base.errors %}<p class="campo__msg" role="alert">{{ e }}</p>{% endfor %}
+      {% if caja.vueltas_pendientes %}
+      <div class="caja-cuadre__fila">
+        <span>{% trans "Vueltas que se quedan en la caja" %}</span>
+        <strong>{% dinero caja.vueltas_pendientes %}</strong>
+      </div>
+      {% endif %}
+      <div class="caja-cuadre__fila caja-cuadre__fila--total">
+        <span>{% trans "Para retirar" %}</span>
+        <strong data-cuadre-retirar>$0</strong>
+      </div>
+      <div class="caja-cuadre__nota">
+        <label for="{{ form.observaciones.id_for_label }}">{% trans "Nota del cierre" %}</label>
+        {{ form.observaciones }}
+      </div>
+      <button type="submit" class="btn btn--primario caja-cuadre__guardar">
+        {% if cierre %}{% trans "Actualizar cierre" %}{% else %}{% trans "Guardar cierre del día" %}{% endif %}
+      </button>
+    </div>
+  </form>
+</div>
+
+{% comment %}Una tabla a la vez, para no tener que bajar por toda la página. Sin
+JavaScript y al imprimir se ven todas.{% endcomment %}
+<div class="segmentos segmentos--vistas caja-pestanas" role="tablist" aria-label="{% trans 'Más información del día' %}" data-pestanas>
+  {% if caja.por_cobrar %}<button type="button" class="segmentos__opcion" role="tab" data-pestana="por-cobrar">{% trans "Por cobrar" %} ({{ caja.por_cobrar|length }})</button>{% endif %}
+  <button type="button" class="segmentos__opcion" role="tab" data-pestana="historial">{% trans "Cierres guardados" %}</button>
+  {% if caja.pagos_digitales %}<button type="button" class="segmentos__opcion" role="tab" data-pestana="digitales">{% trans "Pagos digitales" %} ({{ caja.pagos_digitales|length }})</button>{% endif %}
+  <button type="button" class="segmentos__opcion" role="tab" data-pestana="detalle">{% trans "Detalle por medio" %}</button>
+</div>
+
+{% if caja.por_cobrar %}
+<div class="tabla-envoltura caja-panel caja-seccion" id="por-cobrar" role="tabpanel" data-pestana-panel="por-cobrar">
+  <div class="tarjeta__titulo">
+    {% trans "Pedidos del día que faltan por cobrar" %}
+    {% if caja.a_cuenta %}<span class="texto-sm texto-2">{% trans "Pasado a cuenta (fiado) ese día:" %} {% dinero caja.a_cuenta %}</span>{% endif %}
+  </div>
+  <div class="tabla-scroll">
+    <table class="tabla tabla--tarjetas">
+      <thead>
+        <tr>
+          <th scope="col">{% trans "Pedido" %}</th>
+          <th scope="col">{% trans "Cliente" %}</th>
+          <th scope="col">{% trans "Medio de pago acordado" %}</th>
+          <th scope="col" class="num">{% trans "Total" %}</th>
+          <th scope="col" class="num">{% trans "Pagado" %}</th>
+          <th scope="col" class="num">{% trans "Saldo" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in caja.por_cobrar %}
+        <tr>
+          <td data-label="{% trans 'Pedido' %}"><a href="{% url 'pedidos:pedido_detail' p.pk %}">#{{ p.id }}</a></td>
+          <td class="celda-titulo">{{ p.cliente.nombre_o_referencia }}</td>
+          <td class="texto-2" data-label="{% trans 'Medio de pago acordado' %}">{{ p.metodo_pago.nombre|default:"—" }}</td>
+          <td class="num" data-label="{% trans 'Total' %}">{% dinero p.total %}</td>
+          <td class="num" data-label="{% trans 'Pagado' %}">{% dinero p.pagado %}</td>
+          <td class="num dinero-debe" data-label="{% trans 'Saldo' %}">{% dinero p.saldo %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<div class="tabla-envoltura caja-panel caja-seccion caja-historial" role="tabpanel" data-pestana-panel="historial">
+  <div class="tarjeta__titulo">
+    {% trans "Cierres guardados" %}
+    {% if mes.n %}
+    <span class="texto-sm texto-2">
+      {% blocktranslate count n=mes.n %}Este mes: {{ n }} cierre{% plural %}Este mes: {{ n }} cierres{% endblocktranslate %}
+      · {% trans "faltantes" %} <span class="dinero-debe">{% dinero mes.faltantes %}</span>
+      · {% trans "sobrantes" %} {% dinero mes.sobrantes %}
+    </span>
+    {% endif %}
+  </div>
+  {% if historial %}
+  <div class="tabla-scroll">
+    <table class="tabla tabla--tarjetas">
+      <thead>
+        <tr>
+          <th scope="col">{% trans "Día" %}</th>
+          <th scope="col" class="num">{% trans "Efectivo esperado" %}</th>
+          <th scope="col" class="num">{% trans "Contado" %}</th>
+          <th scope="col" class="num">{% trans "Diferencia" %}</th>
+          <th scope="col" class="num">{% trans "Retirado" %}</th>
+          <th scope="col">{% trans "Cerró" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in historial %}
+        <tr>
+          <td class="celda-titulo"><a href="?fecha={{ c.fecha|date:'Y-m-d' }}&negocio={{ negocio }}">{{ c.fecha|date:"D d/m/Y" }}</a></td>
+          <td class="num" data-label="{% trans 'Efectivo esperado' %}">{% dinero c.esperado %}</td>
+          <td class="num" data-label="{% trans 'Contado' %}">{% dinero c.contado %}</td>
+          <td class="num" data-label="{% trans 'Diferencia' %}">
+            {% if c.forzado %}<span class="badge badge--neutro">{% trans "Cuadre forzado" %}</span>
+            {% elif c.diferencia == 0 %}<span class="badge badge--exito">{% trans "Cuadra" %}</span>
+            {% elif c.diferencia < 0 %}<span class="badge badge--error">{% trans "Faltan" %} {% dinero c.diferencia_abs %}</span>
+            {% else %}<span class="badge badge--info">{% trans "Sobran" %} {% dinero c.diferencia %}</span>{% endif %}
+          </td>
+          <td class="num" data-label="{% trans 'Retirado' %}">{% dinero c.retirar %}</td>
+          <td class="texto-2" data-label="{% trans 'Cerró' %}">{{ c.usuario.get_full_name|default:c.usuario.username|default:"—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="vacio">
+    <p class="vacio__titulo">{% trans "Aún no hay cierres guardados" %}</p>
+    <p class="texto-2">{% trans "Al terminar la jornada, cuenta el efectivo y toca «Guardar cierre del día»." %}</p>
+  </div>
+  {% endif %}
+</div>
+
+{% if caja.pagos_digitales %}
+<div class="tabla-envoltura caja-panel caja-seccion" role="tabpanel" data-pestana-panel="digitales">
+  <div class="tarjeta__titulo">{% trans "Revisar pagos por Nequi, Daviplata y transferencia" %}</div>
+  <div class="tabla-scroll">
+    <table class="tabla tabla--tarjetas">
+      <thead>
+        <tr>
+          <th scope="col">{% trans "Medio de pago" %}</th>
+          <th scope="col">{% trans "Cliente" %}</th>
+          <th scope="col">{% trans "Hora" %}</th>
+          <th scope="col" class="num">{% trans "Valor" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in caja.pagos_digitales %}
+        <tr>
+          <td class="celda-titulo">{{ p.metodo_pago.nombre }}</td>
+          <td class="texto-2" data-label="{% trans 'Cliente' %}">{{ p.cliente.nombre_o_referencia }}</td>
+          <td class="texto-2" data-label="{% trans 'Hora' %}">{{ p.fecha|date:"H:i" }}</td>
+          <td class="num" data-label="{% trans 'Valor' %}">{% dinero p.valor %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<div class="tarjeta caja-panel caja-seccion" role="tabpanel" data-pestana-panel="detalle">
+  <div class="tarjeta__titulo">{% trans "Ver detalle por medio de pago" %}</div>
+  {% if caja.metodos %}
+  <div class="tabla-scroll">
+    <table class="tabla tabla--tarjetas">
+      <thead>
+        <tr>
+          <th scope="col">{% trans "Medio de pago" %}</th>
+          <th scope="col" class="num">{% trans "Pedidos" %}</th>
+          <th scope="col" class="num">{% trans "Abonos" %}</th>
+          <th scope="col" class="num">{% trans "Total" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in caja.metodos %}
+        <tr>
+          <td class="celda-titulo">
+            {{ m.nombre }}
+            <span class="texto-3 texto-sm">· {% blocktranslate count n=m.n %}{{ n }} pago{% plural %}{{ n }} pagos{% endblocktranslate %}</span>
+            {% if m.llega_a_nequi %}<span class="texto-3 texto-xs caja-nota">{% trans "Llega a la cuenta Nequi." %}</span>{% endif %}
+          </td>
+          <td class="num" data-label="{% trans 'Pedidos' %}">{% dinero m.pedidos %}</td>
+          <td class="num" data-label="{% trans 'Abonos' %}">{% dinero m.abonos %}</td>
+          <td class="num" data-label="{% trans 'Total' %}"><strong>{% dinero m.total %}</strong></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+  <div class="tarjeta__cuerpo texto-sm texto-2 apilar">
+    {% if caja.vueltas %}
+    <p>{% blocktranslate count n=caja.vueltas_n %}Vueltas anotadas en {{ n }} pago en efectivo{% plural %}Vueltas anotadas en {{ n }} pagos en efectivo{% endblocktranslate %}: {% dinero caja.vueltas %} ({% trans "ya están descontadas del efectivo cobrado" %}).</p>
+    {% endif %}
+    {% for g in caja.gastos_base_lista %}
+    <p>{% if metodo_anterior %}{% trans "En efectivo:" %}{% else %}{% trans "De la base:" %}{% endif %} {{ g.concepto }} ({% dinero g.valor %})</p>
+    {% endfor %}
+    {% if metodo_anterior %}
+    <p>{% trans "Antes del 6 de noviembre, los gastos en efectivo se restan de la caja." %}</p>
+    {% else %}
+    <p>{% trans "Solo los gastos marcados «Salió de la base» cambian lo que debe haber en la caja. Los demás se pagan por fuera." %}</p>
+    {% endif %}
+    <p><a href="{% url 'gastos:gasto_list' %}?dia={{ dia|date:'Y-m-d' }}">{% trans "Revisar o corregir los gastos de ese día" %} &rarr;</a></p>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    var caja = document.querySelector("[data-cuadre]");
+    if (!caja) return;
+    var efectivo = parseFloat(caja.dataset.efectivo) || 0;
+    var gastosBase = parseFloat(caja.dataset.gastosBase) || 0;
+    var vueltas = parseFloat(caja.dataset.vueltas) || 0;
+    var base = caja.querySelector('input[name="base"]');
+    var contado = caja.querySelector('input[name="contado"]');
+    var dejaBase = caja.querySelector('input[name="deja_base"]');
+    var esperadoEl = caja.querySelector("[data-cuadre-esperado]");
+    var baseEl = caja.querySelector("[data-cuadre-base]");
+    var retirarEl = caja.querySelector("[data-cuadre-retirar]");
+    var resultado = caja.querySelector("[data-cuadre-resultado]");
+
+    function num(el) { return parseFloat(el.value) || 0; }
+    function fmt(n) { return "$" + Math.round(n).toLocaleString("es-CO"); }
+
+    function calcular() {
+      var esperado = num(base) - gastosBase + efectivo + vueltas;
+      esperadoEl.textContent = fmt(esperado);
+      baseEl.textContent = fmt(num(base));
+      retirarEl.textContent = fmt(Math.max(num(contado) - num(dejaBase) - vueltas, 0));
+      resultado.className = "caja-cuadre__resultado";
+      if (contado.value === "") { resultado.textContent = ""; return; }
+      if (caja.hasAttribute("data-forzado")) {
+        resultado.textContent = "✓ " + resultado.dataset.textoForzado;
+        resultado.classList.add("caja-cuadre__resultado--ok");
+        return;
+      }
+      var diferencia = num(contado) - esperado;
+      if (Math.round(diferencia) === 0) {
+        resultado.textContent = "✓ " + resultado.dataset.textoCuadra;
+        resultado.classList.add("caja-cuadre__resultado--ok");
+      } else if (diferencia < 0) {
+        resultado.textContent = resultado.dataset.textoFalta + " " + fmt(-diferencia);
+        resultado.classList.add("caja-cuadre__resultado--falta");
+      } else {
+        resultado.textContent = resultado.dataset.textoSobra + " " + fmt(diferencia);
+        resultado.classList.add("caja-cuadre__resultado--sobra");
+      }
+    }
+    [base, contado, dejaBase].forEach(function (el) { el.addEventListener("input", calcular); });
+    calcular();
+  })();
+
+  (function () {
+    var botones = Array.prototype.slice.call(document.querySelectorAll("[data-pestana]"));
+    var paneles = Array.prototype.slice.call(document.querySelectorAll("[data-pestana-panel]"));
+    if (!botones.length) return;
+
+    function abrir(nombre) {
+      botones.forEach(function (b) {
+        var activo = b.dataset.pestana === nombre;
+        b.classList.toggle("segmentos__opcion--activa", activo);
+        b.setAttribute("aria-selected", activo ? "true" : "false");
+      });
+      paneles.forEach(function (p) { p.hidden = p.dataset.pestanaPanel !== nombre; });
+    }
+
+    botones.forEach(function (b) {
+      b.addEventListener("click", function () { abrir(b.dataset.pestana); });
+    });
+    document.querySelectorAll("[data-abrir-pestana]").forEach(function (enlace) {
+      enlace.addEventListener("click", function () { abrir(enlace.dataset.abrirPestana); });
+    });
+    abrir(botones[0].dataset.pestana);
+  })();
+</script>
+{% endblock %}

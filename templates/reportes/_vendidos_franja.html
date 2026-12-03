@@ -1,0 +1,23 @@
+{% load i18n %}
+{% comment %}
+  Una tarjeta por franja con las unidades vendidas.
+  Uso: {% include "reportes/_vendidos_franja.html" with vendidos=vendidos titulo="..." %}
+  Si cada fila trae `qs`, la tarjeta es un enlace que filtra el reporte.
+{% endcomment %}
+<section class="vendidos" aria-label="{{ titulo }}">
+  <div class="vendidos__titulo">
+    <h2>{{ titulo }}</h2>
+    <span class="texto-3">{% trans "Unidades según la hora del pedido. Los almuerzos son menús, bandejas y especiales; las sopas van aparte. Sin otros adicionales, helados ni pedidos cancelados." %}</span>
+  </div>
+  <div class="stats vendidos__tarjetas">
+    {% for v in vendidos %}
+    {% if v.qs is not None %}<a class="stat stat--enlace{% if v.activo %} stat--activa{% endif %}" href="?{{ v.qs }}"{% if v.activo %} aria-current="true"{% endif %}>{% else %}<div class="stat">{% endif %}
+      <span class="stat__icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7a3 3 0 0 0 3 3 3 3 0 0 0 3-3V2M6 2v20M21 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2zM18 15v7"/></svg></span>
+      <div class="stat__etiqueta">{{ v.nombre }}</div>
+      <div class="stat__valor">{{ v.unidades }}</div>
+      <div class="stat__pie">{% blocktranslate count n=v.pedidos %}en {{ n }} pedido{% plural %}en {{ n }} pedidos{% endblocktranslate %}</div>
+      {% if v.sopas %}<div class="stat__pie">{% blocktranslate count n=v.sopas %}+ {{ n }} sopa aparte{% plural %}+ {{ n }} sopas aparte{% endblocktranslate %}</div>{% endif %}
+    {% if v.qs is not None %}</a>{% else %}</div>{% endif %}
+    {% endfor %}
+  </div>
+</section>

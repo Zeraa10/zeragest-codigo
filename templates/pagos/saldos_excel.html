@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% load i18n dinero %}
+
+{% block contenido %}
+{% url 'pagos:saldo_inicial' as url_volver %}
+{% include "partials/_volver.html" with volver_url=url_volver volver_texto=_("Volver a Saldo inicial") %}
+<p class="migas"><a href="{% url 'pagos:pago_list' %}">{% trans "Pagos" %}</a> / <a href="{% url 'pagos:saldo_inicial' %}">{% trans "Saldo inicial" %}</a> / {% trans "Desde Excel" %}</p>
+
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__texto">
+    <h1>{% trans "Saldos iniciales desde Excel" %}</h1>
+    <p class="texto-2">{% trans "Sube el Excel de cuentas: cada hoja es un cliente y se toma su último TOTAL. Revisas, quitas los que no van y cargas todos de una vez." %}</p>
+  </div>
+</div>
+
+<div class="reportes-secciones">
+{% if previa %}
+  <form method="post" class="tarjeta" data-una-vez data-suma-marcados>
+    {% csrf_token %}
+    <div class="tarjeta__titulo">
+      {% trans "Revisa antes de cargar" %}
+      <span class="texto-2 texto-sm">{{ previa.archivo }}</span>
+    </div>
+    <div class="tarjeta__cuerpo historico-previa">
+      <section class="historico-bloque">
+        <h2 class="historico-bloque__titulo">{% trans "Clientes" %}</h2>
+        <p class="historico-bloque__ayuda">{% trans "Desmarca los que ya pagaron o no deben cargarse. Los de $0 solo se crean con la cuenta acumulada activa." %}</p>
+        <div class="tabla-scroll">
+          <table class="tabla tabla--tarjetas">
+            <thead>
+              <tr>
+                <th scope="col">{% trans "Cliente (hoja)" %}</th>
+                <th scope="col">{% trans "Último movimiento" %}</th>
+                <th scope="col" class="num">{% trans "Debe" %}</th>
+                <th scope="col">{% trans "Qué pasa" %}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for f in previa.filas %}
+              <tr{% if not f.cargable %} class="fila--apagada"{% endif %}>
+                <td class="celda-titulo celda-titulo--corta">
+                  {% if f.cargable %}
+                  <label class="saldo-hoja"><input type="checkbox" name="hojas" value="{{ f.hoja }}" checked data-saldo="{{ f.saldo }}"> {{ f.hoja }}</label>
+                  {% else %}{{ f.hoja }}{% endif %}
+                </td>
+                <td data-label="{% trans 'Último movimiento' %}">{{ f.ultima_fecha|default:"—" }}</td>
+                <td class="num" data-label="{% trans 'Debe' %}">{% if f.saldo is not None %}{% dinero f.saldo %}{% else %}—{% endif %}</td>
+                <td data-label="{% trans 'Qué pasa' %}">
+                  {% if f.estado == "nuevo" %}<span class="badge badge--exito">{% trans "Cliente nuevo" %}</span>
+                  {% elif f.estado == "existe" %}<span class="badge badge--neutro">{% trans "Ya existe" %}</span>
+                  {% elif f.estado == "ya_cargado" %}<span class="badge badge--aviso">{% trans "Ya tiene saldo inicial" %}</span>
+                  {% elif f.estado == "negativo" %}<span class="badge badge--aviso">{% trans "Saldo negativo: revísalo" %}</span>
+                  {% else %}<span class="badge badge--neutro">{% trans "No es una hoja de cliente" %}</span>{% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="historico-bloque">
+        <h2 class="historico-bloque__titulo">{% trans "Total a cargar" %}</h2>
+        <p class="historico-bloque__ayuda">
+          <strong data-suma-total>{% dinero resumen.total %}</strong>
+          · <span data-suma-n>{{ resumen.cargables }}</span> {% trans "clientes marcados" %}
+        </p>
+        <div class="campo" style="max-width: 16rem">
+          <label class="campo__label" for="fecha_corte">{% trans "Fecha de corte" %}</label>
+          <input type="date" id="fecha_corte" name="fecha_corte" value="{{ hoy|date:'Y-m-d' }}" max="{{ hoy|date:'Y-m-d' }}" class="control" required>
+          <p class="campo__ayuda">{% trans "El día en que se cerró el Excel." %}</p>
+        </div>
+        <p class="campo__ayuda">{% trans "Revisa los valores: el cargo no se borra. Si alguno queda mal, se corrige con un abono de ajuste." %}</p>
+      </section>
+
+      <div class="form__acciones historico-previa__acciones">
+        <button type="submit" name="accion" value="confirmar" class="btn btn--primario">{% trans "Cargar saldos" %}</button>
+        <button type="submit" name="accion" value="descartar" class="btn" formnovalidate>{% trans "Descartar" %}</button>
+      </div>
+    </div>
+  </form>
+{% else %}
+  <div class="tarjeta">
+    <div class="tarjeta__cuerpo">
+      <form method="post" enctype="multipart/form-data" class="form" data-una-vez novalidate>
+        {% csrf_token %}
+        {% include "partials/_form_field.html" with field=form.archivo %}
+        <div class="form__acciones">
+          <button type="submit" class="btn btn--primario">{% trans "Revisar Excel" %}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,5121 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: ZeraGest\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "$2.000 menos en menús y bandejas"
+msgstr "$2,000 less on menus and trays"
+
+msgid "% Margen"
+msgstr "% Margin"
+
+msgid "%(f)s: se acabó «%(n)s» por hoy. El bot no vende lo que lo lleva."
+msgstr "%(f)s: «%(n)s» ran out for today. The bot won't sell what has it."
+
+msgid "%(f)s: «%(n)s» vuelve a estar disponible."
+msgstr "%(f)s: «%(n)s» is available again."
+
+msgid "%(h)s, fila %(f)s, %(m)s: «%(v)s» no es un valor válido."
+msgstr "%(h)s, row %(f)s, %(m)s: “%(v)s” is not a valid amount."
+
+msgid ""
+"%(h)s, fila %(f)s: %(v)s sin medio de pago reconocido («%(c)s»), no se "
+"contó."
+msgstr ""
+"%(h)s, row %(f)s: %(v)s without a recognized payment method (“%(c)s”), not "
+"counted."
+
+msgid "%(h)s, fila %(f)s: el %(d)s de %(m)s ya aparece en la fila %(o)s."
+msgstr "%(h)s, row %(f)s: %(d)s for %(m)s already appears in row %(o)s."
+
+msgid "%(h)s, fila %(f)s: falta la fecha."
+msgstr "%(h)s, row %(f)s: the date is missing."
+
+msgid "%(h)s, fila %(f)s: «%(v)s» no es un valor válido."
+msgstr "%(h)s, row %(f)s: “%(v)s” is not a valid amount."
+
+msgid "%(h)s, fila %(f)s: «%(v)s» no es una fecha."
+msgstr "%(h)s, row %(f)s: “%(v)s” is not a date."
+
+msgid "%(h)s: «TOTAL %(m)s» dice %(a)s y las filas suman %(b)s."
+msgstr "%(h)s: “TOTAL %(m)s” says %(a)s and the rows add up to %(b)s."
+
+msgid ""
+"%(h)s: «TOTAL GASTOS» dice %(a)s y las filas de gastos suman %(b)s. Se "
+"cargan las filas."
+msgstr ""
+"%(h)s: “TOTAL GASTOS” says %(a)s and the expense rows add up to %(b)s. The "
+"rows are loaded."
+
+msgid "%(m)s min"
+msgstr "%(m)s min"
+
+msgid "%(m)s min tarde"
+msgstr "%(m)s min late"
+
+msgid ""
+"%(n)s cliente(s) omitido(s): sin número de WhatsApp o con un recordatorio "
+"reciente."
+msgstr "%(n)s client(s) skipped: no WhatsApp number or a recent reminder."
+
+msgid ""
+"%(n)s recordatorio(s) en la cola de envío. El bot los manda en unos "
+"segundos."
+msgstr "%(n)s reminder(s) queued. The bot will send them in a few seconds."
+
+msgid "%(n)s: hoy no se vende. Mañana sigue con su horario normal."
+msgstr "%(n)s: not on sale today. It returns to its normal schedule tomorrow."
+
+msgid "%(n)s: hoy sí se vende."
+msgstr "%(n)s: on sale today."
+
+msgid ""
+"%(t)s productos: %(n)s nuevos y %(a)s que ya existían (se actualiza su "
+"precio)."
+msgstr ""
+"%(t)s products: %(n)s new and %(a)s that already existed (their price is "
+"updated)."
+
+msgid ""
+"%(v)s de estas ventas quedaron en cuentas de clientes. Cuando abonen, esa "
+"plata entra como del restaurante: retírala de allá."
+msgstr ""
+"%(v)s of these sales went to customer accounts. When they pay, that money "
+"comes in as the restaurant's: withdraw it from there."
+
+msgid "(Menú 3, Menú 4… se crea también en Productos)"
+msgstr "(Menu 3, Menu 4… also created in Products)"
+
+msgid "(Nequi, saludo… se aplican todos los días)"
+msgstr "(Nequi, greeting… applied every day)"
+
+msgid "+ Agregar producto"
+msgstr "+ Add product"
+
+msgid "+ Cliente"
+msgstr "+ Client"
+
+msgid "+ Cliente nuevo"
+msgstr "+ New client"
+
+msgid "+ Nueva categoría"
+msgstr "+ New category"
+
+msgid "+ Nuevo cliente"
+msgstr "+ New client"
+
+msgid "+ Nuevo pedido"
+msgstr "+ New order"
+
+msgid "+ Nuevo producto"
+msgstr "+ New product"
+
+msgid "+ Nuevo usuario"
+msgstr "+ New user"
+
+msgid "+ Producto"
+msgstr "+ Product"
+
+msgid "+ Registrar gasto"
+msgstr "+ Record expense"
+
+msgid "+ Registrar pago"
+msgstr "+ Record payment"
+
+msgid ""
+"1. Hoja «Ventas»: una fila por día. Fecha (dd/mm/aaaa) y lo vendido ese día "
+"en cada medio de pago."
+msgstr ""
+"1. “Ventas” sheet: one row per day. Date (dd/mm/yyyy) and what was sold that"
+" day with each payment method."
+
+msgid ""
+"2. Hoja «Gastos»: una fila por gasto. Fecha, concepto, valor y, si quieres, "
+"la categoría."
+msgstr ""
+"2. “Gastos” sheet: one row per expense. Date, concept, amount and, "
+"optionally, the category."
+
+msgid "3. Las filas de «Total» se ignoran; las celdas vacías cuentan como 0."
+msgstr "3. “Total” rows are ignored; empty cells count as 0."
+
+msgid ""
+"4. Puedes tener varias hojas («Ventas enero», «Ventas febrero»…): cuentan "
+"todas las que empiecen por Ventas o Gastos."
+msgstr ""
+"4. You can have several sheets (“Ventas enero”, “Ventas febrero”…): every "
+"sheet starting with Ventas or Gastos counts."
+
+msgid ""
+"5. Solo días ANTES de empezar a usar ZeraGest. Lo de después ya lo registra "
+"la app."
+msgstr ""
+"5. Only days BEFORE you started using ZeraGest. Everything after that is "
+"already recorded by the app."
+
+msgid "A cuenta"
+msgstr "To account"
+
+msgid "A cuenta acumulada"
+msgstr "On running account"
+
+msgid "a cuenta acumulada"
+msgstr "on running account"
+
+msgid "A las…"
+msgstr "At…"
+
+msgid "abierta ese día"
+msgstr "open that day"
+
+msgid "Abierta solo por hoy"
+msgstr "Open for today only"
+
+msgid "Abono"
+msgstr "Credit"
+
+msgid "Abono a cuenta"
+msgstr "Account payment"
+
+msgid "Abono a cuenta (sin pedido)"
+msgstr "Account payment (no order)"
+
+msgid "Abonos"
+msgstr "Account payments"
+
+msgid "Abonos a cuenta"
+msgstr "Account payments"
+
+msgid "Abre o cierra las otras franjas solo para este día."
+msgstr "Open or close the other time slots for this day only."
+
+msgid "Abrir en WhatsApp"
+msgstr "Open in WhatsApp"
+
+msgid "Abrir hoy"
+msgstr "Open today"
+
+msgid "Abrir la pantalla de cocina"
+msgstr "Open the kitchen screen"
+
+msgid "Abrir pedido"
+msgstr "Open order"
+
+msgid "Abrir pedido completo"
+msgstr "Open full order"
+
+msgid "Acceso bloqueado temporalmente"
+msgstr "Access temporarily blocked"
+
+msgid "Acceso bloqueado temporalmente."
+msgstr "Access temporarily blocked."
+
+msgid "Acciones"
+msgstr "Actions"
+
+msgid "Acción"
+msgstr "Action"
+
+msgid "Acompañamientos"
+msgstr "Sides"
+
+msgid "Activa"
+msgstr "Active"
+
+msgid "activa"
+msgstr "active"
+
+msgid "Activar cuenta"
+msgstr "Enable account"
+
+msgid "Activar en este dispositivo"
+msgstr "Turn on for this device"
+
+msgid "Activas"
+msgstr "Active"
+
+msgid "activas"
+msgstr "active"
+
+msgid ""
+"Activas: los avisos llegan a este dispositivo aunque ZeraGest esté cerrado."
+msgstr "On: alerts reach this device even when ZeraGest is closed."
+
+msgid "Activo"
+msgstr "Active"
+
+msgid "activo"
+msgstr "active"
+
+msgid "Activos"
+msgstr "Active"
+
+msgid "activos"
+msgstr "active"
+
+msgid "Actual:"
+msgstr "Current:"
+
+msgid "actualizada en"
+msgstr "updated at"
+
+msgid "actualizado en"
+msgstr "updated at"
+
+msgid "Actualizar"
+msgstr "Refresh"
+
+msgid "Actualizar cierre"
+msgstr "Update closing"
+
+msgid ""
+"Además entraron abonos y pagos de otros días, que no son ventas de hoy:"
+msgstr ""
+"Account payments and payments from other days also came in, which are not "
+"today's sales:"
+
+msgid "Adicional"
+msgstr "Add-on"
+
+msgid "adicional"
+msgstr "add-on"
+
+msgid "Adicionales"
+msgstr "Add-ons"
+
+msgid "Administración de Django"
+msgstr "Django admin"
+
+msgid "Agotado"
+msgstr "Sold out"
+
+msgid "agotado"
+msgstr "sold out"
+
+msgid "Agregar especial"
+msgstr "Add special"
+
+msgid "Agrupan los productos de la carta."
+msgstr "They group the menu products."
+
+msgid ""
+"Agrégales el celular desde «Editar» para que puedan pedir su cuenta por "
+"WhatsApp y recibir recordatorios."
+msgstr ""
+"Add their mobile number from «Edit» so they can ask for their account on "
+"WhatsApp and get reminders."
+
+msgid "ahora mismo"
+msgstr "right now"
+
+msgid "ajuste de franja por día"
+msgstr "daily time slot adjustment"
+
+msgid "ajuste del bot"
+msgstr "bot setting"
+
+msgid "ajuste del recordatorio automático"
+msgstr "automatic reminder setting"
+
+msgid "ajustes de franja por día"
+msgstr "daily time slot adjustments"
+
+msgid "ajustes del bot"
+msgstr "bot settings"
+
+msgid "ajustes del recordatorio automático"
+msgstr "automatic reminder settings"
+
+msgid "al"
+msgstr "to"
+
+msgid "Al menos 8 caracteres"
+msgstr "At least 8 characters"
+
+msgid "al pedir eligió %(m)s"
+msgstr "chose %(m)s when ordering"
+
+msgid ""
+"Al terminar la jornada, cuenta el efectivo y toca «Guardar cierre del día»."
+msgstr "At the end of the day, count the cash and tap “Save day's closing”."
+
+msgid "Alertas marcadas como revisadas."
+msgstr "Alerts marked as reviewed."
+
+msgid "Alertas sin revisar"
+msgstr "Unreviewed alerts"
+
+msgid "Algo no está funcionando bien (la app o el bot de WhatsApp)."
+msgstr "Something isn't working right (the app or the WhatsApp bot)."
+
+msgid "Algo salió mal"
+msgstr "Something went wrong"
+
+msgid "Algunos días cierra a otra hora"
+msgstr "Closes at a different time on some days"
+
+msgid ""
+"Alternativa a subir el archivo: ruta bajo static/, ej: "
+"img/menu/desayunos.jpg"
+msgstr ""
+"Alternative to uploading the file: path under static/, e.g. "
+"img/menu/desayunos.jpg"
+
+msgid "Anotar lo que le debemos"
+msgstr "Record what we owe"
+
+msgid "Anterior"
+msgstr "Previous"
+
+msgid ""
+"Antes de guardar verás los totales de cada mes para compararlos con tu "
+"Excel."
+msgstr ""
+"Before saving you will see each month's totals to compare them with your "
+"Excel."
+
+msgid "Antes del 6 de noviembre, los gastos en efectivo se restan de la caja."
+msgstr "Before November 6, cash expenses are subtracted from the till."
+
+msgid "Antes de…"
+msgstr "Before…"
+
+msgid "Anulado"
+msgstr "Voided"
+
+msgid "anulado en"
+msgstr "voided at"
+
+msgid "Anular"
+msgstr "Void"
+
+msgid ""
+"Apaga lo que se acabó. El bot deja de ofrecerlo y avisa a quien lo pida. "
+"Mañana todo vuelve a estar disponible."
+msgstr ""
+"Switch off what ran out. The bot stops offering it and tells anyone who "
+"asks. Tomorrow everything is available again."
+
+msgid "Apagar el bot"
+msgstr "Turn off the bot"
+
+msgid "Apartados de administración y de tu cuenta."
+msgstr "Administration and account sections."
+
+msgid "Apellidos"
+msgstr "Last name"
+
+msgid "Aplicar"
+msgstr "Apply"
+
+msgid "Aplicar a pedido"
+msgstr "Apply to order"
+
+msgid "Archivo"
+msgstr "File"
+
+msgid "archivo"
+msgstr "file"
+
+msgid "Armando"
+msgstr "Building"
+
+msgid "Así le llega a %(n)s"
+msgstr "This is what %(n)s receives"
+
+msgid "Atardecer"
+msgstr "Sunset"
+
+msgid "Atendido"
+msgstr "Handled"
+
+msgid "Atiende %(quien)s"
+msgstr "Handled by %(quien)s"
+
+msgid "Audio"
+msgstr "Audio"
+
+msgid "Automático"
+msgstr "Automatic"
+
+msgid "Automático (bot)"
+msgstr "Automatic (bot)"
+
+msgid "Avanzar a «%(l)s»"
+msgstr "Advance to «%(l)s»"
+
+msgid "aviso de privacidad enviado en"
+msgstr "privacy notice sent at"
+
+msgid "Aviso puntual, ej: «Hoy sin plátano»."
+msgstr "One-off notice, e.g. “No plantain today”."
+
+msgid "Añadir"
+msgstr "Add"
+
+msgid "Añadir adicionales"
+msgstr "Add side items"
+
+msgid "Añadir marcados"
+msgstr "Add selected"
+
+msgid "Añadir menú"
+msgstr "Add menu"
+
+msgid "Añadir otro menú"
+msgstr "Add another menu"
+
+msgid "Añadir productos"
+msgstr "Add products"
+
+msgid "Añadir sabor"
+msgstr "Add flavor"
+
+msgid "Añadir un menú"
+msgstr "Add a menu"
+
+msgid "Aún no hay adicionales."
+msgstr "No add-ons yet."
+
+msgid "Aún no hay categorías"
+msgstr "No categories yet"
+
+msgid "Aún no hay categorías de gasto."
+msgstr "No expense categories yet."
+
+msgid "Aún no hay cierres guardados"
+msgstr "No closings saved yet"
+
+msgid "Aún no hay conversaciones de WhatsApp."
+msgstr "No WhatsApp conversations yet."
+
+msgid "Aún no hay franjas de tipo «menú». Crea una en «Franjas y textos»."
+msgstr ""
+"There are no “menu” time slots yet. Create one in “Time slots and texts”."
+
+msgid "Aún no hay pagos registrados"
+msgstr "No payments recorded yet"
+
+msgid "Aún no hay pedidos"
+msgstr "No orders yet"
+
+msgid "Aún no hay pedidos hoy"
+msgstr "No orders today yet"
+
+msgid "Aún no hay pedidos registrados"
+msgstr "No orders recorded yet"
+
+msgid "Aún no hay productos"
+msgstr "No products yet"
+
+msgid "Aún no se ha registrado ningún pedido de este cliente."
+msgstr "No orders recorded for this client yet."
+
+msgid "Aún no tienes notificaciones"
+msgstr "You have no notifications yet"
+
+msgid "Bandeja paisa"
+msgstr "Bandeja paisa"
+
+msgid "Base"
+msgstr "Float"
+
+msgid "Base con la que abriste"
+msgstr "Opening float"
+
+msgid "Base inicial"
+msgstr "Opening float"
+
+msgid "base inicial"
+msgstr "opening float"
+
+msgid "base para el día siguiente"
+msgstr "float for the next day"
+
+msgid "Base que dejas para mañana"
+msgstr "Float left for tomorrow"
+
+msgid "Base que queda para mañana"
+msgstr "Float left for tomorrow"
+
+msgid "Bien"
+msgstr "OK"
+
+msgid "Bloqueado"
+msgstr "Blocked"
+
+msgid "Borrador"
+msgstr "Draft"
+
+msgid "borrador de pedido"
+msgstr "order draft"
+
+msgid "Borrador guardado."
+msgstr "Draft saved."
+
+msgid "borradores de pedido"
+msgstr "order drafts"
+
+msgid "Bot"
+msgstr "Bot"
+
+msgid "Bot activo"
+msgstr "Bot active"
+
+msgid "Bot apagado: los mensajes llegan al panel y se responden a mano."
+msgstr "Bot turned off: messages reach the panel and are answered by hand."
+
+msgid "Bot apagado: pedidos a mano"
+msgstr "Bot off: orders by hand"
+
+msgid "Bot encendido"
+msgstr "Bot on"
+
+msgid "bot encendido"
+msgstr "bot on"
+
+msgid "Bot encendido: vuelve a responder los mensajes nuevos."
+msgstr "Bot turned on: it answers new messages again."
+
+msgid "Bot reactivado para esta conversación."
+msgstr "Bot reactivated for this conversation."
+
+msgid "Botón"
+msgstr "Button"
+
+msgid "Buscar"
+msgstr "Search"
+
+msgid "Buscar cliente"
+msgstr "Search client"
+
+msgid "Buscar cliente…"
+msgstr "Search client…"
+
+msgid "Buscar por cliente"
+msgstr "Search by client"
+
+msgid "Buscar por nombre o teléfono…"
+msgstr "Search by name or phone…"
+
+msgid "Buscar por nombre, apartamento o teléfono…"
+msgstr "Search by name, apartment or phone…"
+
+msgid "Buscar producto"
+msgstr "Search product"
+
+msgid "Buscar producto o categoría…"
+msgstr "Search product or category…"
+
+msgid "Buscar producto…"
+msgstr "Search product…"
+
+msgid "Buscar usuario"
+msgstr "Search user"
+
+msgid ""
+"Cada horario en que atiende el bot: desayunos, almuerzos, comidas rápidas…"
+msgstr "Each time slot the bot serves: breakfasts, lunches, fast food…"
+
+msgid "Cada persona las activa desde Notificaciones, en su celular o tablet."
+msgstr ""
+"Each person turns them on from Notifications, on their phone or tablet."
+
+msgid ""
+"Cada tipo de aviso suena distinto. Tócalos para aprender a reconocerlos."
+msgstr ""
+"Each kind of alert has its own sound. Tap them to learn to tell them apart."
+
+msgid "Caja cerrada por %(u)s (%(h)s)."
+msgstr "Register closed by %(u)s (%(h)s)."
+
+msgid "Cambia la contraseña de tu propia cuenta."
+msgstr "Change your own account password."
+
+msgid "Cambiar"
+msgstr "Change"
+
+msgid "Cambiar contraseña"
+msgstr "Change password"
+
+msgid "Cambiar mi contraseña"
+msgstr "Change my password"
+
+msgid "Cambiarlas"
+msgstr "Change them"
+
+msgid "Cambio de estado"
+msgstr "Status change"
+
+msgid "Cambios guardados: %(n)s."
+msgstr "Changes saved: %(n)s."
+
+msgid "Cancelado"
+msgstr "Cancelled"
+
+msgid "Cancelar"
+msgstr "Cancel"
+
+msgid "Cancelar pedido"
+msgstr "Cancel order"
+
+msgid "Cant."
+msgstr "Qty"
+
+msgid "Cantidad"
+msgstr "Quantity"
+
+msgid "Cargado"
+msgstr "Loaded"
+
+msgid "Cargado el menú del %(f)s. Ajústalo y guarda."
+msgstr "Loaded the menu from %(f)s. Adjust it and save."
+
+msgid "cargado en"
+msgstr "loaded at"
+
+msgid "Cargado en %(a)s"
+msgstr "Loaded for %(a)s"
+
+msgid "cargado por"
+msgstr "loaded by"
+
+msgid "Cargar desde Excel"
+msgstr "Load from Excel"
+
+msgid "Cargar histórico"
+msgstr "Load history"
+
+msgid "Cargar menú"
+msgstr "Load menu"
+
+msgid "Cargar menú de hoy"
+msgstr "Load today's menu"
+
+msgid "Cargar productos"
+msgstr "Load products"
+
+msgid "Cargar productos desde Excel"
+msgstr "Load products from Excel"
+
+msgid "Cargar saldo inicial"
+msgstr "Load opening balance"
+
+msgid "Cargar saldos"
+msgstr "Load balances"
+
+msgid "Cargar todos desde Excel"
+msgstr "Load all from Excel"
+
+msgid "Cargo"
+msgstr "Charge"
+
+msgid "Categoría"
+msgstr "Category"
+
+msgid "categoría"
+msgstr "category"
+
+msgid "Categoría actualizada."
+msgstr "Category updated."
+
+msgid "Categorías"
+msgstr "Categories"
+
+msgid "Categorías de gasto"
+msgstr "Expense categories"
+
+msgid "Categorías de gasto:"
+msgstr "Expense categories:"
+
+msgid "Categorías nuevas: %(c)s."
+msgstr "New categories: %(c)s."
+
+msgid "Cerrada solo por hoy"
+msgstr "Closed for today only"
+
+msgid "cerrado por"
+msgstr "closed by"
+
+msgid "Cerrar"
+msgstr "Close"
+
+msgid "Cerrar aviso"
+msgstr "Close notice"
+
+msgid "Cerrar hoy"
+msgstr "Close today"
+
+msgid "Cerrar panel"
+msgstr "Close panel"
+
+msgid "Cerrar sesión"
+msgstr "Log out"
+
+msgid "Cerró"
+msgstr "Closed by"
+
+msgid ""
+"Chat enlazado con %(cliente)s. Sus próximos pedidos se cargan a ese cliente."
+msgstr "Chat linked to %(cliente)s. Their next orders go to that customer."
+
+msgid "Chequeos"
+msgstr "Checks"
+
+msgid "Cierre"
+msgstr "Closing"
+
+msgid "Cierre de caja"
+msgstr "Cash closing"
+
+msgid "cierre de caja"
+msgstr "cash closing"
+
+msgid "Cierre de comidas rápidas"
+msgstr "Fast food closing"
+
+msgid "Cierre guardado con diferencia en el efectivo."
+msgstr "Closing saved with a cash difference."
+
+msgid "Cierre guardado. La caja cuadra."
+msgstr "Closing saved. The register balances."
+
+msgid "cierres de caja"
+msgstr "cash closings"
+
+msgid "Cierres guardados"
+msgstr "Saved closings"
+
+msgid "clave"
+msgstr "key"
+
+msgid "Cliente"
+msgstr "Client"
+
+msgid "Cliente (hoja)"
+msgstr "Customer (sheet)"
+
+msgid "Cliente con acuerdo"
+msgstr "Customer with agreement"
+
+msgid "cliente confirmado por el personal"
+msgstr "customer confirmed by staff"
+
+msgid "Cliente de este chat: %(nombre)s"
+msgstr "Customer for this chat: %(nombre)s"
+
+msgid "Cliente nuevo"
+msgstr "New client"
+
+msgid "Clientes"
+msgstr "Clients"
+
+msgid "clientes marcados"
+msgstr "customers selected"
+
+msgid ""
+"Clientes que avisaron por chat que ya pagaron. Verifica antes de registrar "
+"el pago. Si pagaron de más, el sobrante se abona a su cuenta acumulada."
+msgstr ""
+"Clients who said by chat that they already paid. Check before recording the "
+"payment. If they overpaid, the surplus is credited to their running account."
+
+msgid "cobrado"
+msgstr "collected"
+
+msgid "cobros que no son ventas del día"
+msgstr "collections that are not sales of the day"
+
+msgid "Cocina"
+msgstr "Kitchen"
+
+msgid "Cocina recibe un aviso con lo que cambió."
+msgstr "The kitchen gets a notice with what changed."
+
+msgid "coincidencias"
+msgstr "matches"
+
+msgid ""
+"Columnas: Categoría, Producto, Precio y Descripción (opcional). Máximo 5 MB."
+msgstr ""
+"Columns: Categoría, Producto, Precio and Descripción (optional). 5 MB max."
+
+msgid "Comidas rápidas"
+msgstr "Fast food"
+
+msgid ""
+"Compara cada mes con las sumas de tu Excel. Si algo no cuadra, descarta y "
+"corrige el archivo."
+msgstr ""
+"Compare each month with the totals in your Excel. If something doesn't "
+"match, discard and fix the file."
+
+msgid ""
+"Compara con los movimientos de cada app, no con el saldo: a la cuenta "
+"también puede entrar plata ajena."
+msgstr ""
+"Compare with each app's transactions, not with the balance: other people's "
+"money can also reach the account."
+
+msgid "Comparten producto: si se acaba uno, se acaban los dos"
+msgstr "They share a product: if one runs out, both do"
+
+msgid "Completa los campos y guarda para ver la vista previa."
+msgstr "Fill in the fields and save to see the preview."
+
+msgid "Compra de"
+msgstr "Purchase of"
+
+msgid "Compáralo con tu Excel del total del año."
+msgstr "Compare it with your year-total Excel."
+
+msgid "con la parte de hoy de lo repartido"
+msgstr "with today's share of spread expenses"
+
+msgid ""
+"Con qué se pagó. La caja solo cambia si marcas «Salió de la base de la "
+"caja»."
+msgstr ""
+"How it was paid. The till only changes if you check «It came from the till's"
+" float»."
+
+msgid "Con saldo"
+msgstr "With balance"
+
+msgid "Concepto"
+msgstr "Description"
+
+msgid "concepto"
+msgstr "concept"
+
+msgid "Configuración"
+msgstr "Settings"
+
+msgid "confirmación de entrega"
+msgstr "delivery confirmation"
+
+msgid "Confirmado"
+msgstr "Confirmed"
+
+msgid "confirmado en"
+msgstr "confirmed at"
+
+msgid "Confirmando cancelación"
+msgstr "Confirming cancellation"
+
+msgid "Contacto"
+msgstr "Contact"
+
+msgid "Contactos"
+msgstr "Contacts"
+
+msgid "Contado"
+msgstr "Counted"
+
+msgid "Contenido de hoy"
+msgstr "Today's content"
+
+msgid "contenido por ítem"
+msgstr "content per item"
+
+msgid "Contraseña"
+msgstr "Password"
+
+msgid "Contraseña actualizada"
+msgstr "Password updated"
+
+msgid "Conversaciones"
+msgstr "Conversations"
+
+msgid "conversaciones de WhatsApp"
+msgstr "WhatsApp conversations"
+
+msgid "Conversaciones esperando persona"
+msgstr "Conversations waiting for a person"
+
+msgid "conversación"
+msgstr "conversation"
+
+msgid "conversación de WhatsApp"
+msgstr "WhatsApp conversation"
+
+msgid "Cookies"
+msgstr "Cookies"
+
+msgid "Copiado"
+msgstr "Copied"
+
+msgid "Copiar"
+msgstr "Copy"
+
+msgid "Copiar para WhatsApp"
+msgstr "Copy for WhatsApp"
+
+msgid "Correo electrónico"
+msgstr "Email"
+
+msgid "Corrige los errores del Excel antes de cargarlo."
+msgstr "Fix the errors in the Excel before loading it."
+
+msgid "Costo estimado de IA"
+msgstr "Estimated AI cost"
+
+msgid "Crea el primero para empezar a armar la carta."
+msgstr "Create the first one to start building the menu."
+
+msgid "Crea una categoría para poder registrar productos."
+msgstr "Create a category so you can add products."
+
+msgid "creada en"
+msgstr "created at"
+
+msgid "Creado"
+msgstr "Created"
+
+msgid "creado en"
+msgstr "created at"
+
+msgid "Crear categoría"
+msgstr "Create category"
+
+msgid "Crear cliente"
+msgstr "Create client"
+
+msgid "Crear el primero"
+msgstr "Create the first one"
+
+msgid "Crear las categorías que faltan"
+msgstr "Create the missing categories"
+
+msgid "Crear método"
+msgstr "Create method"
+
+msgid "Crear pedido"
+msgstr "Create order"
+
+msgid "Crear producto"
+msgstr "Create product"
+
+msgid "Crear usuario"
+msgstr "Create user"
+
+msgid "Crear y elegir"
+msgstr "Create and select"
+
+msgid "Cuadra"
+msgstr "Balanced"
+
+msgid "Cuadre con la hoja TOTAL MES"
+msgstr "Check against the TOTAL MES sheet"
+
+msgid "Cuadre forzado"
+msgstr "Forced balance"
+
+msgid "cuadre forzado"
+msgstr "forced balance"
+
+msgid ""
+"Cuando cargues uno aparecerá aquí, con el total para compararlo con el "
+"Excel."
+msgstr ""
+"Once you load one it will appear here, with the total to compare against the"
+" spreadsheet."
+
+msgid "Cuando el cliente avise"
+msgstr "When the customer says so"
+
+msgid "cubre del %(d)s al %(h)s"
+msgstr "covers %(d)s to %(h)s"
+
+msgid "Cubre desde"
+msgstr "Covers from"
+
+msgid "Cubre hasta"
+msgstr "Covers until"
+
+msgid "Cuenta"
+msgstr "Account"
+
+msgid "cuenta"
+msgstr "account"
+
+msgid "Cuenta acumulada"
+msgstr "Running account"
+
+msgid "Cuenta del cliente"
+msgstr "Client account"
+
+msgid "Cuenta el efectivo"
+msgstr "Count the cash"
+
+msgid "Cuenta sin teléfono"
+msgstr "Account without phone"
+
+msgid "Cuánto debe haber"
+msgstr "How much should be there"
+
+msgid "Cómo llenar esta plantilla"
+msgstr "How to fill in this template"
+
+msgid "Cómo se usan"
+msgstr "How they are used"
+
+msgid "Datos de la franja"
+msgstr "Time slot details"
+
+msgid "Datos del pedido"
+msgstr "Order details"
+
+msgid "De la base"
+msgstr "From the float"
+
+msgid "De la base:"
+msgstr "From the float:"
+
+msgid ""
+"De lunes a jueves las comidas rápidas son del restaurante. Aquí solo sale lo"
+" cobrado hoy de ventas de un fin de semana o festivo, y los gastos marcados "
+"como comidas rápidas."
+msgstr ""
+"From Monday to Thursday fast food belongs to the restaurant. This only shows"
+" what was collected today from weekend or holiday sales, and expenses marked"
+" as fast food."
+
+msgid "de transferencias"
+msgstr "from transfers"
+
+msgid "Debe"
+msgstr "Owes"
+
+msgid "debe haber"
+msgstr "should be"
+
+msgid "Debe ser menor que el total."
+msgstr "It must be less than the total."
+
+msgid ""
+"Define a qué secciones puede entrar. «Administrador» tiene acceso total."
+msgstr ""
+"Defines which sections they can access. «Administrator» has full access."
+
+msgid "Del %(d)s al %(h)s"
+msgstr "From %(d)s to %(h)s"
+
+msgid ""
+"Del más antiguo al más nuevo. Toca el botón de cada pedido para pasarlo al "
+"siguiente paso."
+msgstr "Oldest first. Tap each order's button to move it to the next step."
+
+msgid "Demasiadas contraseñas incorrectas seguidas"
+msgstr "Too many wrong passwords in a row"
+
+msgid "Desactivar"
+msgstr "Deactivate"
+
+msgid "Desactivar cuenta"
+msgstr "Disable account"
+
+msgid ""
+"Desayunos y comidas rápidas: el bot responde con una imagen. Súbela o "
+"cámbiala desde aquí (sirve desde la tablet o el celular)."
+msgstr ""
+"Breakfasts and fast food: the bot replies with an image. Upload or change it"
+" here (works from a tablet or phone)."
+
+msgid "Desbloquear"
+msgstr "Unblock"
+
+msgid "Descarga la plantilla, pega tus datos y súbela aquí."
+msgstr "Download the template, paste your data and upload it here."
+
+msgid "Descargar plantilla"
+msgstr "Download template"
+
+msgid "Descartar"
+msgstr "Discard"
+
+msgid "Desconocido"
+msgstr "Unknown"
+
+msgid "Descontar de este pedido"
+msgstr "Deduct from this order"
+
+msgid "Descripción"
+msgstr "Description"
+
+msgid "Descripción del gasto"
+msgstr "Expense description"
+
+msgid "Desde"
+msgstr "From"
+
+msgid "desde"
+msgstr "from"
+
+msgid "Desde Excel"
+msgstr "From Excel"
+
+msgid "Desde qué hora salen los domicilios. Vacío = no se menciona."
+msgstr "Time deliveries start. Empty = not mentioned."
+
+msgid ""
+"Desmarca los que ya pagaron o no deben cargarse. Los de $0 solo se crean con"
+" la cuenta acumulada activa."
+msgstr ""
+"Uncheck those who already paid or shouldn't be loaded. Those at $0 are only "
+"created with the tab account active."
+
+msgid "Después de…"
+msgstr "After…"
+
+msgid "Detalle"
+msgstr "Details"
+
+msgid "Detalle #%(id)s"
+msgstr "Detail #%(id)s"
+
+msgid "Detalle del pedido #%(id)s"
+msgstr "Order #%(id)s detail"
+
+msgid "Detalle día a día"
+msgstr "Day-by-day detail"
+
+msgid "Detalle por medio"
+msgstr "Detail by method"
+
+msgid "Devolver o resolver a mano."
+msgstr "Refund or resolve manually."
+
+msgid "Diferencia"
+msgstr "Difference"
+
+msgid "diferencia"
+msgstr "difference"
+
+msgid "diferencia antes de forzar"
+msgstr "difference before forcing"
+
+msgid "Disponibilidad"
+msgstr "Availability"
+
+msgid "Disponibilidad de hoy"
+msgstr "Today's availability"
+
+msgid "Disponible"
+msgstr "Available"
+
+msgid "disponible"
+msgstr "available"
+
+msgid "Disponible para la venta"
+msgstr "Available for sale"
+
+msgid "Dispositivos con notificaciones"
+msgstr "Devices with notifications"
+
+msgid "Documento"
+msgstr "Document"
+
+msgid "Documentos legales"
+msgstr "Legal documents"
+
+msgid "Domicilios"
+msgstr "Deliveries"
+
+msgid "Domicilios desde (hoy)"
+msgstr "Deliveries from (today)"
+
+msgid "Domicilios y venta"
+msgstr "Delivery and sales"
+
+msgid "Domingo"
+msgstr "Sunday"
+
+msgid "duración (ms)"
+msgstr "duration (ms)"
+
+msgid "Déjalo vacío si el plato ya lo trae (arroz con pollo)."
+msgstr "Leave it empty if the dish already includes it (arroz con pollo)."
+
+msgid "Día"
+msgstr "Day"
+
+msgid "Día a día"
+msgstr "Day by day"
+
+msgid "Día anterior"
+msgstr "Previous day"
+
+msgid "Día del cierre"
+msgstr "Closing day"
+
+msgid "Día en que se tomó el saldo del Excel."
+msgstr "Day the balance was taken from the spreadsheet."
+
+msgid "Día siguiente"
+msgstr "Next day"
+
+msgid "días"
+msgstr "days"
+
+msgid "Días"
+msgstr "Days"
+
+msgid "días con la otra hora de fin"
+msgstr "days with the other closing time"
+
+msgid "Días en que se trabaja"
+msgstr "Working days"
+
+msgid "Días que cierran a esa otra hora"
+msgstr "Days that close at that other time"
+
+msgid "Días que pidió"
+msgstr "Days ordered"
+
+msgid "Días y horario"
+msgstr "Days and hours"
+
+msgid "Dígitos 0-6 (0 = lunes)."
+msgstr "Digits 0-6 (0 = Monday)."
+
+msgid "Dígitos 0-6 (0 = lunes). Por defecto, todos los días."
+msgstr "Digits 0-6 (0 = Monday). Every day by default."
+
+msgid "Dólar estadounidense"
+msgstr "US dollar"
+
+msgid "Edita lo que necesites y guarda todo de una vez."
+msgstr "Edit what you need and save everything at once."
+
+msgid "Editar"
+msgstr "Edit"
+
+msgid "Editar %(c)s"
+msgstr "Edit %(c)s"
+
+msgid "Editar categoría"
+msgstr "Edit category"
+
+msgid "Editar cliente"
+msgstr "Edit client"
+
+msgid "Editar gasto"
+msgstr "Edit expense"
+
+msgid "Editar pedido"
+msgstr "Edit order"
+
+msgid "Editar pedido #%(n)s"
+msgstr "Edit order #%(n)s"
+
+msgid "Editar producto"
+msgstr "Edit product"
+
+msgid "Editar un gasto corrige un registro existente; no crea uno nuevo."
+msgstr ""
+"Editing an expense fixes an existing record; it does not create a new one."
+
+msgid "Editar usuario"
+msgstr "Edit user"
+
+msgid "Efectivo contado"
+msgstr "Cash counted"
+
+msgid "efectivo contado"
+msgstr "cash counted"
+
+msgid "Efectivo en la caja"
+msgstr "Cash in the till"
+
+msgid "Efectivo esperado"
+msgstr "Expected cash"
+
+msgid "efectivo recibido"
+msgstr "cash received"
+
+msgid "Ej. 11000"
+msgstr "E.g. 11000"
+
+msgid "Ej. 3112345678"
+msgstr "e.g. 3112345678"
+
+msgid "Ej. Bebidas frías"
+msgstr "e.g. Cold drinks"
+
+msgid "Ej. Insumos"
+msgstr "e.g. Supplies"
+
+msgid "Ej. Limonada de coco"
+msgstr "e.g. Coconut lemonade"
+
+msgid "Ej. María Rodríguez / Mesa 4"
+msgstr "e.g. Maria Rodriguez / Table 4"
+
+msgid "Ej. Nequi"
+msgstr "e.g. Nequi"
+
+msgid ""
+"Ej.: lunes a jueves hasta las 8 pm y viernes a domingo hasta las 10 pm: hora"
+" de fin 20:00, otra hora 22:00 y marca viernes, sábado y domingo."
+msgstr ""
+"E.g. Monday to Thursday until 8 pm and Friday to Sunday until 10 pm: closing"
+" time 20:00, other time 22:00 and tick Friday, Saturday and Sunday."
+
+msgid "Ej: datos de pago por Nequi. Va al final del mensaje."
+msgstr "E.g. Nequi payment details. Goes at the end of the message."
+
+msgid "Ej: Fresa"
+msgstr "E.g. Strawberry"
+
+msgid "Ej: Menú 3"
+msgstr "E.g. Menu 3"
+
+msgid "Ej: «Acompañados de papa a la francesa, arroz y jugo»."
+msgstr "E.g. “Served with French fries, rice and juice”."
+
+msgid "Ej: «Menú 1», «Sopa sola»."
+msgstr "E.g. “Menu 1”, “Soup only”."
+
+msgid "El archivo no es un Excel .xlsx válido."
+msgstr "The file is not a valid .xlsx Excel file."
+
+msgid "El archivo pesa más de 5 MB."
+msgstr "The file is larger than 5 MB."
+
+msgid "El bot avisará que no puede enviarla."
+msgstr "The bot will say it can't send it."
+
+msgid "El bot está apagado: esta conversación se responde a mano."
+msgstr "The bot is off: this conversation is answered by hand."
+
+msgid "El bot está apagado: los mensajes se responden a mano."
+msgstr "The bot is off: messages are answered by hand."
+
+msgid "El bot está atendiendo esta conversación."
+msgstr "The bot is handling this conversation."
+
+msgid ""
+"El bot le cargará los pedidos de este chat a ese cliente sin preguntar el "
+"apartamento."
+msgstr ""
+"The bot will charge this chat's orders to that customer without asking for "
+"the apartment."
+
+msgid "El bot lo ofrece con: %(a)s"
+msgstr "The bot offers it with: %(a)s"
+
+msgid "El bot no la usa. Actívala desde Editar."
+msgstr "The bot does not use it. Turn it on from Edit."
+
+msgid "El bot no responde mientras la atiende una persona."
+msgstr "The bot doesn't reply while a person is handling it."
+
+msgid "El bot pide un sabor por unidad"
+msgstr "The bot asks for one flavor per unit"
+
+msgid "El bot pregunta con cuáles salsas"
+msgstr "The bot asks which sauces"
+
+msgid "el cliente paga después"
+msgstr "the client pays later"
+
+msgid "El cliente ya avisó"
+msgstr "The customer gave the go-ahead"
+
+msgid "El costo de la IA es aproximado; el valor real llega en la factura."
+msgstr "The AI cost is approximate; the real amount comes in the invoice."
+
+msgid "El día en que se cerró el Excel."
+msgstr "The day the Excel was closed."
+
+msgid "El enlace para restablecer la contraseña no es válido o ya expiró."
+msgstr "The password reset link is invalid or has expired."
+
+msgid ""
+"El Excel no tiene hojas llamadas «Ventas» o «Gastos». Usa la plantilla."
+msgstr "The Excel has no sheets named “Ventas” or “Gastos”. Use the template."
+
+msgid "El Excel no tiene hojas."
+msgstr "The Excel has no sheets."
+
+msgid "El Excel no tiene productos."
+msgstr "The Excel has no products."
+
+msgid "El Excel no tiene ventas ni gastos con valor."
+msgstr "The Excel has no sales or expenses with an amount."
+
+msgid "El Excel tiene errores. Corrígelos y vuelve a subirlo:"
+msgstr "The Excel has errors. Fix them and upload it again:"
+
+msgid ""
+"El faltante se trasladó al saldo pendiente del cliente. Regístralo como "
+"abono a cuenta desde Pagos."
+msgstr ""
+"The shortfall was moved to the client's outstanding balance. Record it as an"
+" account payment from Payments."
+
+msgid "El gasto no existe."
+msgstr "The expense does not exist."
+
+msgid ""
+"El interruptor solo cambia el día de hoy: mañana cada franja sigue con su "
+"horario normal."
+msgstr ""
+"The switch only changes today: tomorrow each time slot returns to its normal"
+" schedule."
+
+msgid "El libro no tiene hoja «TOTAL MES»: no pude comparar los totales."
+msgstr "The workbook has no “TOTAL MES” sheet: I couldn't compare the totals."
+
+msgid ""
+"El libro no tiene hojas de días (con nombre «dd-mm-aaaa»): no hay nada que "
+"cargar."
+msgstr ""
+"The workbook has no day sheets (named “dd-mm-yyyy”): there is nothing to "
+"load."
+
+msgid "El mensaje sale en unos segundos."
+msgstr "The message goes out in a few seconds."
+
+msgid "El menú de hoy todavía no está publicado."
+msgstr "Today's menu is not published yet."
+
+msgid "El pedido #%(n)s ya está «%(e)s»: ya no se puede editar."
+msgstr "Order #%(n)s is already “%(e)s”: it can no longer be edited."
+
+msgid "El pedido debe tener al menos un producto. Para anularlo, cancélalo."
+msgstr "The order must have at least one product. To void it, cancel it."
+
+msgid "El pedido no admite avanzar de estado."
+msgstr "The order cannot advance its status."
+
+msgid "El resto del total queda para el segundo medio."
+msgstr "The rest of the total goes to the second method."
+
+msgid ""
+"El WhatsApp del bot está desconectado: puedes revisar la lista, pero no "
+"enviar."
+msgstr ""
+"The bot's WhatsApp is disconnected: you can review the list, but not send."
+
+msgid "Elegir"
+msgstr "Select"
+
+msgid "Elige el cliente…"
+msgstr "Choose the customer…"
+
+msgid "Elige el pedido que está pagando el cliente."
+msgstr "Choose the order the customer is paying."
+
+msgid "Elige el primer medio de pago."
+msgstr "Choose the first payment method."
+
+msgid "Elige el segundo medio de pago."
+msgstr "Choose the second payment method."
+
+msgid "Elige un cliente."
+msgstr "Choose a customer."
+
+msgid "Elige un medio distinto al primero."
+msgstr "Choose a method different from the first one."
+
+msgid "Elige un producto."
+msgstr "Choose a product."
+
+msgid "Elige una conversación de la lista para ver el chat."
+msgstr "Pick a conversation from the list to see the chat."
+
+msgid "Empezar a preparar"
+msgstr "Start preparing"
+
+msgid "En %(n)s"
+msgstr "In %(n)s"
+
+msgid "En cola de envío…"
+msgstr "Queued to send…"
+
+msgid "En cuenta"
+msgstr "On account"
+
+msgid "en efectivo"
+msgstr "in cash"
+
+msgid "En efectivo:"
+msgstr "In cash:"
+
+msgid "En espera de una persona"
+msgstr "Waiting for a person"
+
+msgid ""
+"En iPhone o iPad: toca Compartir → «Agregar a pantalla de inicio» y abre "
+"ZeraGest desde ese ícono para activarlas."
+msgstr ""
+"On iPhone or iPad: tap Share → «Add to Home Screen» and open ZeraGest from "
+"that icon to turn them on."
+
+msgid "En la cuenta Nequi entró"
+msgstr "Received in the Nequi account"
+
+msgid "En pesos colombianos, sin puntos ni signos."
+msgstr "In Colombian pesos, without dots or signs."
+
+msgid "En preparación"
+msgstr "In preparation"
+
+msgid "En «Servicios» escribe si fue luz, agua o gas; en «Otros», qué fue."
+msgstr ""
+"For “Services” write whether it was electricity, water or gas; for “Other”, "
+"what it was."
+
+msgid "encabezado del mensaje"
+msgstr "message header"
+
+msgid "Encender el bot"
+msgstr "Turn on the bot"
+
+msgid "Encenderlo"
+msgstr "Turn it on"
+
+msgid "endpoint"
+msgstr "endpoint"
+
+msgid "Enlaza a mano en WhatsApp → Franjas → Productos: %(i)s."
+msgstr "Link manually in WhatsApp → Time slots → Products: %(i)s."
+
+msgid "Enlazar"
+msgstr "Link"
+
+msgid "Enlazar este chat con un cliente"
+msgstr "Link this chat to a customer"
+
+msgid "Entrante"
+msgstr "Incoming"
+
+msgid ""
+"Entraron pagos o gastos después de guardar el cierre. Vuelve a contar y "
+"guarda otra vez."
+msgstr ""
+"Payments or expenses came in after the closing was saved. Count again and "
+"save it again."
+
+msgid "Entrega"
+msgstr "Delivery"
+
+msgid "Entregado"
+msgstr "Delivered"
+
+msgid "Entregado o descontado este día:"
+msgstr "Handed over or deducted this day:"
+
+msgid "Entregado ✓✓"
+msgstr "Delivered ✓✓"
+
+msgid "Entregados hoy:"
+msgstr "Delivered today:"
+
+msgid "Entregar en:"
+msgstr "Deliver to:"
+
+msgid "Entró"
+msgstr "Came in"
+
+msgid "Enviado"
+msgstr "Sent"
+
+msgid "enviado en"
+msgstr "sent at"
+
+msgid "Enviado ✓"
+msgstr "Sent ✓"
+
+msgid "Enviar"
+msgstr "Send"
+
+msgid "Enviar cuando el cliente avise"
+msgstr "Send when the customer says so"
+
+msgid "Enviar enlace"
+msgstr "Send link"
+
+msgid "Enviar prueba"
+msgstr "Send test"
+
+msgid "Enviar recordatorio"
+msgstr "Send reminder"
+
+msgid "Enviar solo los días 1 y 15 de cada mes"
+msgstr "Send only on the 1st and 15th of each month"
+
+msgid "envío de WhatsApp"
+msgstr "WhatsApp outgoing message"
+
+msgid "envíos de WhatsApp"
+msgstr "WhatsApp outgoing messages"
+
+msgid "Error"
+msgstr "Error"
+
+msgid "error"
+msgstr "error"
+
+msgid "Error del sistema"
+msgstr "System error"
+
+msgid ""
+"Escribe el nombre igual que en Productos (ej. «Pechuga a la plancha») para "
+"usar el mismo producto."
+msgstr ""
+"Write the name exactly as in Products (e.g. “Pechuga a la plancha”) to use "
+"the same product."
+
+msgid "Escribe para buscar el producto…"
+msgstr "Type to search for the product…"
+
+msgid ""
+"Escribe tu correo y te enviaremos un enlace para elegir una nueva "
+"contraseña."
+msgstr "Enter your email and we'll send you a link to choose a new password."
+
+msgid "Escribe tu nueva contraseña."
+msgstr "Enter your new password."
+
+msgid "Escribe un mensaje…"
+msgstr "Type a message…"
+
+msgid "Escribe un nombre para el método."
+msgstr "Type a name for the method."
+
+msgid "Escribe una fecha de corte válida."
+msgstr "Enter a valid cut-off date."
+
+msgid ""
+"Escríbeles por WhatsApp a los clientes que deben, sin hacerlo uno por uno."
+msgstr ""
+"Message clients who owe money on WhatsApp, without doing it one by one."
+
+msgid "Ese día no entró plata por Nequi, Daviplata ni transferencia."
+msgstr "No money came in through Nequi, Daviplata or transfer that day."
+
+msgid "Ese lote ya estaba anulado."
+msgstr "That batch was already voided."
+
+msgid "Ese pedido no pertenece al cliente seleccionado."
+msgstr "That order does not belong to the selected client."
+
+msgid "Esmeralda"
+msgstr "Emerald"
+
+msgid "Especial"
+msgstr "Special"
+
+msgid "Especiales"
+msgstr "Specials"
+
+msgid "especiales"
+msgstr "specials"
+
+msgid "Espera humano"
+msgstr "Waiting for human"
+
+msgid "Esperan aviso"
+msgstr "Awaiting go-ahead"
+
+msgid "Esperando apartamento"
+msgstr "Waiting for apartment"
+
+msgid "Esperando confirmación"
+msgstr "Waiting for confirmation"
+
+msgid "Esperando medio de pago"
+msgstr "Waiting for payment method"
+
+msgid "Esperando sabores"
+msgstr "Waiting for flavors"
+
+msgid "Esperando salsas"
+msgstr "Waiting for sauces"
+
+msgid "Esta cuenta está inactiva. Contacta a un administrador."
+msgstr "This account is inactive. Contact an administrator."
+
+msgid "Esta franja aún no tiene menús."
+msgstr "This time slot has no menus yet."
+
+msgid ""
+"Esta franja aún no tiene productos: el bot no puede tomar pedidos en este "
+"horario."
+msgstr ""
+"This time slot has no products yet: the bot can't take orders at this time."
+
+msgid "Esta franja no tiene sabores."
+msgstr "This time slot has no flavors."
+
+msgid "Estado"
+msgstr "Status"
+
+msgid "estado"
+msgstr "status"
+
+msgid "Estado actual de la cartera (no depende del rango de fechas)."
+msgstr "Current state of receivables (does not depend on the date range)."
+
+msgid "Estado de pedidos"
+msgstr "Order status"
+
+msgid "Estados de los pedidos"
+msgstr "Order statuses"
+
+msgid ""
+"Estas ventas ya están en otro lote cargado: %(d)s. Anula ese lote primero."
+msgstr ""
+"These sales are already in another loaded batch: %(d)s. Void that batch "
+"first."
+
+msgid ""
+"Este cliente escribe con usuario (@) y WhatsApp no deja ver su número. "
+"Enlázalo con su cliente: el bot le cargará los pedidos a esa cuenta sin "
+"crear otro y le dirá cuánto debe si lo pregunta."
+msgstr ""
+"This customer writes with a username (@) and WhatsApp hides their number. "
+"Link it to their customer: the bot will charge orders to that account "
+"instead of creating a new one, and will tell them how much they owe if they "
+"ask."
+
+msgid "Este cliente no tiene cargos ni abonos registrados."
+msgstr "This client has no charges or credits recorded."
+
+msgid "Este cliente no tiene la cuenta acumulada activa."
+msgstr "This client doesn't have an active running account."
+
+msgid ""
+"Este cliente tenía un pedido a medias por WhatsApp: el bot ya lo cerró."
+msgstr "This client had an unfinished WhatsApp order: the bot has closed it."
+
+msgid ""
+"Este es el texto que responde el bot cuando alguien escribe «menú» en ese "
+"horario. Cópialo también al grupo."
+msgstr ""
+"This is the text the bot replies with when someone writes “menu” at that "
+"time. Copy it to the group too."
+
+msgid "Este mes"
+msgstr "This month"
+
+msgid "Este navegador no permite notificaciones push."
+msgstr "This browser does not support push notifications."
+
+msgid "Este pedido tiene un pago de %(v)s. La devolución se hace aparte."
+msgstr "This order has a payment of %(v)s. The refund is handled separately."
+
+msgid "Este pedido ya está %(e)s; no admite más cambios."
+msgstr "This order is already %(e)s; no further changes allowed."
+
+msgid "este recibió"
+msgstr "this one received"
+
+msgid "este sigue en curso"
+msgstr "this one is still in progress"
+
+msgid ""
+"Estos gastos ya están en otro lote cargado: %(d)s. Anula ese lote primero."
+msgstr ""
+"These expenses are already in another loaded batch: %(d)s. Void that batch "
+"first."
+
+msgid "Está a paz y salvo"
+msgstr "All paid up"
+
+msgid ""
+"Está cargado a la cuenta del cliente: si el total cambia, la diferencia se "
+"ajusta en su cuenta."
+msgstr ""
+"It is charged to the customer's account: if the total changes, the "
+"difference is adjusted in the account."
+
+msgid "Estás al día."
+msgstr "You are all caught up."
+
+msgid "Euro"
+msgstr "Euro"
+
+msgid "evento de WhatsApp"
+msgstr "WhatsApp event"
+
+msgid "eventos de WhatsApp"
+msgstr "WhatsApp events"
+
+msgid "Excel"
+msgstr "Excel"
+
+msgid "Excel de cuentas de clientes (.xlsx)"
+msgstr "Customer accounts Excel (.xlsx)"
+
+msgid "Excel de productos (.xlsx)"
+msgstr "Products Excel (.xlsx)"
+
+msgid "Excel del histórico (.xlsx)"
+msgstr "History Excel (.xlsx)"
+
+msgid "fallidas"
+msgstr "failed"
+
+msgid "Falta"
+msgstr "Due"
+
+msgid "Falta la columna «Categoría». Usa la plantilla."
+msgstr "The “Categoría” column is missing. Use the template."
+
+msgid "Falta por cobrar:"
+msgstr "Still to collect:"
+
+msgid "Faltan"
+msgstr "Short by"
+
+msgid "faltan"
+msgstr "remaining"
+
+msgid "faltan %(m)s min"
+msgstr "%(m)s min left"
+
+msgid "Faltan por crear: %(f)s."
+msgstr "Still missing: %(f)s."
+
+msgid "Faltante en cuenta"
+msgstr "Shortfall on account"
+
+msgid "faltantes"
+msgstr "shortages"
+
+msgid "Fecha"
+msgstr "Date"
+
+msgid "fecha"
+msgstr "date"
+
+msgid "Fecha de corte"
+msgstr "Cut-off date"
+
+msgid "Fecha de los pedidos"
+msgstr "Order date"
+
+msgid "Fila %(f)s (%(p)s): falta la categoría."
+msgstr "Row %(f)s (%(p)s): the category is missing."
+
+msgid "Fila %(f)s (%(p)s): «%(v)s» no es un precio válido."
+msgstr "Row %(f)s (%(p)s): “%(v)s” is not a valid price."
+
+msgid "Fila %(f)s: falta el nombre del producto."
+msgstr "Row %(f)s: the product name is missing."
+
+msgid ""
+"Fila %(f)s: «%(p)s» ya está en la fila %(o)s (los nombres no se repiten)."
+msgstr "Row %(f)s: “%(p)s” is already in row %(o)s (names can't repeat)."
+
+msgid "Filtrar"
+msgstr "Filter"
+
+msgid "Filtrar por categoría"
+msgstr "Filter by category"
+
+msgid "Filtrar por franja"
+msgstr "Filter by time slot"
+
+msgid "Fin de semana anterior"
+msgstr "Previous weekend"
+
+msgid "Fin de semana siguiente"
+msgstr "Next weekend"
+
+msgid "Finanzas"
+msgstr "Finance"
+
+msgid "formato"
+msgstr "format"
+
+msgid "Franja"
+msgstr "Time slot"
+
+msgid "franja"
+msgstr "time slot"
+
+msgid "Franja actualizada."
+msgstr "Time slot updated."
+
+msgid "Franja creada."
+msgstr "Time slot created."
+
+msgid "franja de servicio"
+msgstr "service time slot"
+
+msgid "franjas de servicio"
+msgstr "service time slots"
+
+msgid "Franjas y textos"
+msgstr "Time slots and texts"
+
+msgid "Frijoles"
+msgstr "Beans"
+
+msgid "Fuera de horario"
+msgstr "Outside service hours"
+
+msgid "Gasto"
+msgstr "Expense"
+
+msgid "Gasto actualizado."
+msgstr "Expense updated."
+
+msgid "gasto histórico"
+msgstr "historical expense"
+
+msgid "Gastos"
+msgstr "Expenses"
+
+msgid "gastos"
+msgstr "expenses"
+
+msgid "Gastos de hoy"
+msgstr "Today's expenses"
+
+msgid "gastos de la base"
+msgstr "expenses from the float"
+
+msgid "Gastos del día"
+msgstr "Expenses of the day"
+
+msgid "gastos en efectivo"
+msgstr "cash expenses"
+
+msgid "gastos históricos"
+msgstr "historical expenses"
+
+msgid "Gastos por categoría"
+msgstr "Expenses by category"
+
+msgid "gastos sacados de la base"
+msgstr "expenses taken from the float"
+
+msgid "Gastos sin medio de pago:"
+msgstr "Expenses without a payment method:"
+
+msgid "Gestión"
+msgstr "Management"
+
+msgid "Gestión de restaurante · inicia sesión para continuar"
+msgstr "Restaurant management · sign in to continue"
+
+msgid "Grafito"
+msgstr "Graphite"
+
+msgid "Guardar"
+msgstr "Save"
+
+msgid "Guardar borrador"
+msgstr "Save draft"
+
+msgid "Guardar cambios"
+msgstr "Save changes"
+
+msgid "Guardar cierre del día"
+msgstr "Save day's closing"
+
+msgid "Guardar contraseña"
+msgstr "Save password"
+
+msgid "Guardar imagen"
+msgstr "Save image"
+
+msgid "Guardar nombre"
+msgstr "Save name"
+
+msgid "Guardar preferencias"
+msgstr "Save preferences"
+
+msgid "Habilitar cuenta acumulada"
+msgstr "Enable running account"
+
+msgid "Hasta"
+msgstr "To"
+
+msgid "hasta"
+msgstr "to"
+
+msgid "Hay"
+msgstr "Available"
+
+msgid "Hay %(n)s hoy"
+msgstr "%(n)s available today"
+
+msgid "Hay fechas futuras: %(d)s."
+msgstr "There are future dates: %(d)s."
+
+msgid ""
+"Hay renglones que venden el mismo producto: en pedidos, cocina y reportes "
+"salen con el nombre de ese producto y se agotan juntos. Para sabores de lo "
+"mismo (helados), usa un solo renglón con «Sabores» y anota los sabores "
+"abajo; si son productos distintos, enlaza cada uno al suyo."
+msgstr ""
+"Some rows sell the same product: in orders, kitchen and reports they show "
+"with that product's name and run out together. For flavors of the same thing"
+" (ice cream), use a single row with «Flavors» and list the flavors below; if"
+" they are different products, link each one to its own."
+
+msgid "Historial reciente"
+msgstr "Recent history"
+
+msgid "Histórico"
+msgstr "History"
+
+msgid "Histórico (Excel)"
+msgstr "History (Excel)"
+
+msgid "Histórico cargado: %(a)s, del %(d)s al %(h)s."
+msgstr "History loaded: %(a)s, from %(d)s to %(h)s."
+
+msgid "Histórico de ventas y gastos"
+msgstr "Sales and expenses history"
+
+msgid "Hoja «%(h)s»: faltan las columnas «Concepto» y «Valor»."
+msgstr "Sheet “%(h)s”: the “Concepto” and “Valor” columns are missing."
+
+msgid ""
+"Hoja «%(h)s»: la columna «%(c)s» no es un medio de pago de ZeraGest (%(m)s)."
+msgstr ""
+"Sheet “%(h)s”: column “%(c)s” is not a ZeraGest payment method (%(m)s)."
+
+msgid "Hoja «%(h)s»: no encontré la columna «Fecha»."
+msgstr "Sheet “%(h)s”: I couldn't find the “Fecha” column."
+
+msgid "Hoja «%(h)s»: no encontré la columna «TOTAL» de las ventas."
+msgstr "Sheet “%(h)s”: I couldn't find the sales “TOTAL” column."
+
+msgid "Hola %(user)s,"
+msgstr "Hi %(user)s,"
+
+msgid "Hora"
+msgstr "Time"
+
+msgid "hora de domicilios"
+msgstr "delivery time"
+
+msgid "hora de domicilios (hoy)"
+msgstr "delivery time (today)"
+
+msgid "hora de fin"
+msgstr "end time"
+
+msgid "hora de inicio"
+msgstr "start time"
+
+msgid "hora en que se hizo el pedido"
+msgstr "time the order was placed"
+
+msgid "Hora pico"
+msgstr "Peak hour"
+
+msgid "Horario"
+msgstr "Schedule"
+
+msgid ""
+"Horarios de servicio del bot y los textos fijos del mensaje (Nequi, "
+"saludo…)."
+msgstr ""
+"The bot's service hours and the fixed message texts (Nequi, greeting…)."
+
+msgid "Hoy"
+msgstr "Today"
+
+msgid "Hoy no le toca según su horario"
+msgstr "Not scheduled for today"
+
+msgid "Hoy no se vende"
+msgstr "Not on sale today"
+
+msgid "Hoy se vende"
+msgstr "On sale today"
+
+msgid "id de cliente"
+msgstr "client id"
+
+msgid "id de la categoría"
+msgstr "category id"
+
+msgid "ID de mensaje de Meta"
+msgstr "Meta message ID"
+
+msgid "id del medio de pago"
+msgstr "payment method id"
+
+msgid "id del mensaje en bandeja"
+msgstr "inbox message id"
+
+msgid "id del método de pago"
+msgstr "payment method id"
+
+msgid "id del pago registrado"
+msgstr "recorded payment id"
+
+msgid "id del pedido"
+msgstr "order id"
+
+msgid "id del pedido creado"
+msgstr "created order id"
+
+msgid "id del producto"
+msgstr "product id"
+
+msgid "id del usuario que la tomó"
+msgstr "id of the user who took it"
+
+msgid "id del usuario que lo cambió"
+msgstr "ID of the user who changed it"
+
+msgid "id del usuario que lo marcó"
+msgstr "id of the user who marked it"
+
+msgid "Identificador interno. Se genera del nombre; no hace falta tocarlo."
+msgstr ""
+"Internal identifier. It's generated from the name; no need to change it."
+
+msgid "Idioma"
+msgstr "Language"
+
+msgid "Idioma de la interfaz"
+msgstr "Interface language"
+
+msgid ""
+"Idioma de la interfaz, tema de color y moneda para mostrar los importes."
+msgstr "Interface language, color theme and currency for displaying amounts."
+
+msgid ""
+"Idioma, colores y moneda. Se guardan en este navegador; puedes "
+"restablecerlas cuando quieras."
+msgstr ""
+"Language, colors and currency. Saved in this browser; you can reset them "
+"anytime."
+
+msgid "Imagen"
+msgstr "Image"
+
+msgid "imagen"
+msgstr "image"
+
+msgid "Imagen actual de la franja"
+msgstr "Current time slot image"
+
+msgid "Imagen actualizada para «%(n)s»."
+msgstr "Image updated for “%(n)s”."
+
+msgid "Imagen de %(n)s"
+msgstr "Image for %(n)s"
+
+msgid "Imagen fija"
+msgstr "Fixed image"
+
+msgid "Imagen guardada en el sistema:"
+msgstr "Image saved in the system:"
+
+msgid "Imprimir"
+msgstr "Print"
+
+msgid "Imágenes"
+msgstr "Images"
+
+msgid "Imágenes del menú"
+msgstr "Menu images"
+
+msgid "Inactiva"
+msgstr "Inactive"
+
+msgid "Inactivo"
+msgstr "Inactive"
+
+msgid "incluye"
+msgstr "includes"
+
+msgid "incluye compras repartidas:"
+msgstr "includes split purchases:"
+
+msgid "Incluye el histórico cargado desde Excel"
+msgstr "Includes the history loaded from Excel"
+
+msgid "Indica cuánto paga por el primer medio."
+msgstr "Enter how much is paid with the first method."
+
+msgid "Indica desde qué día cubre."
+msgstr "Enter the first day it covers."
+
+msgid "Indica hasta qué día cubre."
+msgstr "Enter the last day it covers."
+
+msgid "Indica la cantidad."
+msgstr "Enter the quantity."
+
+msgid "Indica la hora de entrega."
+msgstr "Enter the delivery time."
+
+msgid "Indicadores"
+msgstr "Indicators"
+
+msgid "ingrediente"
+msgstr "ingredient"
+
+msgid "ingrediente agotado por día"
+msgstr "ingredient sold out per day"
+
+msgid "ingredientes agotados por día"
+msgstr "ingredients sold out per day"
+
+msgid "Ingredientes que se acabaron hoy en %(f)s"
+msgstr "Ingredients that ran out today in %(f)s"
+
+msgid "Ingresar"
+msgstr "Sign in"
+
+msgid "ingresos del día"
+msgstr "day's income"
+
+msgid "Ingresos por método"
+msgstr "Income by method"
+
+msgid "Instrucciones"
+msgstr "Instructions"
+
+msgid "intención detectada"
+msgstr "detected intent"
+
+msgid "intentos"
+msgstr "attempts"
+
+msgid "Interactivo"
+msgstr "Interactive"
+
+msgid "Ir a iniciar sesión"
+msgstr "Go to sign in"
+
+msgid "Ir al panel"
+msgstr "Go to dashboard"
+
+msgid "Jueves"
+msgstr "Thursday"
+
+msgid "Justo el total, sin vueltas."
+msgstr "Exactly the total, no change."
+
+msgid "La caja cuadra."
+msgstr "The till balances."
+
+msgid "La categoría no existe."
+msgstr "The category does not exist."
+
+msgid "La compra cubre varios días"
+msgstr "The purchase covers several days"
+
+msgid "La fecha del gasto no puede ser futura."
+msgstr "The expense date cannot be in the future."
+
+msgid ""
+"La plantilla trae los productos actuales: puedes descargarla, cambiar "
+"precios o agregar filas y volver a subirla."
+msgstr ""
+"The template includes the current products: download it, change prices or "
+"add rows and upload it again."
+
+msgid "Las comidas rápidas de hoy van en su propio cierre."
+msgstr "Today's fast food goes in its own closing."
+
+msgid "Las contraseñas coinciden"
+msgstr "Passwords match"
+
+msgid "Las contraseñas no coinciden."
+msgstr "The passwords do not match."
+
+msgid "Las hojas «%(a)s» y «%(b)s» son el mismo día."
+msgstr "Sheets “%(a)s” and “%(b)s” are the same day."
+
+msgid ""
+"Las notificaciones están bloqueadas para este sitio. Permítelas en los "
+"ajustes del navegador y recarga la página."
+msgstr ""
+"Notifications are blocked for this site. Allow them in the browser settings "
+"and reload the page."
+
+msgid "Le debemos"
+msgstr "We owe"
+
+msgid "Le debemos a clientes"
+msgstr "Owed to customers"
+
+msgid "Le debemos del pedido #%(id)s:"
+msgstr "We owe from order #%(id)s:"
+
+msgid "Le debemos:"
+msgstr "We owe:"
+
+msgid "Leído"
+msgstr "Read"
+
+msgid "Libre"
+msgstr "Net"
+
+msgid "Lista de productos de la franja"
+msgstr "Time slot product list"
+
+msgid "Listo"
+msgstr "Ready"
+
+msgid "Listo, no quedan mensajes por atender."
+msgstr "Done, no messages left to handle."
+
+msgid ""
+"Listo: %(s)s saldos cargados por %(t)s, %(c)s clientes nuevos y %(z)s "
+"cuentas en cero."
+msgstr ""
+"Done: %(s)s balances loaded for %(t)s, %(c)s new customers and %(z)s "
+"accounts at zero."
+
+msgid "Llamada"
+msgstr "Call"
+
+msgid "llamada a la IA"
+msgstr "AI call"
+
+msgid "llamadas a la IA"
+msgstr "AI calls"
+
+msgid "Llega a la cuenta Nequi."
+msgstr "Arrives in the Nequi account."
+
+msgid "llega a Nequi"
+msgstr "arrives in Nequi"
+
+msgid "lleva sabores"
+msgstr "has flavors"
+
+msgid "lleva salsas"
+msgstr "has sauces"
+
+msgid "Lo más pronto posible"
+msgstr "As soon as possible"
+
+msgid "Lo que debe (último TOTAL del Excel)"
+msgstr "Amount owed (last TOTAL in the spreadsheet)"
+
+msgid "lo que debe desde que quedó a paz y salvo (%(f)s)"
+msgstr "what they owe since they were last paid up (%(f)s)"
+
+msgid "lo que debe hoy"
+msgstr "what they owe today"
+
+msgid ""
+"Lo que dijo el cliente; por si no coincidió con ningún método del catálogo."
+msgstr ""
+"What the client said, in case it didn't match any method in the catalog."
+
+msgid ""
+"Lo que el bot vende en este horario. Si cambias un precio aquí, también "
+"cambia en Productos. «Activo» desmarcado: no se vende hasta que lo vuelvas a"
+" marcar; lo que se acaba solo por hoy se apaga en «Se acabó hoy»."
+msgstr ""
+"What the bot sells in this time slot. If you change a price here, it also "
+"changes in Products. «Active» unchecked: not sold until you check it again; "
+"what runs out just for today is turned off in «Ran out today»."
+
+msgid ""
+"Lo que el cliente puede pedir aparte (huevo, porción de arroz, jugo…). No "
+"salen en el mensaje del menú, pero el bot los vende si el cliente los pide. "
+"El precio se maneja en Productos."
+msgstr ""
+"What customers can order separately (egg, side of rice, juice…). They are "
+"not listed in the menu message, but the bot sells them if the customer asks."
+" The price is managed in Products."
+
+msgid "Lo que hizo el bot en el período elegido."
+msgstr "What the bot did in the selected period."
+
+msgid "Lo que sale de la base tiene que estar pagado en efectivo."
+msgstr "What comes from the float must be paid in cash."
+
+msgid ""
+"Los de comidas rápidas salen de ese cierre y de ese reporte, no de los del "
+"restaurante."
+msgstr ""
+"Fast food expenses come out of that closing and report, not the "
+"restaurant's."
+
+msgid ""
+"Los festivos de Colombia (incluidos los que se pasan al lunes) esta franja "
+"no abre."
+msgstr ""
+"This time slot does not open on Colombian public holidays (including those "
+"moved to Monday)."
+
+msgid "Los gastos que registres aparecerán aquí."
+msgstr "The expenses you record will appear here."
+
+msgid "Los métodos activos aparecen al registrar un pago."
+msgstr "Active methods show up when recording a payment."
+
+msgid ""
+"Los nombres de productos, clientes y datos que tú escribes no se traducen."
+msgstr "The names of products, clients and data you type are not translated."
+
+msgid "Los pagos que registres aparecerán aquí."
+msgstr "The payments you record will appear here."
+
+msgid ""
+"Los platos que el bot ofrece en este horario. Si cambias un precio aquí, "
+"también cambia en Productos."
+msgstr ""
+"The dishes the bot offers in this time slot. If you change a price here, it "
+"also changes in Products."
+
+msgid "lote"
+msgstr "batch"
+
+msgid "Lote anulado: ya no cuenta en los reportes (%(a)s)."
+msgstr "Batch voided: it no longer counts in reports (%(a)s)."
+
+msgid "lote histórico"
+msgstr "history batch"
+
+msgid "Lotes cargados"
+msgstr "Loaded batches"
+
+msgid "lotes históricos"
+msgstr "history batches"
+
+msgid "Lunes"
+msgstr "Monday"
+
+msgid "Marca al menos un producto para añadir."
+msgstr "Select at least one product to add."
+
+msgid "marca de tiempo de Meta"
+msgstr "Meta timestamp"
+
+msgid ""
+"Marca la proteína o el principio que se acabó. Ese menú deja de salir y el "
+"bot ofrece el que queda con las dos opciones: si se acabó la proteína del "
+"Menú 2, el Menú 1 va con su principio o el del Menú 2."
+msgstr ""
+"Mark the protein or side dish that ran out. That menu stops being offered "
+"and the bot offers the remaining one with both options: if Menu 2's protein "
+"ran out, Menu 1 comes with its side dish or Menu 2's."
+
+msgid "Marca los que quieras añadir."
+msgstr "Select the ones you want to add."
+
+msgid ""
+"Marca todos los que quieras y añádelos de una vez. Las salsas y sabores se "
+"marcan después en la tabla."
+msgstr ""
+"Select all the ones you want and add them at once. Sauces and flavors are "
+"marked afterwards in the table."
+
+msgid "Marcar agotado"
+msgstr "Mark sold out"
+
+msgid "Marcar como entregado"
+msgstr "Mark as delivered"
+
+msgid "Marcar como leída"
+msgstr "Mark as read"
+
+msgid "Marcar como listo"
+msgstr "Mark as ready"
+
+msgid "Marcar como revisadas"
+msgstr "Mark as reviewed"
+
+msgid "Marcar como «%(l)s»"
+msgstr "Mark as «%(l)s»"
+
+msgid "Marcar disponible"
+msgstr "Mark available"
+
+msgid "Marcar leída"
+msgstr "Mark read"
+
+msgid "Marcar no disponible"
+msgstr "Mark unavailable"
+
+msgid "Marcar todas"
+msgstr "Mark all"
+
+msgid "Marcar todas como leídas"
+msgstr "Mark all as read"
+
+msgid "Marcar todo como atendido"
+msgstr "Mark all as handled"
+
+msgid "Margen"
+msgstr "Margin"
+
+msgid "Martes"
+msgstr "Tuesday"
+
+msgid "Medio de pago"
+msgstr "Payment method"
+
+msgid "medio de pago"
+msgstr "payment method"
+
+msgid "Medio de pago acordado"
+msgstr "Agreed payment method"
+
+msgid "Medios de pago:"
+msgstr "Payment methods:"
+
+msgid "Mejor día"
+msgstr "Best day"
+
+msgid "Mensaje"
+msgstr "Message"
+
+msgid "mensaje del cliente"
+msgstr "client message"
+
+msgid "Mensaje puesto en cola. El bot lo envía en unos segundos."
+msgstr "Message queued. The bot will send it in a few seconds."
+
+msgid "mensajes en la ventana actual"
+msgstr "messages in the current window"
+
+msgid "Mensajes leídos por la IA"
+msgstr "Messages read by the AI"
+
+msgid "mensajes por atender"
+msgstr "messages to handle"
+
+msgid "Menú"
+msgstr "Menu"
+
+msgid "Menú añadido (también quedó en Productos)."
+msgstr "Menu added (also saved in Products)."
+
+msgid "Menú de hoy"
+msgstr "Today's menu"
+
+msgid "menú del día"
+msgstr "daily menu"
+
+msgid "Menú marcado como agotado por hoy."
+msgstr "Menu marked as sold out for today."
+
+msgid "Menú por campos (el bot arma el mensaje)"
+msgstr "Menu by fields (the bot builds the message)"
+
+msgid "Menú principal"
+msgstr "Main menu"
+
+msgid "Menú publicado. Ya lo responde el bot."
+msgstr "Menu published. The bot is already replying with it."
+
+msgid "Menús a"
+msgstr "Menus at"
+
+msgid "Menús de"
+msgstr "Menus for"
+
+msgid "Menús de esta franja"
+msgstr "Menus in this time slot"
+
+msgid "menús del día"
+msgstr "daily menus"
+
+msgid "Menús y productos"
+msgstr "Menus and products"
+
+msgid "Mes"
+msgstr "Month"
+
+msgid "Mes anterior"
+msgstr "Previous month"
+
+msgid "Mes pasado"
+msgstr "Last month"
+
+msgid "Mes siguiente"
+msgstr "Next month"
+
+msgid "Mi contraseña"
+msgstr "My password"
+
+msgid "Mismo producto que «%(o)s»: en pedidos y cocina sale como «%(p)s»."
+msgstr "Same product as «%(o)s»: in orders and kitchen it shows as «%(p)s»."
+
+msgid "Miércoles"
+msgstr "Wednesday"
+
+msgid "modelo"
+msgstr "model"
+
+msgid "Moneda"
+msgstr "Currency"
+
+msgid "Moneda para mostrar los importes"
+msgstr "Currency for displaying amounts"
+
+msgid "Mostrar u ocultar el menú"
+msgstr "Show or hide the menu"
+
+msgid "Movimientos de cuenta"
+msgstr "Account movements"
+
+msgid ""
+"Márcalo solo si sacaste esta plata de la base. Si no, se paga por fuera de "
+"la caja."
+msgstr ""
+"Check it only if you took this money from the float. Otherwise it is paid "
+"from outside the till."
+
+msgid "más de %(m)s min"
+msgstr "over %(m)s min"
+
+msgid "Más detalle: productos más vendidos y ventas por origen"
+msgstr "More detail: best-selling products and sales by source"
+
+msgid "Más información del día"
+msgstr "More information about the day"
+
+msgid "Más vendidos por franja"
+msgstr "Best sellers by time slot"
+
+msgid "Método"
+msgstr "Method"
+
+msgid "método (según el cliente)"
+msgstr "method (as stated by the client)"
+
+msgid "método de cálculo"
+msgstr "calculation method"
+
+msgid "Método de pago"
+msgstr "Payment method"
+
+msgid "Métodos"
+msgstr "Methods"
+
+msgid "Métodos de pago"
+msgstr "Payment methods"
+
+msgid "Métricas"
+msgstr "Metrics"
+
+msgid "Métricas de WhatsApp"
+msgstr "WhatsApp metrics"
+
+msgid "Nada por aquí."
+msgstr "Nothing here."
+
+msgid "Nadie debe nada"
+msgstr "Nobody owes anything"
+
+msgid "navegador"
+msgstr "browser"
+
+msgid "Navegar por mes"
+msgstr "Browse by month"
+
+msgid "Negocio"
+msgstr "Business"
+
+msgid "negocio"
+msgstr "business"
+
+msgid "Ninguna conversación coincide."
+msgstr "No conversation matches."
+
+msgid "Ninguno"
+msgstr "None"
+
+msgid "Ninguno todavía"
+msgstr "None yet"
+
+msgid "Ningún cliente coincide. Puedes crearlo con «+ Cliente nuevo»."
+msgstr "No client matches. You can create one with “+ New client”."
+
+msgid "Ningún cliente tiene saldo pendiente. 🎉"
+msgstr "No client has an outstanding balance. 🎉"
+
+msgid "Ningún pago coincide con el filtro"
+msgstr "No payment matches the filter"
+
+msgid "Ningún pedido coincide con el filtro"
+msgstr "No order matches the filter"
+
+msgid "Ningún producto coincide."
+msgstr "No product matches."
+
+msgid "Ningún usuario coincide con el filtro"
+msgstr "No user matches the filter"
+
+msgid "No alcanza para el total."
+msgstr "Not enough for the total."
+
+msgid "No atiende festivos"
+msgstr "Closed on holidays"
+
+msgid "no atiende festivos"
+msgstr "closed on holidays"
+
+msgid "No cuadra"
+msgstr "Doesn't match"
+
+msgid "no cuenta en lo que te queda"
+msgstr "not counted in what you keep"
+
+msgid "No dijo el valor exacto."
+msgstr "Didn't give the exact amount."
+
+msgid "No disponible"
+msgstr "Unavailable"
+
+msgid "No encontramos esta página"
+msgstr "We couldn't find this page"
+
+msgid "No encontré las columnas «Producto» y «Precio». Usa la plantilla."
+msgstr ""
+"I couldn't find the “Producto” and “Precio” columns. Use the template."
+
+msgid "No es una hoja de cliente"
+msgstr "Not a customer sheet"
+
+msgid "No había alertas por revisar."
+msgstr "There were no alerts to review."
+
+msgid "No había cambios para guardar."
+msgstr "There were no changes to save."
+
+msgid "No había mensajes por atender."
+msgstr "There were no messages to handle."
+
+msgid "No hay clientes activos con saldo pendiente."
+msgstr "There are no active clients with a pending balance."
+
+msgid "No hay clientes pendientes"
+msgstr "No pending clients"
+
+msgid "No hay datos para cargar."
+msgstr "There is no data to load."
+
+msgid ""
+"No hay errores por revisar. Las alertas anteriores siguen en Notificaciones."
+msgstr "No errors to review. Earlier alerts are still in Notifications."
+
+msgid "No hay franjas configuradas (WhatsApp → Franjas y textos)."
+msgstr "No time slots set up (WhatsApp → Time slots and texts)."
+
+msgid "No hay franjas de tipo «imagen». Créalas en «Franjas y textos»."
+msgstr ""
+"There are no “image” time slots. Create them in “Time slots and texts”."
+
+msgid "No hay franjas todavía."
+msgstr "No time slots yet."
+
+msgid "No hay gastos el %(f)s"
+msgstr "No expenses on %(f)s"
+
+msgid "No hay gastos en %(f)s"
+msgstr "No expenses in %(f)s"
+
+msgid ""
+"No hay métodos de pago activos. Créalos en Administración para poder "
+"registrar pagos."
+msgstr ""
+"There are no active payment methods. Create them in Admin to be able to "
+"record payments."
+
+msgid "No hay pagos reportados en este filtro."
+msgstr "No reported payments in this filter."
+
+msgid "No hay pedidos del bot en este periodo."
+msgstr "No bot orders in this period."
+
+msgid "No hay pedidos del bot pendientes de cobro."
+msgstr "No bot orders pending collection."
+
+msgid "No hay pedidos sin pagar"
+msgstr "There are no unpaid orders"
+
+msgid "No hay productos en esta categoría"
+msgstr "No products in this category"
+
+msgid ""
+"No hay productos enlazados a las franjas. Se agregan en «Franjas y textos»."
+msgstr ""
+"No products are linked to the time slots. Add them in “Time slots and "
+"texts”."
+
+msgid "No hay productos para cargar."
+msgstr "There are no products to load."
+
+msgid "No hay un Excel pendiente por cargar."
+msgstr "There is no Excel pending to load."
+
+msgid "No hay usuarios que mostrar"
+msgstr "No users to show"
+
+msgid "No hubo movimiento en estas fechas."
+msgstr "There was no activity on these dates."
+
+msgid "No hubo pedidos este día"
+msgstr "No orders that day"
+
+msgid "No le debemos nada a ningún cliente"
+msgstr "We don't owe any customer"
+
+msgid "No leídas"
+msgstr "Unread"
+
+msgid "No pagaron"
+msgstr "Unpaid"
+
+msgid "No pude leer el Excel."
+msgstr "I couldn't read the Excel."
+
+msgid "No pude leer el Excel. Usa la plantilla."
+msgstr "I couldn't read the Excel. Use the template."
+
+msgid ""
+"No responde ni manda recordatorios. Los mensajes llegan al panel y avisan al"
+" personal; lo que llegue ahora no se responderá solo al encenderlo."
+msgstr ""
+"It does not reply or send reminders. Messages reach the panel and alert the "
+"staff; what arrives now will not be answered automatically when it is turned"
+" on."
+
+msgid "No sale hoy"
+msgstr "Not offered today"
+
+msgid ""
+"No salen en el menú porque están apagados en Productos o en «Se acabó hoy»: "
+"%(n)s."
+msgstr ""
+"Not shown on the menu because they are turned off in Products or in «Sold "
+"out today»: %(n)s."
+
+msgid "No se incluye por defecto cada día"
+msgstr "Not included by default every day"
+
+msgid "No se pudo activar. Intenta de nuevo."
+msgstr "Could not turn on. Try again."
+
+msgid "No se pudo copiar"
+msgstr "Could not copy"
+
+msgid "No se pudo crear el cliente. Revisa la conexión e inténtalo de nuevo."
+msgstr "The client couldn't be created. Check your connection and try again."
+
+msgid "No se pudo enviar"
+msgstr "Couldn't send"
+
+msgid ""
+"No se pudo leer el valor: abre el chat, revisa el comprobante y escribe su "
+"valor."
+msgstr ""
+"The amount could not be read: open the chat, check the receipt and enter its"
+" amount."
+
+msgid "No se usa"
+msgstr "Not used"
+
+msgid "No solo números"
+msgstr "Not only numbers"
+
+msgid "No tiene días pendientes por pagar."
+msgstr "No unpaid days."
+
+msgid "No tienes acceso a esta sección"
+msgstr "You don't have access to this section"
+
+msgid "No tienes notificaciones sin leer"
+msgstr "You have no unread notifications"
+
+msgid "No tienes notificaciones."
+msgstr "You have no notifications."
+
+msgid "Nombre"
+msgstr "Name"
+
+msgid "nombre"
+msgstr "name"
+
+msgid "nombre de perfil de WhatsApp"
+msgstr "WhatsApp profile name"
+
+msgid "Nombre de quien escribe"
+msgstr "Name of the person writing"
+
+msgid "Nombre de usuario"
+msgstr "Username"
+
+msgid "nombre del contacto"
+msgstr "contact name"
+
+msgid "Nombre del contacto guardado."
+msgstr "Contact name saved."
+
+msgid "Nombre del especial"
+msgstr "Special name"
+
+msgid "Nombre del menú"
+msgstr "Menu name"
+
+msgid "Nombre del método"
+msgstr "Method name"
+
+msgid "Nombre del plato"
+msgstr "Dish name"
+
+msgid "Nombre del sabor"
+msgstr "Flavor name"
+
+msgid "Nombre en el bot"
+msgstr "Name in the bot"
+
+msgid "Nombre o referencia"
+msgstr "Name or reference"
+
+msgid "Nombre, usuario o correo…"
+msgstr "Name, username or email…"
+
+msgid "Nombres"
+msgstr "First name"
+
+msgid "Nota"
+msgstr "Note"
+
+msgid "nota"
+msgstr "note"
+
+msgid "nota al pie"
+msgstr "footer note"
+
+msgid "Nota al pie (datos de pago, etc.)"
+msgstr "Footer note (payment details, etc.)"
+
+msgid "Nota de los especiales"
+msgstr "Specials note"
+
+msgid "nota de los especiales"
+msgstr "specials note"
+
+msgid "nota de verificación"
+msgstr "verification note"
+
+msgid "Nota del cierre"
+msgstr "Closing note"
+
+msgid "Nota del día"
+msgstr "Note of the day"
+
+msgid "nota del día"
+msgstr "note of the day"
+
+msgid "Nota:"
+msgstr "Note:"
+
+msgid "Notificaciones"
+msgstr "Notifications"
+
+msgid "Notificaciones en este dispositivo"
+msgstr "Notifications on this device"
+
+msgid "Nueva"
+msgstr "New"
+
+msgid "Nueva categoría"
+msgstr "New category"
+
+msgid "Nueva contraseña"
+msgstr "New password"
+
+msgid "Nueva franja"
+msgstr "New time slot"
+
+msgid "Nuevo"
+msgstr "New"
+
+msgid "Nuevo cliente"
+msgstr "New client"
+
+msgid "Nuevo método"
+msgstr "New method"
+
+msgid "Nuevo pedido"
+msgstr "New order"
+
+msgid "Nuevo producto"
+msgstr "New product"
+
+msgid "Nuevo sabor"
+msgstr "New flavor"
+
+msgid "Nuevo usuario"
+msgstr "New user"
+
+msgid "número"
+msgstr "number"
+
+msgid "Número de conversación no válido."
+msgstr "Invalid conversation number."
+
+msgid "Número o cliente…"
+msgstr "Number or client…"
+
+msgid "Observaciones"
+msgstr "Notes"
+
+msgid "observaciones"
+msgstr "notes"
+
+msgid "Observaciones del pedido"
+msgstr "Order notes"
+
+msgid ""
+"Ocurrió un error inesperado. Si estabas guardando algo, revisa si quedó "
+"registrado antes de repetirlo; si el error sigue, avísale al administrador."
+msgstr ""
+"An unexpected error occurred. If you were saving something, check whether it"
+" was recorded before trying again; if the error persists, let the "
+"administrator know."
+
+msgid "opcional"
+msgstr "optional"
+
+msgid "Opcional"
+msgstr "Optional"
+
+msgid "Opcional (no se incluye por defecto cada día)"
+msgstr "Optional (not included by default each day)"
+
+msgid "Opcional, ej: «Hoy sin plátano»"
+msgstr "Optional, e.g. “No plantain today”"
+
+msgid ""
+"Opcional, para dejarle los menús más baratos que con el descuento. Este "
+"valor queda fijo aunque suba el menú. Déjalo vacío para usar el descuento."
+msgstr ""
+"Optional, to make menus cheaper than with the discount. This value stays "
+"fixed even if the menu price goes up. Leave it empty to use the discount."
+
+msgid "Opcional: hora de cierre distinta para los días que marques abajo."
+msgstr "Optional: a different closing time for the days you tick below."
+
+msgid "Opciones"
+msgstr "Options"
+
+msgid "Opciones avanzadas para soporte técnico. Úsalo con cuidado."
+msgstr "Advanced options for technical support. Use with care."
+
+msgid "Opción avanzada (solo para soporte técnico)"
+msgstr "Advanced option (technical support only)"
+
+msgid "Operación"
+msgstr "Operations"
+
+msgid "orden"
+msgstr "order"
+
+msgid "Origen"
+msgstr "Source"
+
+msgid "origen del mensaje"
+msgstr "message source"
+
+msgid "Oscuro"
+msgstr "Dark"
+
+msgid "otra hora de fin"
+msgstr "other closing time"
+
+msgid "Otro"
+msgstr "Other"
+
+msgid "Otro ingrediente que se acabó"
+msgstr "Another ingredient that ran out"
+
+msgid "Otro: chorizo, maduro…"
+msgstr "Other: chorizo, plantain…"
+
+msgid "P. unit."
+msgstr "Unit price"
+
+msgid ""
+"Paga $2.000 menos en Menú 1, Menú 2… y en las bandejas. Lo demás sigue a su "
+"precio."
+msgstr ""
+"Pays $2,000 less on Menu 1, Menu 2… and on trays. Everything else keeps its "
+"price."
+
+msgid "paga con %(m)s"
+msgstr "pays with %(m)s"
+
+msgid "Paga con dos medios"
+msgstr "Pays with two methods"
+
+msgid "Pagado"
+msgstr "Paid"
+
+msgid "Pagado con"
+msgstr "Paid with"
+
+msgid "Pagará con"
+msgstr "Will pay with"
+
+msgid "Paginación"
+msgstr "Pagination"
+
+msgid "Pago"
+msgstr "Payment"
+
+msgid "Pago de pedido"
+msgstr "Order payment"
+
+msgid "Pago rechazado."
+msgstr "Payment rejected."
+
+msgid "Pago registrado."
+msgstr "Payment recorded."
+
+msgid "pago reportado"
+msgstr "reported payment"
+
+msgid "Pago verificado y registrado."
+msgstr "Payment verified and recorded."
+
+msgid "Pagos"
+msgstr "Payments"
+
+msgid "pagos de pedidos"
+msgstr "order payments"
+
+msgid "Pagos digitales"
+msgstr "Digital payments"
+
+msgid "Pagos registrados"
+msgstr "Recorded payments"
+
+msgid "Pagos reportados"
+msgstr "Reported payments"
+
+msgid "pagos reportados"
+msgstr "reported payments"
+
+msgid "Pagos y atención"
+msgstr "Payments and attention"
+
+msgid "Panel"
+msgstr "Dashboard"
+
+msgid "Pantalla completa"
+msgstr "Full screen"
+
+msgid "Pantalla de cocina"
+msgstr "Kitchen screen"
+
+msgid "Para cambiar la contraseña usa <a href=\"%(url_pass)s\">esta opción</a>."
+msgstr "To change the password use <a href=\"%(url_pass)s\">this option</a>."
+
+msgid ""
+"Para cuidar el número del restaurante: a cada cliente se le recuerda como "
+"máximo cada %(d)s días, y van hasta %(m)s clientes por envío. Se usa el "
+"número con el que el cliente ya escribió; si nunca ha escrito, su teléfono "
+"registrado."
+msgstr ""
+"To protect the restaurant's number: each client is reminded at most every "
+"%(d)s days, and up to %(m)s clients per send. The number the client already "
+"wrote from is used; if they never wrote, their registered phone."
+
+msgid "Para llevarle las vueltas. Déjalo vacío si paga exacto."
+msgstr "To bring the change. Leave it empty if they pay the exact amount."
+
+msgid ""
+"Para lo que se vende todo el día (ej. helados): el bot lo ofrece junto con "
+"el menú del momento."
+msgstr ""
+"For what's sold all day (e.g. ice cream): the bot offers it along with the "
+"current menu."
+
+msgid ""
+"Para los productos con sabores (ej. helados). Desmarca los que se agoten "
+"hoy."
+msgstr ""
+"For products with flavors (e.g. ice cream). Uncheck the ones that run out "
+"today."
+
+msgid "Para retirar"
+msgstr "To withdraw"
+
+msgid "Para tu seguridad, primero confirma tu contraseña actual."
+msgstr "For your security, first confirm your current password."
+
+msgid ""
+"Pasa a ZeraGest lo que cada cliente ya debía en el Excel. Se registra una "
+"sola vez por cliente, como un cargo a su cuenta acumulada."
+msgstr ""
+"Move into ZeraGest what each client already owed in the spreadsheet. It's "
+"recorded once per client, as a charge to their running account."
+
+msgid "Pasado a cuenta (fiado) ese día:"
+msgstr "Moved to account (on credit) that day:"
+
+msgid "Pasar el pedido #%(id)s a la cuenta"
+msgstr "Move order #%(id)s to the account"
+
+msgid "Pasar faltante a la cuenta del cliente"
+msgstr "Move shortfall to the client's account"
+
+msgid "payload crudo"
+msgstr "raw payload"
+
+msgid "PDF"
+msgstr "PDF"
+
+msgid "Pedido"
+msgstr "Order"
+
+msgid "Pedido #%(id)s"
+msgstr "Order #%(id)s"
+
+msgid "pedido #%(n)s"
+msgstr "order #%(n)s"
+
+msgid "Pedido #%(n)s actualizado."
+msgstr "Order #%(n)s updated."
+
+msgid "Pedido #%(n)s actualizado: %(c)s."
+msgstr "Order #%(n)s updated: %(c)s."
+
+msgid "Pedido asociado"
+msgstr "Linked order"
+
+msgid "Pedido cancelado"
+msgstr "Order cancelled"
+
+msgid "Pedido completo"
+msgstr "Full order"
+
+msgid "Pedido nuevo"
+msgstr "New order"
+
+msgid "Pedido pagado por completo."
+msgstr "Order fully paid."
+
+msgid "Pedidos"
+msgstr "Orders"
+
+msgid "Pedidos cancelados"
+msgstr "Cancelled orders"
+
+msgid ""
+"Pedidos del bot que aún tienen saldo, con el medio de pago que eligió el "
+"cliente (útil para cobrar los de efectivo al entregar)."
+msgstr ""
+"Bot orders that still have a balance, with the payment method the client "
+"chose (useful to collect cash ones on delivery)."
+
+msgid "Pedidos del día"
+msgstr "Orders today"
+
+msgid "Pedidos del día que faltan por cobrar"
+msgstr "Orders of the day still to be collected"
+
+msgid "Pedidos entregados"
+msgstr "Delivered orders"
+
+msgid "Pedidos por cobrar"
+msgstr "Orders to collect"
+
+msgid "Pedidos por hora"
+msgstr "Orders by hour"
+
+msgid "Pedidos por medio de pago"
+msgstr "Orders by payment method"
+
+msgid "Pedidos por WhatsApp"
+msgstr "WhatsApp orders"
+
+msgid "Pedidos recientes"
+msgstr "Recent orders"
+
+msgid "Pendiente"
+msgstr "Pending"
+
+msgid "Pendientes"
+msgstr "Pending"
+
+msgid "pendientes"
+msgstr "pending"
+
+msgid "Permite dejar pedidos con saldo pendiente para pagar después."
+msgstr "Allows leaving orders with an outstanding balance to pay later."
+
+msgid "Personas con acceso a ZeraGest y su rol."
+msgstr "People with access to ZeraGest and their role."
+
+msgid ""
+"Personas con acceso a ZeraGest y su rol. Alta, edición, contraseñas y "
+"activación."
+msgstr ""
+"People with access to ZeraGest and their role. Create, edit, passwords and "
+"activation."
+
+msgid "Período"
+msgstr "Period"
+
+msgid "Peso colombiano"
+msgstr "Colombian peso"
+
+msgid "Pidiendo apartamento"
+msgstr "Asking for apartment"
+
+msgid "Pidiendo medio de pago"
+msgstr "Asking for payment method"
+
+msgid "Pidiendo sabores"
+msgstr "Asking for flavors"
+
+msgid "Pidiendo salsas"
+msgstr "Asking for sauces"
+
+msgid "Pollo guisado"
+msgstr "Stewed chicken"
+
+msgid "Por atender"
+msgstr "To handle"
+
+msgid "Por cobrar"
+msgstr "To collect"
+
+msgid "por día"
+msgstr "per day"
+
+msgid "Por el segundo medio:"
+msgstr "With the second method:"
+
+msgid "Por medio de pago"
+msgstr "By payment method"
+
+msgid "por medio de pago"
+msgstr "by payment method"
+
+msgid "Por seguridad, espera unos minutos antes de volver a intentarlo."
+msgstr "For security, wait a few minutes before trying again."
+
+msgid "Precio"
+msgstr "Price"
+
+msgid "precio"
+msgstr "price"
+
+msgid "Precio acordado de menú"
+msgstr "Agreed menu price"
+
+msgid "Precio del especial"
+msgstr "Special price"
+
+msgid "Preferencias"
+msgstr "Preferences"
+
+msgid "Preferencias actualizadas."
+msgstr "Preferences updated."
+
+msgid "Preparando"
+msgstr "Preparing"
+
+msgid "Presencial"
+msgstr "In person"
+
+msgid "Principio"
+msgstr "Side dish"
+
+msgid "Privacidad"
+msgstr "Privacy"
+
+msgid "Problema"
+msgstr "Problem"
+
+msgid "procesado"
+msgstr "processed"
+
+msgid "Producto"
+msgstr "Product"
+
+msgid "producto agotado por día"
+msgstr "product sold out per day"
+
+msgid "Producto más vendido"
+msgstr "Best-selling product"
+
+msgid "Producto que vende el bot"
+msgstr "Product the bot sells"
+
+msgid "Productos"
+msgstr "Products"
+
+msgid "Productos activos"
+msgstr "Active products"
+
+msgid "productos agotados por día"
+msgstr "products sold out per day"
+
+msgid "Productos añadidos: %(n)s."
+msgstr "Products added: %(n)s."
+
+msgid ""
+"Productos cargados: %(c)s nuevos y %(a)s actualizados. Ítems del menú del "
+"bot enlazados: %(e)s."
+msgstr ""
+"Products loaded: %(c)s new and %(a)s updated. Bot menu items linked: %(e)s."
+
+msgid "Productos de"
+msgstr "Products for"
+
+msgid "Productos más vendidos"
+msgstr "Best-selling products"
+
+msgid "Productos para añadir"
+msgstr "Products to add"
+
+msgid "Proteína"
+msgstr "Protein"
+
+msgid "Prueba enviada: debería llegar en unos segundos."
+msgstr "Test sent: it should arrive in a few seconds."
+
+msgid "Próximo envío: %(f)s."
+msgstr "Next send: %(f)s."
+
+msgid "próximo intento en"
+msgstr "next attempt at"
+
+msgid "Publicado"
+msgstr "Published"
+
+msgid "Publicar"
+msgstr "Publish"
+
+msgid ""
+"Puede que el enlace esté mal escrito o que el registro ya no exista. Vuelve "
+"al panel y búscalo desde el menú."
+msgstr ""
+"The link may be mistyped or the record may no longer exist. Go back to the "
+"dashboard and find it from the menu."
+
+msgid ""
+"Puedes usar {nombre}, {saldo} y {negocio}: se reemplazan por los datos de "
+"cada cliente. Arriba siempre va «🧾 Recordatorio de saldo»."
+msgstr ""
+"You can use {nombre}, {saldo} and {negocio}: they're replaced with each "
+"client's data. “🧾 Recordatorio de saldo” always goes at the top."
+
+msgid "Página %(n)s de %(t)s"
+msgstr "Page %(n)s of %(t)s"
+
+msgid "Página anterior"
+msgstr "Previous page"
+
+msgid "Página no encontrada"
+msgstr "Page not found"
+
+msgid "Página siguiente"
+msgstr "Next page"
+
+msgid "Páginas de pedidos"
+msgstr "Order pages"
+
+msgid "Pérdida del día"
+msgstr "Loss of the day"
+
+msgid "Queda"
+msgstr "Left"
+
+msgid "Quedamos debiendo este día:"
+msgstr "We were left owing this day:"
+
+msgid "Quedó anotado lo que le debemos al cliente."
+msgstr "What we owe the customer has been recorded."
+
+msgid "Quedó como entregado al cliente."
+msgstr "Marked as handed to the customer."
+
+msgid "Quedó libre"
+msgstr "Left free"
+
+msgid "Quitar"
+msgstr "Clear"
+
+msgid "Quitar %(n)s"
+msgstr "Remove %(n)s"
+
+msgid "Quitar de la franja"
+msgstr "Remove from time slot"
+
+msgid "Quitar especial"
+msgstr "Remove special"
+
+msgid "Quitar producto"
+msgstr "Remove product"
+
+msgid "Qué mostrar"
+msgstr "What to show"
+
+msgid "Qué pasa"
+msgstr "What happens"
+
+msgid "Qué pidió"
+msgstr "What they ordered"
+
+msgid "Rango de fechas"
+msgstr "Date range"
+
+msgid "Reactivar"
+msgstr "Reactivate"
+
+msgid "Reactivar bot"
+msgstr "Reactivate bot"
+
+msgid "Reactivar cliente"
+msgstr "Reactivate client"
+
+msgid "Reactivar producto"
+msgstr "Reactivate product"
+
+msgid "Rechazado"
+msgstr "Rejected"
+
+msgid "rechazados"
+msgstr "rejected"
+
+msgid "Rechazados"
+msgstr "Rejected"
+
+msgid "Rechazar"
+msgstr "Reject"
+
+msgid ""
+"Recibe los avisos en la bandeja del celular o la tablet aunque ZeraGest esté"
+" cerrado."
+msgstr ""
+"Get alerts in your phone or tablet notification tray even when ZeraGest is "
+"closed."
+
+msgid "Recibido"
+msgstr "Received"
+
+msgid "recibido en"
+msgstr "received at"
+
+msgid "recibido menos gastos"
+msgstr "received minus expenses"
+
+msgid "Recibido vs Gastos"
+msgstr "Received vs Expenses"
+
+msgid "Recibido y gastos por día"
+msgstr "Received and expenses per day"
+
+msgid "Recibimos una solicitud para restablecer tu contraseña en ZeraGest."
+msgstr "We received a request to reset your ZeraGest password."
+
+msgid "Recibió (billete)"
+msgstr "Received (bill)"
+
+msgid "Recordar saldos"
+msgstr "Balance reminders"
+
+msgid "Recordarle a %(n)s"
+msgstr "Remind %(n)s"
+
+msgid "Recordatorio automático a cuentas acumuladas"
+msgstr "Automatic reminder for running accounts"
+
+msgid "Recordatorio automático apagado."
+msgstr "Automatic reminder turned off."
+
+msgid "recordatorio automático encendido"
+msgstr "automatic reminder on"
+
+msgid "Recordatorio automático encendido: días 1 y 15 de cada mes."
+msgstr "Automatic reminder on: the 1st and 15th of each month."
+
+msgid "recordatorio de comprobante enviado en"
+msgstr "receipt reminder sent at"
+
+msgid "Recuperar contraseña"
+msgstr "Recover password"
+
+msgid "Referencia"
+msgstr "Reference"
+
+msgid "Registra un cliente para asociarle pedidos y pagos."
+msgstr "Register a client to link orders and payments to them."
+
+msgid "Registrado por"
+msgstr "Recorded by"
+
+msgid "registrados hoy"
+msgstr "recorded today"
+
+msgid "Registrar"
+msgstr "Record"
+
+msgid "Registrar gasto"
+msgstr "Record expense"
+
+msgid "Registrar pago"
+msgstr "Record payment"
+
+msgid "Registro anulado."
+msgstr "Record voided."
+
+msgid "registró %(u)s"
+msgstr "recorded by %(u)s"
+
+msgid "Regístralo manualmente desde Pagos una vez sepas quién es."
+msgstr "Record it manually from Payments once you know who it is."
+
+msgid "Repartido"
+msgstr "Split"
+
+msgid "Repetir contraseña"
+msgstr "Repeat password"
+
+msgid "Reportes"
+msgstr "Reports"
+
+msgid "Reproducido"
+msgstr "Played"
+
+msgid ""
+"Responde y toma pedidos solo. Apágalo si no está funcionando bien: los "
+"mensajes seguirán llegando al panel y se responden a mano."
+msgstr ""
+"It replies and takes orders on its own. Turn it off if it is not working "
+"well: messages will keep reaching the panel and are answered by hand."
+
+msgid "respuesta"
+msgstr "response"
+
+msgid "Restablecer a los valores por defecto"
+msgstr "Reset to defaults"
+
+msgid "Restaurante"
+msgstr "Restaurant"
+
+msgid "Resumen"
+msgstr "Summary"
+
+msgid "Resumen del cliente"
+msgstr "Client summary"
+
+msgid "Resumen del día"
+msgstr "Day summary"
+
+msgid "Resumen del pedido"
+msgstr "Order summary"
+
+msgid "Resumen del período"
+msgstr "Period summary"
+
+msgid "Resumen general de ZeraGest."
+msgstr "ZeraGest overview."
+
+msgid "Retirado"
+msgstr "Withdrawn"
+
+msgid "Revisa antes de cargar"
+msgstr "Review before loading"
+
+msgid "Revisa el archivo: debe ser una imagen."
+msgstr "Check the file: it must be an image."
+
+msgid "Revisa el método de pago y el valor."
+msgstr "Check the payment method and the amount."
+
+msgid ""
+"Revisa el valor antes de guardar: el cargo no se borra. Si queda mal, se "
+"corrige con un abono de ajuste."
+msgstr ""
+"Check the amount before saving: the charge can't be deleted. If it's wrong, "
+"fix it with an adjustment payment."
+
+msgid "Revisa estos puntos (no impiden cargar):"
+msgstr "Check these points (they don't block loading):"
+
+msgid "Revisa los datos del pago."
+msgstr "Check the payment details."
+
+msgid ""
+"Revisa los valores: el cargo no se borra. Si alguno queda mal, se corrige "
+"con un abono de ajuste."
+msgstr ""
+"Check the amounts: the charge can't be deleted. If one is wrong, fix it with"
+" an adjustment payment."
+
+msgid "Revisa tu correo"
+msgstr "Check your email"
+
+msgid "Revisar"
+msgstr "Check"
+
+msgid "Revisar Excel"
+msgstr "Review Excel"
+
+msgid "Revisar o corregir los gastos de ese día"
+msgstr "Review or fix that days expenses"
+
+msgid "Revisar pagos por Nequi, Daviplata y transferencia"
+msgstr "Review Nequi, Daviplata and transfer payments"
+
+msgid "Rol"
+msgstr "Role"
+
+msgid "ruta de la imagen (avanzado)"
+msgstr "image path (advanced)"
+
+msgid "sabor"
+msgstr "flavor"
+
+msgid "Sabor actualizado."
+msgstr "Flavor updated."
+
+msgid "Sabor añadido."
+msgstr "Flavor added."
+
+msgid "Sabor quitado."
+msgstr "Flavor removed."
+
+msgid "Sabores"
+msgstr "Flavors"
+
+msgid "sabores"
+msgstr "flavors"
+
+msgid "Saldado"
+msgstr "Settled"
+
+msgid "Saldados y anulados"
+msgstr "Settled and voided"
+
+msgid "Saldo"
+msgstr "Balance"
+
+msgid "Saldo a favor"
+msgstr "Credit balance"
+
+msgid "Saldo del pedido"
+msgstr "Order balance"
+
+msgid "Saldo inicial"
+msgstr "Opening balance"
+
+msgid "Saldo negativo: revísalo"
+msgstr "Negative balance: check it"
+
+msgid "Saldo pendiente"
+msgstr "Outstanding balance"
+
+msgid "Saldos desde Excel"
+msgstr "Balances from Excel"
+
+msgid "Saldos iniciales cargados"
+msgstr "Opening balances loaded"
+
+msgid "Saldos iniciales desde Excel"
+msgstr "Opening balances from Excel"
+
+msgid "Saldos pendientes"
+msgstr "Outstanding balances"
+
+msgid "Saliente"
+msgstr "Outgoing"
+
+msgid "Saliente (persona)"
+msgstr "Outgoing (person)"
+
+msgid "Salir de pantalla completa"
+msgstr "Exit full screen"
+
+msgid "Salió de la base de la caja"
+msgstr "It came from the till's float"
+
+msgid "Salsas"
+msgstr "Sauces"
+
+msgid "salsas disponibles"
+msgstr "available sauces"
+
+msgid "Salsas que ofrece el bot: %(s)s."
+msgstr "Sauces the bot offers: %(s)s."
+
+msgid "Saltar al contenido"
+msgstr "Skip to content"
+
+msgid "Salud del sistema"
+msgstr "System health"
+
+msgid "Saludo (arriba del mensaje)"
+msgstr "Greeting (top of the message)"
+
+msgid "Saludo y línea de domicilios. Va antes de los menús."
+msgstr "Greeting and delivery line. Goes before the menus."
+
+msgid "Se acabó"
+msgstr "Sold out"
+
+msgid "Se acabó %(n)s"
+msgstr "%(n)s ran out"
+
+msgid "Se acabó con el %(m)s"
+msgstr "Sold out with %(m)s"
+
+msgid "Se acabó hoy"
+msgstr "Sold out today"
+
+msgid "Se acabó: %(m)s"
+msgstr "Ran out: %(m)s"
+
+msgid "Se acabó: %(n)s"
+msgstr "Ran out: %(n)s"
+
+msgid "Se actualiza"
+msgstr "Updated"
+
+msgid "Se actualiza sola."
+msgstr "Updates automatically."
+
+msgid "Se anota desde el detalle de cada pedido."
+msgstr "It is recorded from each order's details."
+
+msgid "Se crearon %(n)s categorías fijas."
+msgstr "%(n)s fixed categories were created."
+
+msgid "Se define una contraseña nueva para <strong>@%(u)s</strong>."
+msgstr "A new password is set for <strong>@%(u)s</strong>."
+
+msgid "Se descontó de este pedido."
+msgstr "Deducted from this order."
+
+msgid ""
+"Se dio por cuadrado para empezar el cierre nuevo. Diferencia antes de "
+"forzar:"
+msgstr ""
+"It was marked as balanced to start the new closing. Difference before "
+"forcing:"
+
+msgid "Se guarda también en el producto del catálogo."
+msgstr "Also saved in the catalog product."
+
+msgid "Se guarda también en Productos."
+msgstr "Also saved in Products."
+
+msgid "se quedan en la caja"
+msgstr "they stay in the till"
+
+msgid "Se restablecieron las preferencias por defecto."
+msgstr "Preferences were reset to defaults."
+
+msgid "se vende junto con las demás franjas"
+msgstr "sold alongside the other time slots"
+
+msgid "Segundo medio de pago"
+msgstr "Second payment method"
+
+msgid "según la hora del pedido"
+msgstr "by order time"
+
+msgid "Según su horario"
+msgstr "Per its schedule"
+
+msgid "Selecciona el medio de pago"
+msgstr "Select the payment method"
+
+msgid "Selecciona un cliente"
+msgstr "Select a client"
+
+msgid "Selecciona un medio"
+msgstr "Select a method"
+
+msgid "Selecciona un método"
+msgstr "Select a method"
+
+msgid ""
+"Selecciona un pedido de la lista para ver su detalle y cambiar el estado sin"
+" salir de la página."
+msgstr ""
+"Select an order from the list to see its detail and change status without "
+"leaving the page."
+
+msgid "Selecciona una categoría"
+msgstr "Select a category"
+
+msgid ""
+"Separadas por coma. El bot las ofrece para los productos que «llevan "
+"salsas»."
+msgstr "Comma-separated. The bot offers them for products that “have sauces”."
+
+msgid "Servicio de hoy"
+msgstr "Today's service"
+
+msgid ""
+"Si algo falla en la app o en el bot de WhatsApp, y los celulares con "
+"notificaciones."
+msgstr ""
+"If something fails in the app or the WhatsApp bot, and the phones with "
+"notifications."
+
+msgid ""
+"Si algo falla, también te llega como notificación (y al celular, si las "
+"activaste)."
+msgstr ""
+"If something fails, you also get a notification (and on your phone, if you "
+"turned them on)."
+
+msgid "Si dos franjas se solapan, gana la de menor orden."
+msgstr "If two time slots overlap, the one with the lower order wins."
+
+msgid "Si dos horarios se cruzan, se usa el de número más bajo."
+msgstr "If two time slots overlap, the lowest number wins."
+
+msgid ""
+"Si el plato trae varias (bandeja paisa), una por línea: si se acaba una, el "
+"menú sigue sin ella."
+msgstr ""
+"If the dish has several (bandeja paisa), one per line: if one runs out, the "
+"menu is still sold without it."
+
+msgid "Si el WhatsApp del bot está desconectado, estos mensajes no se envían."
+msgstr "If the bot's WhatsApp is disconnected, these messages aren't sent."
+
+msgid ""
+"Si ese correo está registrado, en unos minutos te llegará un enlace para "
+"restablecer la contraseña. Revisa también la carpeta de spam."
+msgstr ""
+"If that email is registered, you'll receive a password reset link in a few "
+"minutes. Check your spam folder too."
+
+msgid "Si está apagado, el producto no se puede agregar a pedidos."
+msgstr "If it is off, the product cannot be added to orders."
+
+msgid "Si fuiste tú, entra a este enlace para elegir una nueva contraseña:"
+msgstr "If it was you, open this link to choose a new password:"
+
+msgid "Si hoy agregaste o sacaste plata de la base, cambia este valor."
+msgstr "If you added or removed float money today, change this value."
+
+msgid "Si lo desmarcas, el bot no lo ofrece"
+msgstr "If you uncheck it, the bot doesn't offer it"
+
+msgid ""
+"Si no lo solicitaste, puedes ignorar este mensaje: tu contraseña seguirá "
+"siendo la misma."
+msgstr ""
+"If you didn't request it, you can ignore this message: your password will "
+"stay the same."
+
+msgid ""
+"Si olvidaste tu contraseña, puedes recuperarla o pedirle a un administrador "
+"que la restablezca."
+msgstr ""
+"If you forgot your password, you can recover it or ask an administrator to "
+"reset it."
+
+msgid "Si otra compra se cruza con estos días, sus valores se suman."
+msgstr "If another purchase overlaps these days, their values add up."
+
+msgid ""
+"Si se acaba algo, el bot ofrece lo que queda (por ejemplo pan en vez de "
+"arepa) o deja de ofrecer ese sabor. Solo afecta esta franja y mañana vuelve "
+"solo."
+msgstr ""
+"If something runs out, the bot offers what is left (for example bread "
+"instead of arepa) or stops offering that flavor. It only affects this time "
+"slot and comes back tomorrow on its own."
+
+msgid ""
+"Si se acaba la carne desmechada o el pollo, el bot ofrece la otra opción en "
+"las arepas y salchipapas, también en desayunos y almuerzos. Los platos como "
+"la carne a la plancha se apagan en su franja."
+msgstr ""
+"If the shredded beef or the chicken runs out, the bot offers the other "
+"option in arepas and salchipapas, also at breakfast and lunch. Dishes like "
+"grilled beef are switched off in their time slot."
+
+msgid "Si se acaba, los menús se ofrecen sin sopa"
+msgstr "If it runs out, menus are offered without soup"
+
+msgid ""
+"Si se marca, el bot pide un sabor por unidad (de los sabores disponibles de "
+"la franja)."
+msgstr ""
+"If checked, the bot asks for one flavor per unit (from the time slot's "
+"available flavors)."
+
+msgid "Si se marca, el bot pregunta con qué salsas al pedirlo."
+msgstr "If checked, the bot asks which sauces when it's ordered."
+
+msgid "Si se marca, por defecto NO se incluye cada día (ej. la sopa sola)."
+msgstr "If checked, it's NOT included by default each day (e.g. soup only)."
+
+msgid "Siguiente"
+msgstr "Next"
+
+msgid "Silenciado"
+msgstr "Muted"
+
+msgid "Sin alertas"
+msgstr "No alerts"
+
+msgid "Sin cebolla, etc."
+msgstr "No onion, etc."
+
+msgid "Sin cierre"
+msgstr "No closing"
+
+msgid "Sin cliente identificado"
+msgstr "No client identified"
+
+msgid "Sin conexión: reintentando…"
+msgstr "Offline: retrying…"
+
+msgid "Sin confirmar"
+msgstr "Unconfirmed"
+
+msgid "Sin definir"
+msgstr "Not set"
+
+msgid "Sin enlazar — elige uno"
+msgstr "Not linked — choose one"
+
+msgid "Sin gastos"
+msgstr "No expenses"
+
+msgid "Sin gastos en el período."
+msgstr "No expenses in the period."
+
+msgid "Sin gastos en estas fechas."
+msgstr "No expenses on these dates."
+
+msgid "Sin gastos."
+msgstr "No expenses."
+
+msgid "Sin histórico cargado"
+msgstr "No history loaded"
+
+msgid "Sin hora acordada"
+msgstr "No set time"
+
+msgid "Sin imagen"
+msgstr "No image"
+
+msgid "sin leer"
+msgstr "unread"
+
+msgid "Sin medio"
+msgstr "No method"
+
+msgid "Sin medio acordado"
+msgstr "No agreed method"
+
+msgid "Sin mensajes todavía."
+msgstr "No messages yet."
+
+msgid "Sin movimientos"
+msgstr "No movements"
+
+msgid "Sin pagar"
+msgstr "Unpaid"
+
+msgid "sin pagar"
+msgstr "unpaid"
+
+msgid "Sin pagos"
+msgstr "No payments"
+
+msgid "Sin pagos de pedidos en el período."
+msgstr "No order payments in the period."
+
+msgid "Sin pagos en el período."
+msgstr "No payments in the period."
+
+msgid "Sin pedido asociado"
+msgstr "No linked order"
+
+msgid "Sin pedidos"
+msgstr "No orders"
+
+msgid "Sin pedidos en estas fechas."
+msgstr "No orders on these dates."
+
+msgid "Sin permiso"
+msgstr "No permission"
+
+msgid "Sin productos vendidos en estas fechas."
+msgstr "No products sold on these dates."
+
+msgid "Sin productos vendidos en pedidos entregados del período."
+msgstr "No products sold in delivered orders for the period."
+
+msgid "Sin registros cerrados"
+msgstr "No closed records"
+
+msgid "Sin resultados para «%(q)s»"
+msgstr "No results for «%(q)s»"
+
+msgid "Sin saldos iniciales"
+msgstr "No opening balances"
+
+msgid "Sin ventas."
+msgstr "No sales."
+
+msgid ""
+"Sirve para distinguir los números de un mismo apartamento. Comparten el "
+"cliente y la cuenta."
+msgstr ""
+"Use it to tell apart the numbers of the same apartment. They share the "
+"customer and the account."
+
+msgid "Sistema"
+msgstr "System"
+
+msgid "Sobran"
+msgstr "Over by"
+
+msgid "sobrante sin aplicar"
+msgstr "unapplied surplus"
+
+msgid "Sobrante sin aplicar: $%(v)s"
+msgstr "Unapplied surplus: $%(v)s"
+
+msgid "sobrantes"
+msgstr "surpluses"
+
+msgid "Solicitar un enlace nuevo"
+msgstr "Request a new link"
+
+msgid ""
+"Solo cambia el símbolo y el formato. No aplica tasa de cambio ni modifica "
+"los valores guardados."
+msgstr ""
+"It only changes the symbol and format. It does not apply an exchange rate or"
+" modify stored values."
+
+msgid "Solo clientes con cuenta acumulada activa y sin saldo inicial cargado."
+msgstr ""
+"Only clients with an active running account and no opening balance loaded."
+
+msgid "Solo comidas rápidas"
+msgstr "Fast food only"
+
+msgid ""
+"Solo en efectivo: con cuánto pagó el cliente, para calcular las vueltas."
+msgstr "Cash only: how much the client paid with, to work out the change."
+
+msgid ""
+"Solo los gastos marcados «Salió de la base» cambian lo que debe haber en la "
+"caja. Los demás se pagan por fuera."
+msgstr ""
+"Only expenses marked «It came from the till's float» change what should be "
+"in the till. The rest are paid from outside."
+
+msgid "Solo para formato «imagen»: URL pública que Meta descarga."
+msgstr "Only for “image” format: public URL that Meta downloads."
+
+msgid "Solo si el plato tiene nombre propio. Va de primero en el mensaje."
+msgstr "Only if the dish has its own name. It goes first in the message."
+
+msgid "Solo si hoy cambia respecto al horario normal de la franja."
+msgstr "Only if today differs from the time slot's normal schedule."
+
+msgid "Solo si soporte técnico te lo indica."
+msgstr "Only if technical support tells you to."
+
+msgid "solo tipo «imagen»"
+msgstr "“image” type only"
+
+msgid "solo tipo «menú»"
+msgstr "“menu” type only"
+
+msgid ""
+"Son las mismas de tu Excel de cuentas. El detalle de cada gasto va en el "
+"concepto."
+msgstr ""
+"They're the same as in your accounts Excel. Each expense's detail goes in "
+"the concept."
+
+msgid "Sonido"
+msgstr "Sound"
+
+msgid "Sonidos"
+msgstr "Sounds"
+
+msgid "Sopa"
+msgstr "Soup"
+
+msgid "Sopa de pasta, o fruta o huevo"
+msgstr "Pasta soup, or fruit or egg"
+
+msgid "Sticker"
+msgstr "Sticker"
+
+msgid ""
+"Su valor se reparte entre esos días, en vez de contar completo el día de la "
+"compra."
+msgstr ""
+"Its value is split across those days, instead of counting in full on the "
+"purchase day."
+
+msgid ""
+"Sube el Excel de cuentas: cada hoja es un cliente y se toma su último TOTAL."
+" Revisas, quitas los que no van y cargas todos de una vez."
+msgstr ""
+"Upload the accounts Excel: each sheet is a customer and its last TOTAL is "
+"used. Review, remove the ones that don't apply and load them all at once."
+
+msgid "Sube la foto del menú desde el computador, la tablet o el celular."
+msgstr "Upload the menu photo from the computer, tablet or phone."
+
+msgid ""
+"Sube lo que vendiste y gastaste antes de usar ZeraGest para verlo en "
+"Reportes. No cambia pedidos, pagos ni saldos."
+msgstr ""
+"Upload what you sold and spent before using ZeraGest to see it in Reports. "
+"It doesn't change orders, payments or balances."
+
+msgid ""
+"Sube todos tus productos de una vez. Si un producto ya existe, solo se "
+"actualiza su precio; no se borra nada."
+msgstr ""
+"Upload all your products at once. If a product already exists, only its "
+"price is updated; nothing is deleted."
+
+msgid ""
+"Sube un archivo .xlsx (Excel). Si es .xls o .csv, ábrelo y guárdalo como "
+".xlsx."
+msgstr ""
+"Upload an .xlsx (Excel) file. If it is .xls or .csv, open it and save it as "
+".xlsx."
+
+msgid "Subtotal"
+msgstr "Subtotal"
+
+msgid "Superusuario"
+msgstr "Superuser"
+
+msgid "suscripciones push"
+msgstr "push subscriptions"
+
+msgid "suscripción push"
+msgstr "push subscription"
+
+msgid "Sábado"
+msgstr "Saturday"
+
+msgid ""
+"Súbela desde aquí (sirve desde la tablet o el celular). Tiene prioridad "
+"sobre la ruta de abajo."
+msgstr ""
+"Upload it here (works from a tablet or phone). It takes priority over the "
+"path below."
+
+msgid "También aparecerá en Productos."
+msgstr "It will also appear in Products."
+
+msgid "También puedes editarlos, junto con los horarios, en"
+msgstr "You can also edit them, along with the schedules, in"
+
+msgid "Te queda"
+msgstr "You keep"
+
+msgid "Teléfono"
+msgstr "Phone"
+
+msgid "Tema de color"
+msgstr "Color theme"
+
+msgid "Texto"
+msgstr "Text"
+
+msgid "texto"
+msgstr "text"
+
+msgid "texto del cliente"
+msgstr "client text"
+
+msgid "Texto del recordatorio"
+msgstr "Reminder text"
+
+msgid "Texto del recordatorio automático"
+msgstr "Automatic reminder text"
+
+msgid "texto del recordatorio automático"
+msgstr "automatic reminder text"
+
+msgid "Texto que acompaña la imagen"
+msgstr "Text sent with the image"
+
+msgid "texto que acompaña la imagen"
+msgstr "text sent with the image"
+
+msgid "Textos fijos del mensaje"
+msgstr "Fixed message texts"
+
+msgid "ticket"
+msgstr "ticket"
+
+msgid "Ticket promedio"
+msgstr "Average ticket"
+
+msgid "Tiempo desde que llegó el pedido"
+msgstr "Time since the order arrived"
+
+msgid "Tiene que ser igual o posterior al primer día."
+msgstr "It must be the same as or after the first day."
+
+msgid "Tipo"
+msgstr "Type"
+
+msgid "tipo de contenido"
+msgstr "content type"
+
+msgid "tipo de mensaje"
+msgstr "message type"
+
+msgid "Tipo de pago"
+msgstr "Payment type"
+
+msgid "Todas"
+msgstr "All"
+
+msgid "todas exitosas"
+msgstr "all successful"
+
+msgid "Todas las categorías"
+msgstr "All categories"
+
+msgid "Todas las fechas"
+msgstr "All dates"
+
+msgid "Todavía no se ha registrado ningún pago de este pedido."
+msgstr "No payment has been recorded for this order yet."
+
+msgid "Todo al día."
+msgstr "All caught up."
+
+msgid "Todo cobrado"
+msgstr "All collected"
+
+msgid "Todo el día"
+msgstr "All day"
+
+msgid "Todos"
+msgstr "All"
+
+msgid ""
+"Todos los clientes con cuenta acumulada activa ya tienen saldo inicial, o "
+"ninguno tiene la cuenta activa. Actívala desde el detalle del cliente."
+msgstr ""
+"All clients with an active running account already have an opening balance, "
+"or none has the account active. Activate it from the client's detail page."
+
+msgid "todos los días"
+msgstr "every day"
+
+msgid "Todos los estados"
+msgstr "All statuses"
+
+msgid "todos los medios"
+msgstr "all methods"
+
+msgid "Todos los orígenes"
+msgstr "All sources"
+
+msgid "Todos los roles"
+msgstr "All roles"
+
+msgid "Todos los tipos"
+msgstr "All types"
+
+msgid "tokens"
+msgstr "tokens"
+
+msgid "tokens de entrada"
+msgstr "input tokens"
+
+msgid "tokens de salida"
+msgstr "output tokens"
+
+msgid "Tomar conversación"
+msgstr "Take conversation"
+
+msgid "Tomaste la conversación. El bot no responderá hasta que lo reactives."
+msgstr ""
+"You took the conversation. The bot won't reply until you reactivate it."
+
+msgid "Total"
+msgstr "Total"
+
+msgid "Total %(m)s"
+msgstr "Total %(m)s"
+
+msgid "Total a cargar"
+msgstr "Total to load"
+
+msgid "Total de %(f)s"
+msgstr "Total for %(f)s"
+
+msgid "Total del %(f)s"
+msgstr "Total for %(f)s"
+
+msgid "Total del pedido"
+msgstr "Order total"
+
+msgid "Total gastos"
+msgstr "Total expenses"
+
+msgid "total gastos"
+msgstr "total expenses"
+
+msgid "Total pedido"
+msgstr "Total ordered"
+
+msgid "Total por cobrar"
+msgstr "Total receivable"
+
+msgid "Total que debemos:"
+msgstr "Total we owe:"
+
+msgid "Total ventas"
+msgstr "Total sales"
+
+msgid "total ventas"
+msgstr "total sales"
+
+msgid "Totales por mes"
+msgstr "Totals by month"
+
+msgid "Traer el del día anterior"
+msgstr "Bring the previous day's"
+
+msgid "trasladado al saldo del cliente"
+msgstr "moved to the client's balance"
+
+msgid "Tu contraseña se actualizó correctamente. Ya puedes iniciar sesión."
+msgstr "Your password was updated. You can now sign in."
+
+msgid "Tu contraseña se cambió correctamente."
+msgstr "Your password was changed successfully."
+
+msgid "Tu efectivo de comidas rápidas"
+msgstr "Your fast food cash"
+
+msgid "Tu Excel"
+msgstr "Your Excel"
+
+msgid ""
+"Tu rol no permite entrar aquí. Si necesitas usarla, pídele acceso a un "
+"administrador."
+msgstr ""
+"Your role can't open this section. If you need it, ask an administrator for "
+"access."
+
+msgid "Turno en la fila"
+msgstr "Place in the queue"
+
+msgid "Tus avisos del sistema: nuevos pedidos, cambios de estado y saldos."
+msgstr "Your system alerts: new orders, status changes and balances."
+
+msgid "Términos de uso"
+msgstr "Terms of use"
+
+msgid "Tú"
+msgstr "You"
+
+msgid "Ubicación"
+msgstr "Location"
+
+msgid "Un abono a cuenta no lleva pedido asociado."
+msgstr "An account payment must not have a linked order."
+
+msgid "Un pago de pedido necesita un pedido asociado."
+msgstr "An order payment needs a linked order."
+
+msgid "Un ítem por línea…"
+msgstr "One item per line…"
+
+msgid "Una hoja por cliente, con columnas FECHA, VALOR y TOTAL. Máximo 5 MB."
+msgstr ""
+"One sheet per customer, with FECHA, VALOR and TOTAL columns. Max 5 MB."
+
+msgid "unidades"
+msgstr "units"
+
+msgid "Unidades"
+msgstr "Units"
+
+msgid "unidades en pedidos entregados"
+msgstr "units in delivered orders"
+
+msgid ""
+"Unidades según la hora del pedido. Los almuerzos son menús, bandejas y "
+"especiales; las sopas van aparte. Sin otros adicionales, helados ni pedidos "
+"cancelados."
+msgstr ""
+"Units by order time. Lunches are set menus, trays and specials; soups are "
+"counted separately. Excludes other add-ons, ice cream and cancelled orders."
+
+msgid "Uno por línea: arroz, papa, jugo, ensalada…"
+msgstr "One per line: rice, potato, juice, salad…"
+
+msgid "URL de la imagen"
+msgstr "Image URL"
+
+msgid "Usa la plantilla: hoja «Ventas» y hoja «Gastos». Máximo 5 MB."
+msgstr "Use the template: “Ventas” sheet and “Gastos” sheet. 5 MB max."
+
+msgid "Usuario"
+msgstr "User"
+
+msgid "Usuario o contraseña incorrectos. Revisa los datos e intenta de nuevo."
+msgstr "Incorrect username or password. Check the details and try again."
+
+msgid "Usuarios"
+msgstr "Users"
+
+msgid "Utilidad"
+msgstr "Profit"
+
+msgid "Utilidad / libre"
+msgstr "Profit / free"
+
+msgid "Utilidad neta"
+msgstr "Net profit"
+
+msgid "Vacío = horario normal (%(h)s)."
+msgstr "Empty = normal schedule (%(h)s)."
+
+msgid "Vacío = no se menciona la hora de domicilios."
+msgstr "Empty = the delivery time isn't mentioned."
+
+msgid "Valor"
+msgstr "Amount"
+
+msgid "valor"
+msgstr "amount"
+
+msgid ""
+"Valor leído del comprobante por la IA: compáralo con la imagen en el chat "
+"antes de verificar."
+msgstr ""
+"Amount read from the receipt by AI: compare it with the image in the chat "
+"before verifying."
+
+msgid "Valor reportado"
+msgstr "Reported amount"
+
+msgid "valor reportado"
+msgstr "reported amount"
+
+msgid "veces seguidas con baja confianza"
+msgstr "consecutive low-confidence times"
+
+msgid "Vender %(nombre)s hoy"
+msgstr "Sell %(nombre)s today"
+
+msgid "Vendido"
+msgstr "Sold"
+
+msgid "vendido"
+msgstr "sold"
+
+msgid "Vendidos en el período"
+msgstr "Sold in this period"
+
+msgid "Vendidos hoy"
+msgstr "Sold today"
+
+msgid "venta histórica"
+msgstr "historical sale"
+
+msgid "ventana de límite iniciada en"
+msgstr "limit window started at"
+
+msgid "Ventas"
+msgstr "Sales"
+
+msgid "ventas"
+msgstr "sales"
+
+msgid "Ventas brutas"
+msgstr "Gross sales"
+
+msgid "Ventas del día"
+msgstr "Sales today"
+
+msgid "ventas históricas"
+msgstr "historical sales"
+
+msgid "ventas menos gastos"
+msgstr "sales minus expenses"
+
+msgid "Ventas por franja"
+msgstr "Sales by time slot"
+
+msgid "Ventas por medio de pago"
+msgstr "Sales by payment method"
+
+msgid "Ventas por origen"
+msgstr "Sales by source"
+
+msgid "Ventas vs Gastos"
+msgstr "Sales vs Expenses"
+
+msgid "Ventas y gastos por día"
+msgstr "Sales and expenses per day"
+
+msgid "Ventas — últimos 7 días"
+msgstr "Sales — last 7 days"
+
+msgid "Ver"
+msgstr "View"
+
+msgid "Ver chat"
+msgstr "View chat"
+
+msgid "Ver cliente"
+msgstr "View client"
+
+msgid "Ver cuáles"
+msgstr "See which"
+
+msgid "Ver detalle por medio de pago"
+msgstr "See detail by payment method"
+
+msgid "Ver día"
+msgstr "View day"
+
+msgid "Ver historial"
+msgstr "View history"
+
+msgid "Ver lotes"
+msgstr "View batches"
+
+msgid "Ver pedido #%(id)s"
+msgstr "View order #%(id)s"
+
+msgid "Ver pedido completo"
+msgstr "See full order"
+
+msgid "Ver quiénes"
+msgstr "See who"
+
+msgid "Ver qué pasa"
+msgstr "See what's wrong"
+
+msgid "Ver reporte del fin de semana"
+msgstr "See the weekend report"
+
+msgid "Ver todas"
+msgstr "View all"
+
+msgid "Ver todos"
+msgstr "View all"
+
+msgid "Ver todos los gastos"
+msgstr "See all expenses"
+
+msgid "Ver un día"
+msgstr "View a day"
+
+msgid "Ver un día concreto"
+msgstr "View a specific day"
+
+msgid "Ver un mes completo"
+msgstr "View a full month"
+
+msgid "Verificado"
+msgstr "Verified"
+
+msgid "verificado en"
+msgstr "verified at"
+
+msgid "verificado por"
+msgstr "verified by"
+
+msgid "verificados"
+msgstr "verified"
+
+msgid "Verificados"
+msgstr "Verified"
+
+msgid "Verificar y registrar"
+msgstr "Verify and record"
+
+msgid "Video"
+msgstr "Video"
+
+msgid ""
+"Viendo solo las ventas de «%(f)s» (por la hora del pedido). Los gastos y "
+"abonos no se dividen por franja, así que la utilidad no se muestra."
+msgstr ""
+"Showing only «%(f)s» sales (by order time). Expenses and account payments "
+"are not split by time slot, so profit is not shown."
+
+msgid "Viernes"
+msgstr "Friday"
+
+msgid "Vino"
+msgstr "Wine"
+
+msgid "Vista del reporte"
+msgstr "Report view"
+
+msgid "Vista previa del mensaje"
+msgstr "Message preview"
+
+msgid "Volver a Configuración"
+msgstr "Back to Settings"
+
+msgid "Volver a conversaciones"
+msgstr "Back to conversations"
+
+msgid "Volver a iniciar sesión"
+msgstr "Back to sign in"
+
+msgid "Volver al inicio de sesión"
+msgstr "Back to sign in"
+
+msgid "Vueltas"
+msgstr "Change"
+
+msgid "vueltas entregadas"
+msgstr "change given"
+
+msgid "Vueltas por devolver"
+msgstr "Change to return"
+
+msgid "vueltas por devolver"
+msgstr "change to return"
+
+msgid ""
+"Vueltas que no se llevaron y plata que pagaron de más, cada una con su "
+"pedido."
+msgstr "Change not delivered and money overpaid, each with its order."
+
+msgid "Vueltas que se quedan en la caja"
+msgstr "Change that stays in the till"
+
+msgid "Vueltas y saldo a favor"
+msgstr "Change and credit balance"
+
+msgid "Vueltas:"
+msgstr "Change:"
+
+msgid "WhatsApp"
+msgstr "WhatsApp"
+
+msgid "WhatsApp aún no lo confirma"
+msgstr "WhatsApp has not confirmed it yet"
+
+msgid "WhatsApp no pudo entregarlo"
+msgstr "WhatsApp could not deliver it"
+
+msgid "Ya estaban todas las categorías fijas."
+msgstr "All fixed categories already existed."
+
+msgid "Ya está sumado en lo que debe haber."
+msgstr "It is already added to what should be there."
+
+msgid "ya están descontadas del efectivo cobrado"
+msgstr "already deducted from the cash collected"
+
+msgid ""
+"Ya están todos los productos. Para agregar uno nuevo, créalo primero en "
+"Productos."
+msgstr ""
+"All products are already here. To add a new one, create it first in "
+"Products."
+
+msgid "Ya existe"
+msgstr "Already exists"
+
+msgid "Ya hay"
+msgstr "It's back"
+
+msgid "Ya hay %(n)s"
+msgstr "%(n)s is back"
+
+msgid "Ya no se cuenta como vueltas por devolver."
+msgstr "It no longer counts as change to return."
+
+msgid "Ya pagó $%(v)s: el total no puede quedar por debajo de eso."
+msgstr "Already paid $%(v)s: the total cannot go below that."
+
+msgid "ya se avisó el límite en esta ventana"
+msgstr "limit notice already sent in this window"
+
+msgid "Ya se le entregó"
+msgstr "Already handed over"
+
+msgid "Ya tiene saldo inicial"
+msgstr "Already has an opening balance"
+
+msgid ""
+"ZeraGest ya tiene gastos registrados esos días: %(d)s. El histórico es solo "
+"para antes de usar la app."
+msgstr ""
+"ZeraGest already has expenses recorded on those days: %(d)s. History is only"
+" for before using the app."
+
+msgid ""
+"ZeraGest ya tiene pagos registrados esos días: %(d)s. El histórico es solo "
+"para antes de usar la app."
+msgstr ""
+"ZeraGest already has payments recorded on those days: %(d)s. History is only"
+" for before using the app."
+
+msgid "¡ya es la hora!"
+msgstr "it's time!"
+
+msgid ""
+"«%(e)s» del Excel dice %(a)s y ZeraGest leyó %(b)s. Revisa los avisos de "
+"cada día."
+msgstr ""
+"“%(e)s” in the Excel says %(a)s and ZeraGest read %(b)s. Check each day's "
+"warnings."
+
+msgid "«%(n)s» añadido. También quedó en Productos."
+msgstr "“%(n)s” added. It's also in Products."
+
+msgid "«%(n)s» quedó agotado por hoy. Mañana vuelve a venderse."
+msgstr "“%(n)s” is sold out for today. It goes back on sale tomorrow."
+
+msgid "«%(n)s» se quitó de la franja (sigue en Productos)."
+msgstr "“%(n)s” was removed from the time slot (it's still in Products)."
+
+msgid "«%(n)s» vuelve a estar disponible."
+msgstr "“%(n)s” is available again."
+
+msgid "¿Cliente nuevo? <a href=\"%(url_cli_nuevo)s\">Regístralo primero</a>."
+msgstr "¿New client? <a href=\"%(url_cli_nuevo)s\">Register them first</a>."
+
+msgid "¿Con qué billete paga?"
+msgstr "Which bill will they pay with?"
+
+msgid "¿Cuánto efectivo hay?"
+msgstr "How much cash is there?"
+
+msgid "¿Cuánto paga por el primer medio?"
+msgstr "How much is paid with the first method?"
+
+msgid "¿De quién es el gasto?"
+msgstr "Whose expense is it?"
+
+msgid "¿Olvidaste tu contraseña?"
+msgstr "Forgot your password?"
+
+msgid "¿Por dónde entró la plata?"
+msgstr "How did the money come in?"
+
+msgid "¿Quitar «%(n)s» de esta franja? El producto sigue en Productos."
+msgstr "Remove “%(n)s” from this time slot? The product stays in Products."
+
+msgid "¿Qué le debemos?"
+msgstr "What do we owe?"
+
+msgid "éxito"
+msgstr "success"
+
+msgid "Índigo (original)"
+msgstr "Indigo (original)"
+
+msgid "ítem del menú"
+msgstr "menu item"
+
+msgid "ítems"
+msgstr "items"
+
+msgid "ítems del menú"
+msgstr "menu items"
+
+msgid "Último aviso"
+msgstr "Last reminder"
+
+msgid "Último cambio:"
+msgstr "Last change:"
+
+msgid "último error"
+msgstr "last error"
+
+msgid "último mensaje del cliente"
+msgstr "client's last message"
+
+msgid "Último movimiento"
+msgstr "Last entry"
+
+msgid "Últimos 7 días"
+msgstr "Last 7 days"
+
+msgid "Últimos gastos"
+msgstr "Latest expenses"
+
+msgid "Últimos pedidos"
+msgstr "Latest orders"
+
+msgid "— Elige un producto —"
+msgstr "— Choose a product —"
+
+msgid "— ZeraGest"
+msgstr "— ZeraGest"
+
+msgid "… y %(n)s errores más."
+msgstr "… and %(n)s more errors."
+
+msgid "➕ Crear producto nuevo (en «%(c)s»)"
+msgstr "➕ Create new product (in “%(c)s”)"
+
+msgid "%(n)s agotado"
+msgid_plural "%(n)s agotados"
+msgstr[0] "%(n)s sold out"
+msgstr[1] "%(n)s sold out"
+
+msgid ""
+"%(n)s cliente con cuenta acumulada no tiene teléfono: no podrá consultar su "
+"saldo por WhatsApp ni recibir recordatorios."
+msgid_plural ""
+"%(n)s clientes con cuenta acumulada no tienen teléfono: no podrán consultar "
+"su saldo por WhatsApp ni recibir recordatorios."
+msgstr[0] ""
+"%(n)s client with a running account has no phone: they cannot check their "
+"balance on WhatsApp or get reminders."
+msgstr[1] ""
+"%(n)s clients with a running account have no phone: they cannot check their "
+"balance on WhatsApp or get reminders."
+
+msgid "%(n)s cliente con saldo"
+msgid_plural "%(n)s clientes con saldo"
+msgstr[0] "%(n)s client with a balance"
+msgstr[1] "%(n)s clients with a balance"
+
+msgid "%(n)s cliente por cobrar"
+msgid_plural "%(n)s clientes por cobrar"
+msgstr[0] "%(n)s client to collect from"
+msgstr[1] "%(n)s clients to collect from"
+
+msgid "%(n)s conversación con mensajes por atender"
+msgid_plural "%(n)s conversaciones con mensajes por atender"
+msgstr[0] "%(n)s conversation with messages to handle"
+msgstr[1] "%(n)s conversations with messages to handle"
+
+msgid "%(n)s conversación esperando a una persona"
+msgid_plural "%(n)s conversaciones esperando a una persona"
+msgstr[0] "%(n)s conversation waiting for a person"
+msgstr[1] "%(n)s conversations waiting for a person"
+
+msgid "%(n)s día"
+msgid_plural "%(n)s días"
+msgstr[0] "%(n)s day"
+msgstr[1] "%(n)s days"
+
+msgid "%(n)s día con ventas"
+msgid_plural "%(n)s días con ventas"
+msgstr[0] "%(n)s day with sales"
+msgstr[1] "%(n)s days with sales"
+
+msgid "%(n)s día · se desplaza"
+msgid_plural "%(n)s días · se desplaza"
+msgstr[0] "%(n)s day · scrolls"
+msgstr[1] "%(n)s days · scrolls"
+
+msgid "%(n)s gasto"
+msgid_plural "%(n)s gastos"
+msgstr[0] "%(n)s expense"
+msgstr[1] "%(n)s expenses"
+
+msgid "%(n)s pago"
+msgid_plural "%(n)s pagos"
+msgstr[0] "%(n)s payment"
+msgstr[1] "%(n)s payments"
+
+msgid "%(n)s pedido"
+msgid_plural "%(n)s pedidos"
+msgstr[0] "%(n)s order"
+msgstr[1] "%(n)s orders"
+
+msgid "%(n)s pedido de días anteriores sigue sin entregar."
+msgid_plural "%(n)s pedidos de días anteriores siguen sin entregar."
+msgstr[0] "%(n)s order from previous days is still not delivered."
+msgstr[1] "%(n)s orders from previous days are still not delivered."
+
+msgid "%(n)s sin leer"
+msgid_plural "%(n)s sin leer"
+msgstr[0] "%(n)s unread"
+msgstr[1] "%(n)s unread"
+
+msgid "%(n)s unidad"
+msgid_plural "%(n)s unidades"
+msgstr[0] "%(n)s unit"
+msgstr[1] "%(n)s units"
+
+msgid ""
+"%(n)s ítem no tiene producto: elígelo en la columna «Producto» y pulsa "
+"Guardar cambios."
+msgid_plural ""
+"%(n)s ítems no tienen producto: elígelos en la columna «Producto» y pulsa "
+"Guardar cambios. Los que ya muestran un producto sugerido se enlazan al "
+"guardar."
+msgstr[0] ""
+"%(n)s item has no product: choose it in the “Product” column and press Save "
+"changes."
+msgstr[1] ""
+"%(n)s items have no product: choose them in the “Product” column and press "
+"Save changes. Those already showing a suggested product get linked when you "
+"save."
+
+msgid "+ %(n)s sopa aparte"
+msgid_plural "+ %(n)s sopas aparte"
+msgstr[0] "+ %(n)s soup separately"
+msgstr[1] "+ %(n)s soups separately"
+
+msgid ""
+"Desde las 9:00 a.m., a los clientes con cuenta acumulada y saldo (hoy: %(n)s"
+" cliente). Se envían de a pocos para cuidar el número."
+msgid_plural ""
+"Desde las 9:00 a.m., a los clientes con cuenta acumulada y saldo (hoy: %(n)s"
+" clientes). Se envían de a pocos para cuidar el número."
+msgstr[0] ""
+"From 9:00 a.m., to clients with a running account and a balance (today: "
+"%(n)s client). They are sent a few at a time to protect the number."
+msgstr[1] ""
+"From 9:00 a.m., to clients with a running account and a balance (today: "
+"%(n)s clients). They are sent a few at a time to protect the number."
+
+msgid "Este mes: %(n)s cierre"
+msgid_plural "Este mes: %(n)s cierres"
+msgstr[0] "This month: %(n)s closing"
+msgstr[1] "This month: %(n)s closings"
+
+msgid "Tienes %(n)s sin leer."
+msgid_plural "Tienes %(n)s sin leer."
+msgstr[0] "You have %(n)s unread."
+msgstr[1] "You have %(n)s unread."
+
+msgid "Vueltas anotadas en %(n)s pago en efectivo"
+msgid_plural "Vueltas anotadas en %(n)s pagos en efectivo"
+msgstr[0] "Change noted on %(n)s cash payment"
+msgstr[1] "Change noted on %(n)s cash payments"
+
+msgid "en %(n)s pedido"
+msgid_plural "en %(n)s pedidos"
+msgstr[0] "in %(n)s order"
+msgstr[1] "in %(n)s orders"

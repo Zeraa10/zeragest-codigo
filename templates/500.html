@@ -1,0 +1,6 @@
+{% extends "errores/_base_error.html" %}
+{% load i18n %}
+{% block titulo %}{% trans "Error del sistema" %}{% endblock %}
+{% block codigo %}500{% endblock %}
+{% block titulo_h1 %}{% trans "Algo salió mal" %}{% endblock %}
+{% block mensaje %}{% trans "Ocurrió un error inesperado. Si estabas guardando algo, revisa si quedó registrado antes de repetirlo; si el error sigue, avísale al administrador." %}{% endblock %}

@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% load i18n dinero humanize %}
+
+{% block contenido %}
+{% url 'pagos:pago_list' as url_volver %}
+{% include "partials/_volver.html" with volver_url=url_volver volver_texto=_("Volver a Pagos") %}
+<p class="migas"><a href="{% url 'pagos:pago_list' %}">{% trans "Pagos" %}</a> / {% trans "Registrar" %}</p>
+
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__texto"><h1>{% trans "Registrar pago" %}</h1></div>
+</div>
+
+<div class="rejilla-2">
+  <div class="tarjeta">
+    <div class="tarjeta__cuerpo">
+      <form method="post" class="form" data-una-vez data-pago-form novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="form__no-campo" role="alert">
+            {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+          </div>
+        {% endif %}
+
+        <div class="campo">
+          <span class="campo__label">{% trans "Tipo de pago" %}</span>
+          <div class="opciones-radio">
+            {% for radio in form.tipo %}
+              <label class="opcion-radio">{{ radio.tag }} <span>{{ radio.choice_label }}</span></label>
+            {% endfor %}
+          </div>
+        </div>
+
+        {% include "partials/_form_field.html" with field=form.cliente %}
+
+        <div class="campo {% if form.pedido.errors %}campo--error{% endif %}" data-campo-pedido>
+          <label class="campo__label" for="{{ form.pedido.id_for_label }}">{% trans "Pedido asociado" %}</label>
+          {{ form.pedido }}
+          <p class="campo__ayuda">{% trans "Elige el pedido que está pagando el cliente." %}</p>
+          {% for e in form.pedido.errors %}<p class="campo__msg" role="alert">{{ e }}</p>{% endfor %}
+        </div>
+
+        <div class="campo {% if form.metodo_pago.errors %}campo--error{% endif %}">
+          <span class="campo__label">{% trans "Método de pago" %}</span>
+          <div class="opciones-radio">
+            {% for radio in form.metodo_pago %}
+              <label class="opcion-radio">{{ radio.tag }} <span>{{ radio.choice_label }}</span></label>
+            {% endfor %}
+          </div>
+          {% for e in form.metodo_pago.errors %}<p class="campo__msg" role="alert">{{ e }}</p>{% endfor %}
+        </div>
+
+        {% include "partials/_form_field.html" with field=form.valor %}
+        <div data-campo-recibido>
+          {% include "partials/_form_field.html" with field=form.recibido %}
+          <p class="texto-sm dinero-ok" data-vueltas aria-live="polite" data-texto="{% trans 'Vueltas:' %}"></p>
+        </div>
+        {% include "partials/_form_field.html" with field=form.observaciones %}
+
+        <div class="form__acciones">
+          <button type="submit" class="btn btn--primario">{% trans "Registrar pago" %}</button>
+          <a class="btn" href="{% url 'pagos:pago_list' %}">{% trans "Cancelar" %}</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="tabla-envoltura">
+    <div class="tarjeta__titulo">
+      {% trans "Historial reciente" %}
+      <a class="tarjeta__enlace" href="{% url 'pagos:pago_list' %}">{% trans "Ver todos" %} &rarr;</a>
+    </div>
+    {% if recientes %}
+      {% for pago in recientes %}
+      <div class="lista-estados__item">
+        <span class="avatar-mini" aria-hidden="true">{{ pago.cliente.iniciales }}</span>
+        <span>
+          <strong>{{ pago.cliente.nombre_o_referencia }}</strong><br>
+          <span class="texto-2 texto-sm">{{ pago.fecha|date:"d/m H:i" }} · {{ pago.metodo_pago.nombre }}</span>
+        </span>
+        <span style="margin-left: auto; text-align: right">
+          <strong>{% dinero pago.valor %}</strong><br>
+          {% if pago.tipo == 'pago_pedido' %}
+            <span class="badge badge--info">{% trans "Pedido" %}</span>
+          {% else %}
+            <span class="badge badge--acento">{% trans "Cuenta" %}</span>
+          {% endif %}
+        </span>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="vacio"><p class="vacio__titulo">{% trans "Sin pagos" %}</p><p>{% trans "Los pagos que registres aparecerán aquí." %}</p></div>
+    {% endif %}
+  </div>
+</div>
+
+{{ pedido_cliente|json_script:"pedido-cliente" }}
+{{ clientes_con_cuenta|json_script:"clientes-con-cuenta" }}
+{{ pedido_billete|json_script:"pedido-billete" }}
+{{ ids_efectivo|json_script:"ids-efectivo" }}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    var form = document.querySelector("[data-pago-form]");
+    if (!form) return;
+    var mapa = {};
+    try { mapa = JSON.parse(document.getElementById("pedido-cliente").textContent); } catch (e) {}
+    var conCuenta = [];
+    try { conCuenta = JSON.parse(document.getElementById("clientes-con-cuenta").textContent).map(String); } catch (e) {}
+    var campoPedido = form.querySelector("[data-campo-pedido]");
+    var selPedido = form.querySelector("#" + CSS.escape("{{ form.pedido.id_for_label }}"));
+    var selCliente = form.querySelector("#" + CSS.escape("{{ form.cliente.id_for_label }}"));
+
+    function tipoActual() {
+      var r = form.querySelector('input[name="tipo"]:checked');
+      return r ? r.value : "pago_pedido";
+    }
+    function sincronizar() {
+      var esPedido = tipoActual() === "pago_pedido";
+      campoPedido.style.display = esPedido ? "" : "none";
+      if (!esPedido && selPedido) selPedido.value = "";
+      filtrarClientes(!esPedido);
+      filtrarPedidos();
+    }
+    // «Abono a cuenta»: solo clientes con la cuenta acumulada activa.
+    function filtrarClientes(soloConCuenta) {
+      if (!selCliente) return;
+      Array.prototype.forEach.call(selCliente.options, function (opt) {
+        if (!opt.value) return;
+        var visible = !soloConCuenta || conCuenta.indexOf(opt.value) !== -1;
+        opt.hidden = !visible;
+        opt.disabled = !visible;
+        if (!visible && opt.selected) selCliente.value = "";
+      });
+    }
+    function filtrarPedidos() {
+      if (!selPedido || !selCliente) return;
+      var cli = selCliente.value;
+      Array.prototype.forEach.call(selPedido.options, function (opt) {
+        if (!opt.value) { opt.hidden = false; return; }
+        var visible = !cli || String(mapa[opt.value]) === String(cli);
+        opt.hidden = !visible;
+        if (!visible && opt.selected) selPedido.value = "";
+      });
+    }
+    form.querySelectorAll('input[name="tipo"]').forEach(function (r) {
+      r.addEventListener("change", sincronizar);
+    });
+    if (selCliente) selCliente.addEventListener("change", filtrarPedidos);
+    sincronizar();
+
+    // «Recibió (billete)»: solo con un método en efectivo; muestra las vueltas.
+    var billetes = {}, efectivo = [];
+    try { billetes = JSON.parse(document.getElementById("pedido-billete").textContent); } catch (e) {}
+    try { efectivo = JSON.parse(document.getElementById("ids-efectivo").textContent).map(String); } catch (e) {}
+    var campoRecibido = form.querySelector("[data-campo-recibido]");
+    var inRecibido = form.querySelector('input[name="recibido"]');
+    var inValor = form.querySelector('input[name="valor"]');
+    var txtVueltas = form.querySelector("[data-vueltas]");
+    function metodoActual() {
+      var r = form.querySelector('input[name="metodo_pago"]:checked');
+      return r ? r.value : "";
+    }
+    function pintarVueltas() {
+      var esEfectivo = efectivo.indexOf(metodoActual()) !== -1;
+      campoRecibido.hidden = !esEfectivo;
+      var r = parseFloat(inRecibido.value) || 0, v = parseFloat(inValor.value) || 0;
+      txtVueltas.textContent = esEfectivo && r > 0 && v > 0 && r >= v
+        ? txtVueltas.dataset.texto + " $" + Math.round(r - v).toLocaleString("es-CO") : "";
+    }
+    if (campoRecibido && inRecibido && inValor) {
+      if (selPedido) selPedido.addEventListener("change", function () {
+        var b = billetes[selPedido.value];
+        if (b && !inRecibido.value) inRecibido.value = b;
+        pintarVueltas();
+      });
+      form.querySelectorAll('input[name="metodo_pago"]').forEach(function (r) {
+        r.addEventListener("change", pintarVueltas);
+      });
+      [inRecibido, inValor].forEach(function (el) { el.addEventListener("input", pintarVueltas); });
+      pintarVueltas();
+    }
+  })();
+</script>
+{% endblock %}

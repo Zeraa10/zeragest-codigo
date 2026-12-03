@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block contenido_ancho %}contenido--lectura{% endblock %}
+
+{% block contenido %}
+{% url 'clientes:cliente_list' as url_volver %}
+{% include "partials/_volver.html" with volver_url=url_volver volver_texto=_("Volver a Clientes") %}
+<p class="migas">
+  <a href="{% url 'clientes:cliente_list' %}">{% trans "Clientes" %}</a> /
+  {% if modo == 'editar' %}<a href="{% url 'clientes:cliente_detail' form.instance.pk %}">{{ form.instance.nombre_o_referencia }}</a> / {% trans "Editar" %}{% else %}{% trans "Nuevo" %}{% endif %}
+</p>
+
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__texto">
+    <h1>{% if modo == 'editar' %}{% trans "Editar cliente" %}{% else %}{% trans "Nuevo cliente" %}{% endif %}</h1>
+  </div>
+</div>
+
+<div class="tarjeta">
+  <div class="tarjeta__cuerpo">
+    <form method="post" class="form" data-una-vez novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="form__no-campo" role="alert">
+          {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+        </div>
+      {% endif %}
+
+      {% include "partials/_form_field.html" with field=form.nombre_o_referencia %}
+      {% include "partials/_form_field.html" with field=form.telefono %}
+
+      {% if form.cuenta_acumulada_activa %}
+      <div class="campo campo--switch {% if form.cuenta_acumulada_activa.errors %}campo--error{% endif %}">
+        <label class="switch">
+          <input type="checkbox" name="{{ form.cuenta_acumulada_activa.html_name }}"
+                 id="{{ form.cuenta_acumulada_activa.id_for_label }}"
+                 {% if form.cuenta_acumulada_activa.value %}checked{% endif %}>
+          <span class="switch__track" aria-hidden="true"></span>
+        </label>
+        <span>
+          <span class="campo__label">{% trans "Habilitar cuenta acumulada" %}</span>
+          <span class="campo__ayuda">{% trans "Permite dejar pedidos con saldo pendiente para pagar después." %}</span>
+          {% for error in form.cuenta_acumulada_activa.errors %}<span class="campo__msg" role="alert">{{ error }}</span>{% endfor %}
+        </span>
+      </div>
+      {% endif %}
+
+      <div class="campo campo--switch {% if form.tiene_acuerdo.errors %}campo--error{% endif %}">
+        <label class="switch">
+          <input type="checkbox" name="{{ form.tiene_acuerdo.html_name }}"
+                 id="{{ form.tiene_acuerdo.id_for_label }}"
+                 {% if form.tiene_acuerdo.value %}checked{% endif %}>
+          <span class="switch__track" aria-hidden="true"></span>
+        </label>
+        <span>
+          <span class="campo__label">{{ form.tiene_acuerdo.label }}</span>
+          <span class="campo__ayuda">{{ form.tiene_acuerdo.help_text }}</span>
+          {% for error in form.tiene_acuerdo.errors %}<span class="campo__msg" role="alert">{{ error }}</span>{% endfor %}
+        </span>
+      </div>
+      {% include "partials/_form_field.html" with field=form.precio_menu_acordado %}
+      {% include "partials/_form_field.html" with field=form.observaciones %}
+
+      <div class="form__acciones">
+        <button type="submit" class="btn btn--primario">
+          {% if modo == 'editar' %}{% trans "Guardar cambios" %}{% else %}{% trans "Crear cliente" %}{% endif %}
+        </button>
+        <a class="btn" href="{% url 'clientes:cliente_list' %}">{% trans "Cancelar" %}</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

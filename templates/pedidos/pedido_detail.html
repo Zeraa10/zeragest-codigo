@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+{% load i18n dinero humanize widget_tweaks pedidos_tags %}
+
+{% block contenido %}
+{% url 'pedidos:pedido_list' as url_volver %}
+{% include "partials/_volver.html" with volver_url=url_volver volver_texto=_("Volver a Pedidos") %}
+<p class="migas"><a href="{% url 'pedidos:pedido_list' %}">{% trans "Pedidos" %}</a> / #{{ pedido.id }}</p>
+
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__texto">
+    <h1>{% blocktranslate with id=pedido.id %}Pedido #{{ id }}{% endblocktranslate %}
+      <span class="badge badge--{{ pedido.estado|clase_estado_pedido }}">{{ pedido.get_estado_display }}</span>
+    </h1>
+    <p class="texto-2">
+      {% if user.es_gestion %}<a href="{% url 'clientes:cliente_detail' pedido.cliente_id %}">{{ pedido.cliente.nombre_o_referencia }}</a>{% else %}{{ pedido.cliente.nombre_o_referencia }}{% endif %}
+      · {{ pedido.fecha|date:"d/m/Y H:i" }}
+      · {% include "partials/_origen_pedido.html" with pedido=pedido %}
+      {% if pedido.metodo_pago %} · {% blocktranslate with m=pedido.metodo_pago.nombre %}paga con {{ m }}{% endblocktranslate %}{% endif %}
+      {% if pedido.usuario %} · {% blocktranslate with u=pedido.usuario.get_full_name|default:pedido.usuario.username %}registró {{ u }}{% endblocktranslate %}{% endif %}
+    </p>
+    {% with hora=pedido.observaciones|entrega %}{% if hora %}<p class="entrega-pedido">⏰ {{ hora }}</p>{% endif %}{% endwith %}
+    {% with lugar=pedido.observaciones|destino %}{% if lugar %}<p class="entrega-pedido">🏠 {% trans "Entregar en:" %} <strong>{{ lugar }}</strong></p>{% endif %}{% endwith %}
+  </div>
+</div>
+
+<section class="stats" aria-label="{% trans 'Resumen del pedido' %}">
+  <div class="stat">
+    <div class="stat__etiqueta">{% trans "Total" %}</div>
+    <div class="stat__valor">{% dinero pedido.total %}</div>
+  </div>
+  <div class="stat">
+    <div class="stat__etiqueta">{% trans "Pagado" %}</div>
+    <div class="stat__valor">{% dinero pagado %}</div>
+  </div>
+  <div class="stat {% if saldo > 0 and not convertido_a_cuenta %}stat--aviso{% endif %}">
+    <div class="stat__etiqueta">{% if convertido_a_cuenta %}{% trans "Faltante en cuenta" %}{% else %}{% trans "Saldo del pedido" %}{% endif %}</div>
+    <div class="stat__valor">{% dinero saldo %}</div>
+    {% if convertido_a_cuenta %}<div class="stat__pie">{% trans "trasladado al saldo del cliente" %}</div>{% endif %}
+  </div>
+</section>
+
+<div class="rejilla-2">
+  <!-- Líneas -->
+  <div class="tabla-envoltura">
+    <div class="tarjeta__titulo">
+      {% trans "Productos" %}
+      {% if puede_editar %}<a class="btn btn--sm" href="{% url 'pedidos:pedido_editar' pedido.pk %}">✏️ {% trans "Editar pedido" %}</a>{% endif %}
+    </div>
+    <div class="tabla-scroll">
+      <table class="tabla tabla--tarjetas">
+        <thead>
+          <tr>
+            <th scope="col">{% trans "Producto" %}</th>
+            <th scope="col" class="num">{% trans "Cant." %}</th>
+            <th scope="col" class="num">{% trans "P. unit." %}</th>
+            <th scope="col" class="num">{% trans "Subtotal" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for d in detalles %}
+          <tr>
+            <td class="celda-titulo">
+              {{ d.producto.nombre }}
+              {% if d.observaciones %}<br><span class="texto-2 texto-sm">{{ d.observaciones }}</span>{% endif %}
+            </td>
+            <td class="num" data-label="{% trans 'Cant.' %}">{{ d.cantidad }}</td>
+            <td class="num texto-2" data-label="{% trans 'P. unit.' %}">{% dinero d.precio_unitario %}</td>
+            <td class="num" data-label="{% trans 'Subtotal' %}">{% dinero d.subtotal %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr><td colspan="3">{% trans "Total" %}</td><td class="num">{% dinero pedido.total %}</td></tr>
+        </tfoot>
+      </table>
+    </div>
+    {% with nota=pedido.observaciones|sin_entrega %}{% if nota %}
+    <div class="tarjeta__cuerpo" style="border-top: 1px solid var(--color-borde)">
+      <p class="texto-sm texto-2" style="margin-bottom: var(--espacio-1)">{% trans "Observaciones" %}</p>
+      {{ nota|linebreaksbr }}
+    </div>
+    {% endif %}{% endwith %}
+  </div>
+
+  <!-- Gestión -->
+  <div class="apilar">
+    <div class="tarjeta">
+      <div class="tarjeta__titulo">{% trans "Estado" %}</div>
+      <div class="tarjeta__cuerpo apilar">
+        <p>{% trans "Actual:" %} <span class="badge badge--{{ pedido.estado|clase_estado_pedido }}">{{ pedido.get_estado_display }}</span></p>
+        {% if siguiente_estado %}
+        <form method="post" action="{% url 'pedidos:pedido_avanzar' pedido.pk %}" data-una-vez>
+          {% csrf_token %}
+          <input type="hidden" name="estado" value="{{ pedido.estado }}">
+          <button type="submit" class="btn btn--primario btn--bloque">
+            {% blocktranslate with l=siguiente_estado_label %}Marcar como «{{ l }}»{% endblocktranslate %}
+          </button>
+        </form>
+        {% endif %}
+        {% if puede_esperar_aviso %}
+          {% if espera_aviso %}
+          <form method="post" action="{% url 'pedidos:pedido_ya_aviso' pedido.pk %}" data-una-vez>
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.path }}">
+            <button type="submit" class="btn btn--bloque">{% trans "El cliente ya avisó" %}</button>
+          </form>
+          {% else %}
+          <form method="post" action="{% url 'pedidos:pedido_esperar_aviso' pedido.pk %}" data-una-vez>
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.path }}">
+            <button type="submit" class="btn btn--bloque">{% trans "Enviar cuando el cliente avise" %}</button>
+          </form>
+          {% endif %}
+        {% endif %}
+        {% if cancelable %}
+        <button type="button" class="btn btn--peligro-sutil btn--bloque"
+                data-confirmar="#dialogo-cancelar-pedido"
+                data-form-action="{% url 'pedidos:pedido_cancelar' pedido.pk %}"
+                data-nombre="#{{ pedido.id }}">{% trans "Cancelar pedido" %}</button>
+        {% endif %}
+        {% if not siguiente_estado and not cancelable %}
+        <p class="texto-2 texto-sm">{% blocktranslate with e=pedido.get_estado_display|lower %}Este pedido ya está {{ e }}; no admite más cambios.{% endblocktranslate %}</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="tarjeta">
+      <div class="tarjeta__titulo">{% trans "Pago" %}</div>
+      <div class="tarjeta__cuerpo apilar">
+        <dl class="definiciones">
+          <dt>{% trans "Total" %}</dt><dd>{% dinero pedido.total %}</dd>
+          <dt>{% trans "Pagado" %}</dt><dd>{% dinero pagado %}</dd>
+          <dt>{% if convertido_a_cuenta %}{% trans "En cuenta" %}{% else %}{% trans "Saldo" %}{% endif %}</dt>
+          <dd class="{% if saldo > 0 %}dinero-debe{% else %}dinero-ok{% endif %}">{% dinero saldo %}</dd>
+        </dl>
+
+        {% if convertido_a_cuenta %}
+          <p class="texto-2 texto-sm">{% trans "El faltante se trasladó al saldo pendiente del cliente. Regístralo como abono a cuenta desde Pagos." %}</p>
+        {% elif puede_pagar %}
+          {% if pago_form.metodo_pago.field.queryset.exists %}
+          <form method="post" action="{% url 'pedidos:pedido_pagar' pedido.pk %}" class="form" data-una-vez data-pago-pedido novalidate>
+            {% csrf_token %}
+            {% include "partials/_form_field.html" with field=pago_form.metodo_pago %}
+            {% include "partials/_form_field.html" with field=pago_form.valor %}
+            <div data-campo-recibido>
+              {% include "partials/_form_field.html" with field=pago_form.recibido %}
+              <p class="texto-sm dinero-ok" data-vueltas aria-live="polite" data-texto="{% trans 'Vueltas:' %}"></p>
+            </div>
+            <button type="submit" class="btn btn--primario">{% trans "Registrar pago" %}</button>
+          </form>
+          {% else %}
+          <p class="texto-2 texto-sm">{% trans "No hay métodos de pago activos. Créalos en Administración para poder registrar pagos." %}</p>
+          {% endif %}
+
+          {% if puede_convertir %}
+          <form method="post" action="{% url 'pedidos:pedido_convertir_cuenta' pedido.pk %}" data-una-vez>
+            {% csrf_token %}
+            <button type="submit" class="btn btn--bloque">{% trans "Pasar faltante a la cuenta del cliente" %}</button>
+          </form>
+          {% endif %}
+        {% elif saldo <= 0 %}
+          <p class="dinero-ok texto-sm">{% trans "Pedido pagado por completo." %}</p>
+        {% endif %}
+      </div>
+    </div>
+    {% if user.es_gestion %}{% include "pagos/_saldos_pedido.html" %}{% endif %}
+  </div>
+</div>
+
+<div class="tabla-envoltura" style="margin-top: var(--espacio-5)">
+  <div class="tarjeta__titulo">{% trans "Pagos registrados" %}</div>
+  {% if pagos %}
+  <div class="tabla-scroll">
+    <table class="tabla tabla--tarjetas">
+      <thead>
+        <tr>
+          <th scope="col">{% trans "Fecha" %}</th>
+          <th scope="col">{% trans "Método" %}</th>
+          <th scope="col" class="num">{% trans "Valor" %}</th>
+          <th scope="col">{% trans "Observaciones" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for pago in pagos %}
+        <tr>
+          <td class="texto-2" data-label="{% trans 'Fecha' %}">{{ pago.fecha|date:"d/m/Y H:i" }}</td>
+          <td data-label="{% trans 'Método' %}">{{ pago.metodo_pago.nombre }}</td>
+          <td class="num" data-label="{% trans 'Valor' %}">{% dinero pago.valor %}</td>
+          <td class="texto-2" data-label="{% trans 'Observaciones' %}">{{ pago.observaciones|default:"—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="vacio"><p class="vacio__titulo">{% trans "Sin pagos" %}</p><p>{% trans "Todavía no se ha registrado ningún pago de este pedido." %}</p></div>
+  {% endif %}
+</div>
+
+{% if pagado > 0 %}{% dinero pagado as pagado_txt %}{% blocktranslate with v=pagado_txt asvar aviso_pago %}Este pedido tiene un pago de {{ v }}. La devolución se hace aparte.{% endblocktranslate %}{% endif %}
+{% include "partials/_dialogo_confirmar.html" with dialogo_aviso=aviso_pago dialogo_id="dialogo-cancelar-pedido" dialogo_titulo=_("Cancelar pedido") dialogo_texto=_("Si el pedido generó un cargo en la cuenta del cliente, se revierte automáticamente. El historial se conserva. Se cancelará el pedido:") dialogo_boton=_("Cancelar pedido") %}
+{{ ids_efectivo|json_script:"ids-efectivo" }}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // «Recibió (billete)»: solo con un método en efectivo; muestra las vueltas.
+  (function () {
+    var form = document.querySelector("[data-pago-pedido]");
+    if (!form) return;
+    var efectivo = [];
+    try { efectivo = JSON.parse(document.getElementById("ids-efectivo").textContent).map(String); } catch (e) {}
+    var campo = form.querySelector("[data-campo-recibido]");
+    var metodo = form.querySelector('select[name="metodo_pago"]');
+    var recibido = form.querySelector('input[name="recibido"]');
+    var valor = form.querySelector('input[name="valor"]');
+    var txt = form.querySelector("[data-vueltas]");
+    if (!campo || !metodo || !recibido || !valor) return;
+    function pintar() {
+      var esEfectivo = efectivo.indexOf(metodo.value) !== -1;
+      campo.hidden = !esEfectivo;
+      var r = parseFloat(recibido.value) || 0, v = parseFloat(valor.value) || 0;
+      txt.textContent = esEfectivo && r > 0 && v > 0 && r >= v
+        ? txt.dataset.texto + " $" + Math.round(r - v).toLocaleString("es-CO") : "";
+    }
+    metodo.addEventListener("change", pintar);
+    [recibido, valor].forEach(function (el) { el.addEventListener("input", pintar); });
+    pintar();
+  })();
+</script>
+{% endblock %}

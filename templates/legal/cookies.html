@@ -1,0 +1,76 @@
+{% extends "legal/_legal_base.html" %}
+
+{% block title %}Política de cookies{% endblock %}
+{% block encabezado %}Política de cookies{% endblock %}
+
+{% block documento %}
+<p class="legal__intro">
+  Una cookie es un pequeño archivo que el sitio guarda en tu navegador para
+  recordar información entre una página y otra. ZeraGest usa
+  <strong>solo cookies técnicas</strong>, imprescindibles para que el sistema
+  funcione y sea seguro.
+</p>
+
+<section>
+  <h2>Cookies que usamos</h2>
+  <div class="legal__tabla-envoltura">
+    <table class="legal__tabla">
+      <thead>
+        <tr>
+          <th scope="col">Cookie</th>
+          <th scope="col">Para qué sirve</th>
+          <th scope="col">Duración</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>sessionid</code></td>
+          <td>Mantiene tu sesión iniciada después de ingresar.</td>
+          <td>Hasta cerrar el navegador o tras el tiempo máximo de sesión.</td>
+        </tr>
+        <tr>
+          <td><code>csrftoken</code></td>
+          <td>Protege los formularios contra ataques de falsificación de peticiones (CSRF).</td>
+          <td>1 año</td>
+        </tr>
+        <tr>
+          <td><code>django_language</code></td>
+          <td>Recuerda el idioma que elegiste (español o inglés).</td>
+          <td>Hasta 1 año</td>
+        </tr>
+        <tr>
+          <td>Preferencias de apariencia</td>
+          <td>Recuerda el tema de colores y la moneda que elegiste en Preferencias.</td>
+          <td>Hasta 1 año</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>Lo que no hacemos</h2>
+  <ul>
+    <li>No usamos cookies de publicidad ni de seguimiento.</li>
+    <li>No usamos herramientas de analítica de terceros (como Google Analytics).</li>
+    <li>No compartimos la información de las cookies con nadie.</li>
+  </ul>
+  <p>
+    Como todas las cookies son técnicas y necesarias, no requieren
+    consentimiento previo ni se muestra un aviso emergente.
+  </p>
+</section>
+
+<section>
+  <h2>Cómo controlarlas</h2>
+  <p>
+    Puedes borrar o bloquear las cookies desde la configuración de tu
+    navegador. Si bloqueas las cookies de ZeraGest no podrás iniciar sesión,
+    porque la sesión y la protección de formularios dependen de ellas.
+  </p>
+  <p>
+    Más información sobre el uso de tus datos en la
+    <a href="{% url 'legal:privacidad' %}">Política de tratamiento de datos personales</a>.
+  </p>
+</section>
+{% endblock %}

@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block contenido %}
+{% url 'whatsapp:franja_list' as url_volver %}
+{% include "partials/_volver.html" with volver_url=url_volver volver_texto=_("Volver a Franjas") %}
+
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__texto">
+    {% if franja.es_menu %}
+    <h1>{% trans "Menús de" %} {{ franja.nombre }}</h1>
+    <p class="texto-2">{% trans "Los platos que el bot ofrece en este horario. Si cambias un precio aquí, también cambia en Productos." %}</p>
+    {% else %}
+    <h1>{% trans "Productos de" %} {{ franja.nombre }}</h1>
+    <p class="texto-2">{% trans "Lo que el bot vende en este horario. Si cambias un precio aquí, también cambia en Productos. «Activo» desmarcado: no se vende hasta que lo vuelvas a marcar; lo que se acaba solo por hoy se apaga en «Se acabó hoy»." %}</p>
+    {% endif %}
+  </div>
+  {% if franja.es_menu %}
+  <div class="pagina-encabezado__acciones">
+    <a class="btn" href="{% url 'whatsapp:menu_dia' %}?franja={{ franja.clave }}">🍽️ {% trans "Cargar menú de hoy" %}</a>
+  </div>
+  {% endif %}
+</div>
+
+<div class="apilar items-pagina">
+  {% if sin_enlazar %}
+  <p class="aviso-linea" role="status">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+    <span>{% blocktranslate count n=sin_enlazar|length %}{{ n }} ítem no tiene producto: elígelo en la columna «Producto» y pulsa Guardar cambios.{% plural %}{{ n }} ítems no tienen producto: elígelos en la columna «Producto» y pulsa Guardar cambios. Los que ya muestran un producto sugerido se enlazan al guardar.{% endblocktranslate %}</span>
+  </p>
+  {% endif %}
+  {% if compartidos %}
+  <p class="aviso-linea" role="status">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+    <span>{% trans "Hay renglones que venden el mismo producto: en pedidos, cocina y reportes salen con el nombre de ese producto y se agotan juntos. Para sabores de lo mismo (helados), usa un solo renglón con «Sabores» y anota los sabores abajo; si son productos distintos, enlaza cada uno al suyo." %}</span>
+  </p>
+  {% endif %}
+  {% if not franja.es_menu %}
+  <p class="texto-3">
+    {% blocktranslate with s=franja.salsas|default:"—" %}Salsas que ofrece el bot: {{ s }}.{% endblocktranslate %}
+    <a href="{% url 'whatsapp:franja_editar' franja.pk %}">{% trans "Cambiarlas" %}</a>
+  </p>
+  {% endif %}
+
+  {% if items %}
+  <section class="tarjeta">
+    <div class="tarjeta__cuerpo">
+      {% include "whatsapp/_items_tabla.html" with lista=items son_adicionales=False %}
+    </div>
+  </section>
+  {% else %}
+  <p class="texto-3">{% if franja.es_menu %}{% trans "Esta franja aún no tiene menús." %}{% else %}{% trans "Esta franja aún no tiene productos: el bot no puede tomar pedidos en este horario." %}{% endif %}</p>
+  {% endif %}
+
+  {% if franja.es_menu %}
+  <form method="post" class="tarjeta" data-una-vez>
+    {% csrf_token %}
+    <div class="tarjeta__cuerpo apilar">
+      <h2 class="menu-bloque__titulo">+ {% trans "Añadir un menú" %}</h2>
+      <p class="texto-3">{% trans "También aparecerá en Productos." %}</p>
+      <div class="acciones-fila agregar-menu">
+        <input type="text" name="nombre" class="control" placeholder="{% trans 'Ej: Menú 3' %}" aria-label="{% trans 'Nombre del menú' %}" maxlength="40" required>
+        <input type="number" min="0" step="any" name="precio" class="control items-tabla__precio" placeholder="{% trans 'Precio' %}" aria-label="{% trans 'Precio' %}" inputmode="decimal" required>
+        <label class="opcion-chip"><input type="checkbox" name="opcional"> {% trans "Opcional" %}</label>
+        <button type="submit" name="accion" value="crear" class="btn btn--primario">+ {% trans "Añadir" %}</button>
+      </div>
+    </div>
+  </form>
+
+  <section class="tarjeta" id="adicionales" aria-labelledby="titulo-adicionales">
+    <div class="tarjeta__cuerpo apilar">
+      <h2 class="menu-bloque__titulo" id="titulo-adicionales">➕ {% trans "Adicionales" %}</h2>
+      <p class="texto-3">{% trans "Lo que el cliente puede pedir aparte (huevo, porción de arroz, jugo…). No salen en el mensaje del menú, pero el bot los vende si el cliente los pide. El precio se maneja en Productos." %}</p>
+      {% if adicionales %}
+      {% include "whatsapp/_items_tabla.html" with lista=adicionales son_adicionales=True %}
+      {% else %}
+      <p class="texto-3">{% trans "Aún no hay adicionales." %}</p>
+      {% endif %}
+      <h3 class="agregar-productos__titulo">+ {% trans "Añadir adicionales" %}</h3>
+      {% include "whatsapp/_agregar_productos.html" %}
+    </div>
+  </section>
+  {% else %}
+  <section class="tarjeta">
+    <div class="tarjeta__cuerpo apilar">
+      <h2 class="menu-bloque__titulo">+ {% trans "Añadir productos" %}</h2>
+      <p class="texto-3">{% trans "Marca todos los que quieras y añádelos de una vez. Las salsas y sabores se marcan después en la tabla." %}</p>
+      {% include "whatsapp/_agregar_productos.html" %}
+    </div>
+  </section>
+
+  {% if usa_sabores %}
+  {# Solo si algún producto tiene «Sabores» marcado; si no, el apartado sobra. #}
+  <section class="tarjeta" id="sabores" aria-labelledby="titulo-sabores">
+    <div class="tarjeta__cuerpo apilar">
+      <h2 class="menu-bloque__titulo" id="titulo-sabores">🍦 {% trans "Sabores" %}</h2>
+      <p class="texto-3">{% trans "Para los productos con sabores (ej. helados). Desmarca los que se agoten hoy." %}</p>
+      {% for sabor in sabores %}
+      <form method="post" class="acciones-fila">
+        {% csrf_token %}
+        <input type="text" name="nombre_sabor_{{ sabor.pk }}" value="{{ sabor.nombre }}" class="control" aria-label="{% trans 'Nombre del sabor' %}" maxlength="40">
+        <label class="campo campo--checkbox">
+          <input type="checkbox" name="disponible_{{ sabor.pk }}" {% if sabor.disponible %}checked{% endif %}>
+          <span class="campo__label">{% trans "Disponible" %}</span>
+        </label>
+        {% if not sabor.disponible %}<span class="badge badge--aviso">{% trans "Agotado" %}</span>{% endif %}
+        <button type="submit" name="accion" value="sabor_editar_{{ sabor.pk }}" class="btn btn--sm btn--primario">{% trans "Guardar" %}</button>
+        <button type="submit" name="accion" value="sabor_eliminar_{{ sabor.pk }}" class="btn btn--sm">{% trans "Quitar" %}</button>
+      </form>
+      {% empty %}
+      <p class="texto-3">{% trans "Esta franja no tiene sabores." %}</p>
+      {% endfor %}
+      <form method="post" class="acciones-fila">
+        {% csrf_token %}
+        <input type="text" name="nombre_sabor" class="control" placeholder="{% trans 'Ej: Fresa' %}" aria-label="{% trans 'Nuevo sabor' %}" maxlength="40" required>
+        <button type="submit" name="accion" value="sabor_crear" class="btn btn--sm btn--primario">+ {% trans "Añadir sabor" %}</button>
+      </form>
+    </div>
+  </section>
+  {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

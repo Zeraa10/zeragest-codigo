@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+{% load i18n dinero %}
+
+{% block contenido %}
+{% url 'reportes:reporte_general' as url_volver %}
+{% include "partials/_volver.html" with volver_url=url_volver volver_texto=_("Volver a Reportes") %}
+<p class="migas"><a href="{% url 'reportes:reporte_general' %}">{% trans "Reportes" %}</a> / {% trans "Histórico" %}</p>
+
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__texto">
+    <h1>{% trans "Histórico de ventas y gastos" %}</h1>
+    <p class="texto-2">{% trans "Sube lo que vendiste y gastaste antes de usar ZeraGest para verlo en Reportes. No cambia pedidos, pagos ni saldos." %}</p>
+  </div>
+  <div class="pagina-encabezado__acciones">
+    <a class="btn" href="{% url 'reportes:historico_plantilla' %}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+      {% trans "Descargar plantilla" %}
+    </a>
+  </div>
+</div>
+
+<div class="reportes-secciones">
+{% if previa %}
+  {# ---------- Paso 2: revisar antes de guardar ---------- #}
+  <div class="tarjeta">
+    <div class="tarjeta__titulo">
+      {% trans "Revisa antes de cargar" %}
+      <span class="texto-2 texto-sm">{{ previa.archivo }}</span>
+    </div>
+    <div class="tarjeta__cuerpo historico-previa">
+      {% if previa.errores %}
+        <div class="form__no-campo" role="alert">
+          <strong>{% trans "El Excel tiene errores. Corrígelos y vuelve a subirlo:" %}</strong>
+          <ul>{% for e in previa.errores %}<li>{{ e }}</li>{% endfor %}</ul>
+        </div>
+      {% endif %}
+
+      {% if previa.avisos %}
+        <div class="aviso-linea" style="display: block; margin: 0" role="status">
+          <strong>{% trans "Revisa estos puntos (no impiden cargar):" %}</strong>
+          <ul>{% for a in previa.avisos %}<li>{{ a }}</li>{% endfor %}</ul>
+        </div>
+      {% endif %}
+
+      {% if previa.cuadre %}
+      <section class="historico-bloque">
+        <h2 class="historico-bloque__titulo">{% trans "Cuadre con la hoja TOTAL MES" %}</h2>
+        <div class="tabla-scroll">
+          <table class="tabla tabla--tarjetas">
+            <thead>
+              <tr>
+                <th scope="col">{% trans "Total" %}</th>
+                <th scope="col" class="num">{% trans "Tu Excel" %}</th>
+                <th scope="col" class="num">{% trans "Leído" %}</th>
+                <th scope="col"><span class="solo-lectores">{% trans "Estado" %}</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for etiqueta, excel, leido in previa.cuadre %}
+              <tr>
+                <td class="celda-titulo">{{ etiqueta }}</td>
+                <td class="num" data-label="{% trans 'Tu Excel' %}">{% dinero excel %}</td>
+                <td class="num" data-label="{% trans 'Leído' %}">{% dinero leido %}</td>
+                <td>{% if excel == leido %}<span class="badge badge--exito">{% trans "Cuadra" %}</span>{% else %}<span class="badge badge--aviso">{% trans "No cuadra" %}</span>{% endif %}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      {% endif %}
+
+      {% if resumen.desde %}
+      <section class="historico-bloque">
+        <h2 class="historico-bloque__titulo">{% trans "Totales por mes" %}</h2>
+        <p class="historico-bloque__ayuda">
+          {% blocktranslate with d=resumen.desde|date:"d/m/Y" h=resumen.hasta|date:"d/m/Y" %}Del {{ d }} al {{ h }}{% endblocktranslate %}
+          · {% blocktranslate count n=resumen.dias_venta %}{{ n }} día con ventas{% plural %}{{ n }} días con ventas{% endblocktranslate %}
+          · {% blocktranslate count n=resumen.n_gastos %}{{ n }} gasto{% plural %}{{ n }} gastos{% endblocktranslate %}.
+          {% trans "Compara cada mes con las sumas de tu Excel. Si algo no cuadra, descarta y corrige el archivo." %}
+        </p>
+        <div class="tabla-scroll">
+          <table class="tabla tabla--tarjetas">
+            <thead>
+              <tr>
+                <th scope="col">{% trans "Mes" %}</th>
+                <th scope="col" class="num">{% trans "Ventas" %}</th>
+                <th scope="col" class="num">{% trans "Gastos" %}</th>
+                <th scope="col" class="num">{% trans "Utilidad" %}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for m in resumen.meses %}
+              <tr>
+                <td class="celda-titulo">{{ m.mes|date:"F Y"|capfirst }}</td>
+                <td class="num" data-label="{% trans 'Ventas' %}">{% dinero m.ventas %}</td>
+                <td class="num" data-label="{% trans 'Gastos' %}">{% dinero m.gastos %}</td>
+                <td class="num" data-label="{% trans 'Utilidad' %}">{% dinero m.utilidad %}</td>
+              </tr>
+              {% endfor %}
+              <tr>
+                <td class="celda-titulo"><strong>{% trans "Total" %}</strong></td>
+                <td class="num" data-label="{% trans 'Ventas' %}"><strong>{% dinero resumen.total_ventas %}</strong></td>
+                <td class="num" data-label="{% trans 'Gastos' %}"><strong>{% dinero resumen.total_gastos %}</strong></td>
+                <td class="num" data-label="{% trans 'Utilidad' %}"><strong>{% dinero resumen.utilidad %}</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="rejilla-2">
+        <section class="historico-bloque">
+          <h2 class="historico-bloque__titulo">{% trans "Ventas por medio de pago" %}</h2>
+          <div class="historico-lista">
+          {% for nombre, total in resumen.por_metodo %}
+            <div class="lista-estados__item"><span>{{ nombre }}</span><strong style="margin-left: auto">{% dinero total %}</strong></div>
+          {% empty %}<p class="texto-2">{% trans "Sin ventas." %}</p>{% endfor %}
+          </div>
+        </section>
+        <section class="historico-bloque">
+          <h2 class="historico-bloque__titulo">{% trans "Gastos por categoría" %}</h2>
+          <div class="historico-lista">
+          {% for nombre, total in resumen.por_categoria %}
+            <div class="lista-estados__item"><span>{{ nombre }}</span><strong style="margin-left: auto">{% dinero total %}</strong></div>
+          {% empty %}<p class="texto-2">{% trans "Sin gastos." %}</p>{% endfor %}
+          </div>
+        </section>
+      </div>
+      {% endif %}
+
+      <form method="post" class="form__acciones historico-previa__acciones" data-una-vez>
+        {% csrf_token %}
+        {% if not previa.errores %}
+          <button type="submit" name="accion" value="confirmar" class="btn btn--primario">{% trans "Cargar histórico" %}</button>
+        {% endif %}
+        <button type="submit" name="accion" value="descartar" class="btn">{% trans "Descartar" %}</button>
+      </form>
+    </div>
+  </div>
+{% else %}
+  {# ---------- Paso 1: subir el Excel ---------- #}
+  <div class="tarjeta">
+    <div class="tarjeta__cuerpo">
+      <form method="post" enctype="multipart/form-data" class="form" data-una-vez novalidate>
+        {% csrf_token %}
+        {% include "partials/_form_field.html" with field=form.archivo %}
+        <p class="campo__ayuda">{% trans "Antes de guardar verás los totales de cada mes para compararlos con tu Excel." %}</p>
+        <div class="form__acciones">
+          <button type="submit" class="btn btn--primario">{% trans "Revisar Excel" %}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endif %}
+
+{% if acumulado.total_ventas or acumulado.total_gastos %}
+<div class="tarjeta">
+  <div class="tarjeta__titulo">
+    {% blocktranslate with a=acumulado.anio %}Cargado en {{ a }}{% endblocktranslate %}
+    <span class="texto-2 texto-sm">{% trans "Compáralo con tu Excel del total del año." %}</span>
+  </div>
+  <div class="tarjeta__cuerpo">
+    {% for nombre, total in acumulado.por_metodo %}
+      <div class="lista-estados__item"><span>{% blocktranslate with m=nombre %}Total {{ m }}{% endblocktranslate %}</span><strong style="margin-left: auto">{% dinero total %}</strong></div>
+    {% endfor %}
+    <div class="lista-estados__item"><span><strong>{% trans "Total ventas" %}</strong></span><strong style="margin-left: auto">{% dinero acumulado.total_ventas %}</strong></div>
+    <div class="lista-estados__item"><span>{% trans "Total gastos" %}</span><strong style="margin-left: auto">{% dinero acumulado.total_gastos %}</strong></div>
+    <div class="lista-estados__item"><span>{% trans "Libre" %}</span><strong style="margin-left: auto">{% dinero acumulado.libre %}</strong></div>
+  </div>
+</div>
+{% endif %}
+
+<div class="tabla-envoltura">
+  <div class="tarjeta__titulo">{% trans "Lotes cargados" %}</div>
+  {% if lotes %}
+  <div class="tabla-scroll">
+    <table class="tabla tabla--tarjetas">
+      <thead>
+        <tr>
+          <th scope="col">{% trans "Archivo" %}</th>
+          <th scope="col">{% trans "Período" %}</th>
+          <th scope="col" class="num">{% trans "Ventas" %}</th>
+          <th scope="col" class="num">{% trans "Gastos" %}</th>
+          <th scope="col">{% trans "Cargado" %}</th>
+          <th scope="col"><span class="solo-lectores">{% trans "Acciones" %}</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for l in lotes %}
+        <tr>
+          <td class="celda-titulo">
+            {{ l.archivo }}
+            {% if l.estado == 'anulado' %}<span class="badge badge--neutro">{% trans "Anulado" %}</span>{% else %}<span class="badge badge--exito">{% trans "Activo" %}</span>{% endif %}
+          </td>
+          <td data-label="{% trans 'Período' %}">{{ l.desde|date:"d/m/Y" }} – {{ l.hasta|date:"d/m/Y" }}</td>
+          <td class="num" data-label="{% trans 'Ventas' %}">{% dinero l.total_ventas %}</td>
+          <td class="num" data-label="{% trans 'Gastos' %}">{% dinero l.total_gastos %}</td>
+          <td class="texto-2" data-label="{% trans 'Cargado' %}">{{ l.creado_en|date:"d/m/Y H:i" }}{% if l.usuario %} · {{ l.usuario.get_username }}{% endif %}</td>
+          <td>
+            {% if l.estado == 'activo' %}
+            <button type="button" class="btn btn--sm btn--peligro-sutil"
+                    data-confirmar="#dialogo-anular-lote"
+                    data-form-action="{% url 'reportes:historico_anular' l.pk %}"
+                    data-nombre="{{ l.archivo }}">{% trans "Anular" %}</button>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="vacio"><p class="vacio__titulo">{% trans "Sin histórico cargado" %}</p><p>{% trans "Descarga la plantilla, pega tus datos y súbela aquí." %}</p></div>
+  {% endif %}
+</div>
+</div>
+
+{% include "partials/_dialogo_confirmar.html" with dialogo_id="dialogo-anular-lote" dialogo_titulo=_("Anular lote") dialogo_texto=_("Sus ventas y gastos dejan de contar en los reportes. El lote no se borra y puedes volver a cargar el Excel corregido. Se anulará:") dialogo_boton=_("Anular") %}
+{% endblock %}

@@ -1,0 +1,360 @@
+/* ZeraGest — App shell: sidebar + topbar + main */
+
+.app {
+  display: grid;
+  grid-template-columns: var(--sidebar-ancho) 1fr;
+  grid-template-rows: var(--topbar-alto) 1fr;
+  grid-template-areas:
+    "sidebar topbar"
+    "sidebar main";
+  min-height: 100vh;
+  /* Excepción consciente: se anima una propiedad de layout. Al colapsar el menú
+     el contenido tiene que refluir de verdad, así que no hay equivalente con
+     transform (igual que un acordeón anima height). Es una acción esporádica
+     y solo en escritorio. */
+  transition: grid-template-columns var(--dur-media) var(--curva);
+}
+
+/* ---------------- Sidebar ---------------- */
+.sidebar {
+  grid-area: sidebar;
+  background: var(--color-sidebar);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  padding: var(--espacio-4) var(--espacio-3);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.sidebar__marca {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  padding: var(--espacio-2) var(--espacio-3) var(--espacio-5);
+  color: #fff;
+}
+.sidebar__logo {
+  width: auto;
+  height: 30px;
+  object-fit: contain;
+  flex-shrink: 0;
+  transition: filter var(--dur-media) var(--curva), transform var(--dur-media) var(--curva);
+}
+.sidebar__nombre {
+  font-weight: var(--peso-fuerte);
+  font-size: 1.15rem;
+  letter-spacing: .4px;
+  white-space: nowrap;
+  transition: text-shadow var(--dur-media) var(--curva);
+}
+/* Al pasar el cursor el logo se realza con un brillo blanco (la regla
+   general a:hover lo pintaba del azul de la marca y se perdía en el fondo). */
+.sidebar__marca:hover,
+.sidebar__marca:focus-visible { color: #fff; text-decoration: none; }
+.sidebar__marca:hover .sidebar__logo,
+.sidebar__marca:focus-visible .sidebar__logo {
+  filter: drop-shadow(0 0 6px var(--color-sidebar-brillo));
+  transform: scale(1.04);
+}
+.sidebar__marca:hover .sidebar__nombre,
+.sidebar__marca:focus-visible .sidebar__nombre {
+  text-shadow: 0 0 12px var(--color-sidebar-brillo);
+}
+.sidebar__nombre b { font-weight: var(--peso-fuerte); }
+
+.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav__grupo {
+  margin: 0;
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-fuerte);
+  text-transform: uppercase;
+  letter-spacing: .8px;
+  color: rgba(255, 255, 255, .5);
+  padding: var(--espacio-4) var(--espacio-3) var(--espacio-1);
+  white-space: nowrap;
+}
+.nav__link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  padding: var(--espacio-3);
+  border-radius: var(--radio-md);
+  color: rgba(255, 255, 255, .82);
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-medio);
+  white-space: nowrap;
+  transition: background var(--dur-rapida) var(--curva), color var(--dur-rapida) var(--curva);
+}
+.nav__link:hover { background: rgba(255, 255, 255, .10); color: #fff; text-decoration: none; }
+.nav__link--activo {
+  background: rgba(255, 255, 255, .13);
+  color: #fff;
+  box-shadow: inset 3px 0 0 var(--color-acento);
+}
+.nav__link--activo .nav__icono { color: var(--color-acento); }
+.nav__link--pendiente { opacity: .5; cursor: default; }
+.nav__link--pendiente:hover { background: transparent; color: rgba(255, 255, 255, .82); }
+.nav__icono { width: 19px; height: 19px; flex-shrink: 0; }
+.nav__texto { flex: 1; }
+.nav__pill {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: .3px;
+  color: rgba(255, 255, 255, .55);
+  background: rgba(255, 255, 255, .10);
+  padding: 2px 6px;
+  border-radius: var(--radio-full);
+}
+.nav__pill--conteo {
+  font-size: 10px;
+  text-transform: none;
+  letter-spacing: 0;
+  color: #fff;
+  background: var(--color-acento);
+  font-weight: var(--peso-fuerte);
+}
+
+.sidebar__pie {
+  margin-top: auto;
+  padding-top: var(--espacio-3);
+  border-top: 1px solid rgba(255, 255, 255, .12);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sidebar__pie form { margin: 0; }
+/* Cerrar sesión: es un <button> (POST) con el mismo aspecto de los enlaces. */
+.nav__link--salir {
+  width: 100%;
+  background: none;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+}
+.nav__link--salir .nav__icono { color: var(--color-sidebar-salir); }
+.nav__link--salir:hover { background: rgba(255, 107, 107, .16); color: var(--color-sidebar-salir); }
+
+/* Sidebar colapsado (solo escritorio) — se activa/desactiva con la
+   hamburguesa de la topbar y se recuerda en localStorage. */
+@media (min-width: 1025px) {
+  .app.sidebar-colapsado { --sidebar-ancho: var(--sidebar-ancho-min); }
+  .sidebar-colapsado .sidebar__nombre,
+  .sidebar-colapsado .nav__texto,
+  .sidebar-colapsado .nav__pill { display: none; }
+  /* Sin espacio para el título: el grupo queda marcado con una línea fina. */
+  .sidebar-colapsado .nav__grupo {
+    font-size: 0;
+    height: 1px;
+    padding: 0;
+    margin: var(--espacio-3) var(--espacio-2);
+    background: rgba(255, 255, 255, .15);
+  }
+  .sidebar-colapsado .sidebar__marca { justify-content: center; padding-inline: 0; }
+  .sidebar-colapsado .nav__link { justify-content: center; padding-inline: 0; }
+}
+
+/* ---------------- Topbar ---------------- */
+.topbar {
+  grid-area: topbar;
+  background: var(--color-superficie);
+  border-bottom: 1px solid var(--color-borde);
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-4);
+  padding: 0 var(--espacio-6);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  min-width: 0;
+}
+.topbar__fecha {
+  color: var(--color-texto-2);
+  font-size: var(--texto-sm);
+  text-transform: lowercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.topbar__espaciador { margin-left: auto; }
+.topbar__acciones { display: flex; align-items: center; gap: var(--espacio-3); flex-shrink: 0; }
+
+/* Un unico control de menu, siempre visible:
+   - en escritorio contrae/expande el menu lateral
+   - en tablet/movil abre/cierra el cajon */
+.hamburguesa { display: inline-grid; flex-shrink: 0; }
+
+/* Campana de notificaciones */
+.campana {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px; height: 40px;
+  border: 1px solid transparent;
+  border-radius: var(--radio-md);
+  background: transparent;
+  color: var(--color-texto-2);
+  cursor: pointer;
+  transition: background var(--dur-rapida) var(--curva);
+}
+.campana:hover { background: var(--color-marca-tenue); color: var(--color-texto); }
+.campana__punto {
+  position: absolute;
+  top: 3px; right: 3px;
+  min-width: 16px; height: 16px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  background: var(--color-acento);
+  color: #fff;
+  font-size: 10px;
+  font-weight: var(--peso-fuerte);
+  border-radius: var(--radio-full);
+}
+
+/* Bloque de usuario */
+.usuario { display: flex; align-items: center; gap: var(--espacio-3); }
+.usuario-avatar {
+  width: 36px; height: 36px;
+  border-radius: var(--radio-full);
+  background: var(--color-marca);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: var(--peso-fuerte);
+  font-size: var(--texto-sm);
+  flex-shrink: 0;
+}
+.usuario__datos { display: grid; line-height: 1.2; }
+.usuario__nombre { font-size: var(--texto-sm); font-weight: var(--peso-medio); }
+.usuario__rol { font-size: var(--texto-xs); color: var(--color-texto-3); }
+.usuario__salir {
+  display: grid;
+  place-items: center;
+  width: 38px; height: 38px;
+  border: 1px solid transparent;
+  border-radius: var(--radio-md);
+  background: transparent;
+  color: var(--color-texto-3);
+  cursor: pointer;
+  transition: background var(--dur-rapida) var(--curva), color var(--dur-rapida) var(--curva);
+}
+.usuario__salir:hover { background: var(--color-error-suave); color: var(--color-error); }
+
+/* ---------------- Main ---------------- */
+.main {
+  grid-area: main;
+  padding: var(--espacio-6);
+  /* `clip` recorta lo que se salga por los lados SIN volver a <main> un
+     contenedor de scroll; con `hidden` ninguna barra `position: sticky`
+     (Publicar en Menú de hoy, Guardar cambios en franjas) se quedaba
+     pegada. `hidden` queda de respaldo para navegadores viejos. */
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+.contenido { max-width: var(--contenido-max); margin-inline: auto; }
+.contenido--lectura { max-width: var(--lectura-max); }
+.contenido--ancho { max-width: 1400px; }
+
+.pagina-encabezado {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--espacio-5);
+}
+.pagina-encabezado__texto { flex: 1 1 220px; min-width: 0; }
+.pagina-encabezado__texto h1 { margin-bottom: 2px; overflow-wrap: anywhere; }
+.pagina-encabezado__acciones { display: flex; gap: var(--espacio-2); flex-wrap: wrap; align-items: center; }
+.migas { font-size: var(--texto-sm); color: var(--color-texto-3); margin-bottom: var(--espacio-2); overflow-wrap: anywhere; }
+.migas a { color: var(--color-texto-2); }
+
+@media (max-width: 560px) {
+  .pagina-encabezado__acciones { width: 100%; }
+  /* Dos botones por fila (antes uno por fila a lo ancho: con dos botones se
+     comían media pantalla antes del contenido). Si el texto no cabe, baja. */
+  .pagina-encabezado__acciones > .btn,
+  .pagina-encabezado__acciones > form { flex: 1 1 10rem; }
+  .pagina-encabezado__acciones > .btn { white-space: normal; }
+  .pagina-encabezado__acciones > form > .btn { width: 100%; }
+}
+
+/* Enlace "volver" a la pagina anterior */
+.volver {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-1);
+  min-height: 40px;
+  margin-bottom: var(--espacio-2);
+  padding: var(--espacio-1) var(--espacio-2) var(--espacio-1) var(--espacio-1);
+  border-radius: var(--radio-sm);
+  color: var(--color-texto-2);
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-medio);
+}
+.volver:hover { background: var(--color-marca-tenue); color: var(--color-texto); text-decoration: none; }
+.volver svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+/* ---------------- Drawer móvil ---------------- */
+/* Velo del cajón. Permanece siempre en el DOM (position:fixed, sin impacto en
+   el flujo) para que la opacidad pueda hacer transición; visibility:hidden lo
+   saca del árbol de accesibilidad y evita que capture clics cuando está oculto.
+   Antes conmutaba display:none <-> block, lo que cortaba el fundido. */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 18, 45, .45);
+  z-index: 40;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--dur-media) var(--curva),
+              visibility var(--dur-media);
+}
+
+@media (max-width: 1024px) {
+  .app,
+  .app.sidebar-colapsado {
+    /* minmax(0, …) y no 1fr a secas: 1fr nunca baja del ancho mínimo de su
+       contenido, y una tabla ancha estiraba toda la página (y la topbar). */
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "topbar"
+      "main";
+    --sidebar-ancho: 258px;
+  }
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(84vw, var(--sidebar-ancho));
+    z-index: 50;
+    transform: translateX(-100%);
+    /* Cerrado: sin sombra (asomaba por el borde izquierdo) y fuera del orden
+       de tabulación; visibility cambia al final de la animación de cierre. */
+    visibility: hidden;
+    transition: transform var(--dur-media) var(--curva-entrada),
+                visibility var(--dur-media);
+  }
+  .app.drawer-abierto .sidebar {
+    transform: translateX(0);
+    visibility: visible;
+    box-shadow: var(--sombra-3);
+  }
+  .app.drawer-abierto .overlay { opacity: 1; visibility: visible; }
+  .topbar { padding-inline: var(--espacio-4); }
+  .main { padding: var(--espacio-4); }
+  .usuario__datos { display: none; }
+}
+
+@media (max-width: 600px) {
+  /* En pantallas estrechas la fecha compite por espacio con los iconos */
+  .topbar__fecha { display: none; }
+}
+
+@media (max-width: 380px) {
+  .main { padding: var(--espacio-3); }
+}

@@ -1,0 +1,45 @@
+{% load static %}
+<!doctype html>
+<html lang="es" data-tema="{{ pref_tema|default:'indigo' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="{% if pref_tema_oscuro %}dark{% else %}light{% endif %}">
+  <title>{% block title %}{% endblock %} · ZeraGest</title>
+  {% include "partials/_iconos_head.html" %}
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'css/legal.css' %}">
+</head>
+<body class="legal">
+  <a class="saltar-al-contenido" href="#contenido-principal">Saltar al contenido</a>
+
+  <header class="legal__cabecera">
+    <a class="legal__marca" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'login' %}{% endif %}">
+      <img src="{% static 'img/isotipo.png' %}" alt="" width="32" height="32">
+      <span>ZeraGest</span>
+    </a>
+    <nav class="legal__nav" aria-label="Documentos legales">
+      {% url 'legal:privacidad' as u_priv %}{% url 'legal:terminos' as u_term %}{% url 'legal:cookies' as u_cook %}
+      <a href="{{ u_priv }}" {% if request.path == u_priv %}aria-current="page"{% endif %}>Privacidad</a>
+      <a href="{{ u_term }}" {% if request.path == u_term %}aria-current="page"{% endif %}>Términos</a>
+      <a href="{{ u_cook }}" {% if request.path == u_cook %}aria-current="page"{% endif %}>Cookies</a>
+    </nav>
+  </header>
+
+  <main class="legal__main" id="contenido-principal" tabindex="-1">
+    <article class="legal__doc">
+      <header class="legal__doc-cabecera">
+        <h1>{% block encabezado %}{% endblock %}</h1>
+        <p class="legal__vigencia">Vigente desde el {{ legal.VIGENCIA|date:"j \d\e F \d\e Y" }}</p>
+      </header>
+      {% block documento %}{% endblock %}
+    </article>
+  </main>
+
+  <footer class="legal__pie">
+    <p>{{ legal.RESPONSABLE }} · {{ legal.DOCUMENTO }} · {{ legal.CIUDAD }}, Colombia</p>
+    <p>Contacto: <a href="mailto:{{ legal.CORREO }}">{{ legal.CORREO }}</a></p>
+  </footer>
+</body>
+</html>

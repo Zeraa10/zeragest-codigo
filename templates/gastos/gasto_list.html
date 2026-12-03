@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% load i18n dinero humanize %}
+
+{% block contenido %}
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__texto">
+    <h1>{% trans "Gastos" %}</h1>
+  </div>
+  <div class="pagina-encabezado__acciones">
+    {% if user.is_superuser or user.rol == 'ADMIN' %}
+      <a class="btn" href="{% url 'gastos:categoria_list' %}">{% trans "Categorías" %}</a>
+    {% endif %}
+    <a class="btn" href="{% url 'gastos:gasto_exportar' %}?{{ request.GET.urlencode }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg> Excel</a>
+    {% if user.puede_registrar_gastos %}
+    <a class="btn btn--primario" href="{% url 'gastos:gasto_registrar' %}">{% trans "+ Registrar gasto" %}</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="tarjeta gastos-filtros">
+  <form method="get" class="gastos-filtros__campo" aria-label="{% trans 'Navegar por mes' %}">
+    <span class="gastos-filtros__rotulo">{% trans "Mes" %}</span>
+    <div class="mes-nav">
+      <a class="btn btn--sm btn--icono" href="{% querystring mes=mes_anterior dia=None %}" aria-label="{% trans 'Mes anterior' %}">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      </a>
+      <input type="month" name="mes" value="{{ mes_valor }}" class="control" data-autosubmit aria-label="Mes">
+      {% if solo_rapidas %}<input type="hidden" name="negocio" value="rapidas">{% endif %}
+      <a class="btn btn--sm btn--icono" href="{% querystring mes=mes_siguiente dia=None %}" aria-label="{% trans 'Mes siguiente' %}">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+      </a>
+    </div>
+    <noscript><button type="submit" class="btn btn--sm">{% trans "Ver" %}</button></noscript>
+  </form>
+
+  <form method="get" class="gastos-filtros__campo" aria-label="{% trans 'Ver un día concreto' %}">
+    <span class="gastos-filtros__rotulo">{% trans "Ver un día" %}</span>
+    <div class="mes-nav">
+      <input type="date" name="dia" value="{{ dia|date:'Y-m-d' }}" class="control" data-autosubmit
+             aria-label="Día" max="{{ hoy_iso }}">
+      {% if solo_rapidas %}<input type="hidden" name="negocio" value="rapidas">{% endif %}
+      {% if dia %}<a class="btn btn--sm btn--sutil" href="{% querystring dia=None mes=mes_valor %}">{% trans "Quitar" %}</a>{% endif %}
+    </div>
+    <noscript><button type="submit" class="btn btn--sm">{% trans "Ver día" %}</button></noscript>
+  </form>
+
+  <div class="gastos-filtros__campo">
+    <span class="gastos-filtros__rotulo">{% trans "Negocio" %}</span>
+    <div class="chips">
+      {% if solo_rapidas %}
+      <a class="chip chip--activo" href="{% querystring negocio=None %}" aria-current="true"
+         title="{% trans 'Ver todos los gastos' %}">{% trans "Comidas rápidas" %} ✕</a>
+      {% else %}
+      <a class="chip" href="{% querystring negocio='rapidas' %}">{% trans "Comidas rápidas" %}</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="gastos-filtros__resumen">
+    <span class="gastos-filtros__resumen-label">
+      {% if dia %}{% blocktranslate with f=dia|date:"d/m/Y" %}Total del {{ f }}{% endblocktranslate %}{% else %}{% blocktranslate with f=mes|date:"F Y" %}Total de {{ f }}{% endblocktranslate %}{% endif %}
+    </span>
+    {% if solo_rapidas %}<span class="texto-sm texto-2">{% trans "Solo comidas rápidas" %}</span>{% endif %}
+    <span class="gastos-filtros__valor">{% dinero total_periodo %}</span>
+    <span class="texto-3">{{ num_gastos }} gasto{{ num_gastos|pluralize }} registrado{{ num_gastos|pluralize }}</span>
+  </div>
+</div>
+
+{% if grupos %}
+<div class="apilar">
+  {% for grupo in grupos %}
+  <div class="grupo-gasto">
+    <div class="grupo-gasto__cab">
+      <span class="grupo-gasto__nombre">{{ grupo.categoria.nombre }}</span>
+      <span class="grupo-gasto__total">{% dinero grupo.total %}</span>
+    </div>
+    <div class="tabla-scroll">
+      <table class="tabla tabla--tarjetas">
+        <tbody>
+          {% for g in grupo.gastos %}
+          <tr>
+            <td class="celda-titulo">
+              {{ g.concepto }}
+              {% if g.negocio == 'rapidas' %}<span class="badge badge--info">{% trans "Comidas rápidas" %}</span>{% endif %}
+              {% if g.sale_de_la_base %}<span class="badge badge--aviso">{% trans "De la base" %}</span>{% endif %}
+              {% if g.es_repartido %}<span class="badge badge--info">{% trans "Repartido" %}</span>{% endif %}
+              {% if g.observaciones %}<br><span class="texto-2 texto-sm">{{ g.observaciones }}</span>{% endif %}
+              {% if g.es_repartido %}
+              <details class="gasto-porciones texto-sm texto-2">
+                <summary>{% trans "Compra de" %} {% dinero g.valor %} · {% blocktranslate with d=g.cubre_desde|date:"d/m" h=g.cubre_hasta|date:"d/m" %}cubre del {{ d }} al {{ h }}{% endblocktranslate %}</summary>
+                <ul class="gasto-porciones__lista">
+                  {% for p in g.porciones.all %}
+                  <li><span>{{ p.fecha|date:"D d/m" }}</span> <strong>{% dinero p.valor %}</strong></li>
+                  {% endfor %}
+                </ul>
+              </details>
+              {% endif %}
+            </td>
+            <td class="texto-2 nowrap" data-label="{% trans 'Fecha' %}">{{ g.fecha|date:"d/m/Y" }}</td>
+            <td class="texto-2 nowrap" data-label="{% trans 'Pagado con' %}">{% if g.metodo_pago %}{{ g.metodo_pago.nombre }}{% else %}<span class="texto-3">{% trans "Sin medio" %}</span>{% endif %}</td>
+            <td class="num" data-label="{% trans 'Valor' %}">{% dinero g.en_periodo %}</td>
+            <td class="acciones">
+              {% if user.puede_registrar_gastos %}
+              <a class="btn btn--sm" href="{% url 'gastos:gasto_editar' g.pk %}" aria-label="{% blocktranslate with c=g.concepto %}Editar {{ c }}{% endblocktranslate %}">{% trans "Editar" %}</a>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="tabla-envoltura">
+  <div class="vacio">
+    <svg class="vacio__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+    <p class="vacio__titulo">
+      {% if dia %}{% blocktranslate with f=dia|date:"d/m/Y" %}No hay gastos el {{ f }}{% endblocktranslate %}{% else %}{% blocktranslate with f=mes|date:"F Y" %}No hay gastos en {{ f }}{% endblocktranslate %}{% endif %}
+      {% if solo_rapidas %}({% trans "Comidas rápidas" %}){% endif %}
+    </p>
+    {% if user.puede_registrar_gastos %}
+    <p style="margin-top: var(--espacio-4)">
+      <a class="btn btn--primario" href="{% url 'gastos:gasto_registrar' %}">{% trans "+ Registrar gasto" %}</a>
+    </p>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

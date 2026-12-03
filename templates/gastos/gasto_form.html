@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% load i18n dinero humanize %}
+
+{% block contenido %}
+{% url 'gastos:gasto_list' as url_volver %}
+{% include "partials/_volver.html" with volver_url=url_volver volver_texto=_("Volver a Gastos") %}
+<p class="migas">
+  <a href="{% url 'gastos:gasto_list' %}">{% trans "Gastos" %}</a> /
+  {% if modo == 'editar' %}{% trans "Editar" %}{% else %}{% trans "Registrar" %}{% endif %}
+</p>
+
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__texto">
+    <h1>{% if modo == 'editar' %}{% trans "Editar gasto" %}{% else %}{% trans "Registrar gasto" %}{% endif %}</h1>
+  </div>
+</div>
+
+<div class="rejilla-2">
+  <div class="tarjeta">
+    <div class="tarjeta__cuerpo">
+      <form method="post" class="form" data-una-vez novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="form__no-campo" role="alert">
+            {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+          </div>
+        {% endif %}
+
+        {% include "partials/_form_field.html" with field=form.categoria_gasto %}
+        {% include "partials/_form_field.html" with field=form.concepto %}
+        {% include "partials/_form_field.html" with field=form.valor %}
+        {% include "partials/_form_field.html" with field=form.metodo_pago %}
+        {% include "partials/_form_field.html" with field=form.negocio %}
+        {% include "partials/_form_field.html" with field=form.fecha %}
+        {% include "partials/_form_field.html" with field=form.observaciones %}
+        {% include "partials/_form_field.html" with field=form.de_la_base %}
+        {% include "partials/_form_field.html" with field=form.reparte %}
+        <div class="gasto-reparto" data-reparto>
+          {% include "partials/_form_field.html" with field=form.cubre_desde %}
+          {% include "partials/_form_field.html" with field=form.cubre_hasta %}
+          <p class="texto-sm texto-2" data-reparto-resumen aria-live="polite"
+             data-texto="{% trans 'por día' %}" data-texto-dias="{% trans 'días' %}"></p>
+        </div>
+
+        <div class="form__acciones">
+          <button type="submit" class="btn btn--primario">
+            {% if modo == 'editar' %}{% trans "Guardar cambios" %}{% else %}{% trans "Registrar gasto" %}{% endif %}
+          </button>
+          <a class="btn" href="{% url 'gastos:gasto_list' %}">{% trans "Cancelar" %}</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  {% if modo != 'editar' %}
+  <div class="tabla-envoltura">
+    <div class="tarjeta__titulo">
+      {% trans "Últimos gastos" %}
+      <a class="tarjeta__enlace" href="{% url 'gastos:gasto_list' %}">{% trans "Ver todos" %} &rarr;</a>
+    </div>
+    {% if recientes %}
+      {% for g in recientes %}
+      <div class="lista-estados__item">
+        <span>
+          <strong>{{ g.concepto }}</strong><br>
+          <span class="texto-2 texto-sm">{{ g.categoria_gasto.nombre }} · {{ g.fecha|date:"d/m/Y" }}</span>
+        </span>
+        <strong style="margin-left: auto">{% dinero g.valor %}</strong>
+        <a class="btn btn--sm" href="{% url 'gastos:gasto_editar' g.pk %}" aria-label="{% blocktranslate with c=g.concepto %}Editar {{ c }}{% endblocktranslate %}">{% trans "Editar" %}</a>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="vacio"><p class="vacio__titulo">{% trans "Sin gastos" %}</p><p>{% trans "Los gastos que registres aparecerán aquí." %}</p></div>
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="tarjeta">
+    <div class="tarjeta__cuerpo texto-2 texto-sm">
+      <p>{% trans "Editar un gasto corrige un registro existente; no crea uno nuevo." %}</p>
+      <p style="margin-top: var(--espacio-2)">{% trans "Registrado por" %} 
+        {{ gasto.usuario.get_full_name|default:gasto.usuario.username|default:"—" }}.</p>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    var caja = document.querySelector("[data-reparto]");
+    if (!caja) return;
+    var marca = document.querySelector('input[name="reparte"]');
+    var valor = document.querySelector('input[name="valor"]');
+    var desde = document.querySelector('input[name="cubre_desde"]');
+    var hasta = document.querySelector('input[name="cubre_hasta"]');
+    var resumen = caja.querySelector("[data-reparto-resumen]");
+
+    function actualizar() {
+      caja.hidden = !marca.checked;
+      resumen.textContent = "";
+      if (!desde.value || !hasta.value || hasta.value < desde.value) return;
+      var dias = Math.round((new Date(hasta.value) - new Date(desde.value)) / 86400000) + 1;
+      var total = parseFloat(valor.value) || 0;
+      if (!total) return;
+      resumen.textContent = dias + " " + resumen.dataset.textoDias + " · $"
+        + Math.floor(total / dias).toLocaleString("es-CO") + " " + resumen.dataset.texto;
+    }
+    [marca, valor, desde, hasta].forEach(function (el) {
+      el.addEventListener("input", actualizar);
+    });
+    actualizar();
+  })();
+</script>
+{% endblock %}

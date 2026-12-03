@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block contenido %}
+{% url 'configuracion' as url_config %}
+{% include "partials/_volver.html" with volver_url=url_config volver_texto=_("Volver a Configuración") %}
+
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__texto">
+    <h1>{% trans "Preferencias" %}</h1>
+    <p class="texto-2">{% trans "Idioma, colores y moneda. Se guardan en este navegador; puedes restablecerlas cuando quieras." %}</p>
+  </div>
+</div>
+
+<form method="post" action="{% url 'preferencias:guardar' %}" class="pref-form" data-pref-form>
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{% url 'preferencias:preferencias' %}">
+
+  <section class="tarjeta pref-bloque">
+    <div class="tarjeta__titulo">{% trans "Idioma" %}</div>
+    <div class="tarjeta__cuerpo">
+      <div class="campo">
+        <label class="campo__label" for="pref-idioma">{% trans "Idioma de la interfaz" %}</label>
+        <select id="pref-idioma" name="idioma" class="control">
+          {% for codigo, nombre in pref_idiomas %}
+            <option value="{{ codigo }}" {% if codigo == pref_idioma %}selected{% endif %}>{{ nombre }}</option>
+          {% endfor %}
+        </select>
+        <p class="campo__ayuda">{% trans "Los nombres de productos, clientes y datos que tú escribes no se traducen." %}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="tarjeta pref-bloque">
+    <div class="tarjeta__titulo">{% trans "Tema de color" %}</div>
+    <div class="tarjeta__cuerpo">
+      <div class="pref-temas" role="radiogroup" aria-label="{% trans 'Tema de color' %}">
+        {% for t in pref_temas %}
+        <label class="pref-tema {% if t.clave == pref_tema %}pref-tema--activo{% endif %}" data-tema-opcion="{{ t.clave }}">
+          <input type="radio" name="tema" value="{{ t.clave }}" {% if t.clave == pref_tema %}checked{% endif %}>
+          <span class="pref-tema__muestra" aria-hidden="true">
+            {% for c in t.muestras %}<span style="background: {{ c }}"></span>{% endfor %}
+          </span>
+          <span class="pref-tema__nombre">{{ t.nombre }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="tarjeta pref-bloque">
+    <div class="tarjeta__titulo">{% trans "Moneda" %}</div>
+    <div class="tarjeta__cuerpo">
+      <div class="campo">
+        <label class="campo__label" for="pref-moneda">{% trans "Moneda para mostrar los importes" %}</label>
+        <select id="pref-moneda" name="moneda" class="control">
+          {% for codigo, m in pref_monedas.items %}
+            <option value="{{ codigo }}" {% if codigo == pref_moneda_codigo %}selected{% endif %}>
+              {{ m.nombre }} ({{ m.simbolo }})
+            </option>
+          {% endfor %}
+        </select>
+        <p class="campo__ayuda">{% trans "Solo cambia el símbolo y el formato. No aplica tasa de cambio ni modifica los valores guardados." %}</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="pref-acciones">
+    <button type="submit" class="btn btn--primario">{% trans "Guardar preferencias" %}</button>
+    <button type="submit" name="accion" value="restablecer" class="btn btn--sutil"
+            formnovalidate data-pref-restablecer>
+      {% trans "Restablecer a los valores por defecto" %}
+    </button>
+  </div>
+</form>
+{% endblock %}

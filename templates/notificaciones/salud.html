@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block contenido %}
+{% url 'configuracion' as url_volver %}
+{% include "partials/_volver.html" with volver_url=url_volver %}
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__texto">
+    <h1>{% trans "Salud del sistema" %}</h1>
+    <p class="texto-2">{% trans "Si algo falla, también te llega como notificación (y al celular, si las activaste)." %}</p>
+  </div>
+  <div class="pagina-encabezado__acciones">
+    <a class="btn" href="{{ request.path }}">{% trans "Actualizar" %}</a>
+  </div>
+</div>
+
+<div class="tabla-envoltura" style="margin-bottom: var(--espacio-5)">
+  <div class="tarjeta__titulo">{% trans "Chequeos" %}</div>
+  <div class="tabla-scroll">
+    <table class="tabla tabla--tarjetas">
+      <tbody>
+        {% for c in chequeos %}
+        <tr>
+          <td class="celda-titulo">{{ c.nombre }}</td>
+          <td>
+            {% if c.nivel == 'ok' %}<span class="badge badge--exito">{% trans "Bien" %}</span>
+            {% elif c.nivel == 'aviso' %}<span class="badge badge--aviso">{% trans "Revisar" %}</span>
+            {% else %}<span class="badge badge--error">{% trans "Problema" %}</span>{% endif %}
+          </td>
+          <td class="texto-2">{{ c.detalle }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="rejilla-2">
+  <div class="tabla-envoltura">
+    <div class="tarjeta__titulo">
+      <span>{% trans "Alertas sin revisar" %}</span>
+      {% if alertas %}
+      <form method="post" action="{% url 'notificaciones:alertas_revisadas' %}" data-una-vez>
+        {% csrf_token %}
+        <button type="submit" class="btn btn--sm">{% trans "Marcar como revisadas" %}</button>
+      </form>
+      {% endif %}
+    </div>
+    {% if alertas %}
+    <ul class="notif-lista">
+      {% for n in alertas %}
+      <li class="notif {% if not n.leida %}notif--no-leida{% endif %}">
+        <span class="notif__enlace">
+          <span class="notif__msg">{{ n.mensaje }}</span>
+          <span class="notif__meta">{{ n.fecha|date:"d/m/Y H:i" }}</span>
+        </span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="vacio"><p class="vacio__titulo">{% trans "Sin alertas" %}</p><p>{% trans "No hay errores por revisar. Las alertas anteriores siguen en Notificaciones." %}</p></div>
+    {% endif %}
+  </div>
+
+  <div class="tabla-envoltura">
+    <div class="tarjeta__titulo">{% trans "Dispositivos con notificaciones" %}</div>
+    {% if dispositivos %}
+    <div class="tabla-scroll">
+      <table class="tabla tabla--tarjetas">
+        <tbody>
+          {% for d in dispositivos %}
+          <tr>
+            <td class="celda-titulo">{{ d.usuario }}</td>
+            <td class="texto-2 texto-sm">{{ d.navegador|truncatechars:60 }}</td>
+            <td class="texto-2 nowrap">{{ d.creada_en|date:"d/m/Y" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="vacio"><p class="vacio__titulo">{% trans "Ninguno todavía" %}</p><p>{% trans "Cada persona las activa desde Notificaciones, en su celular o tablet." %}</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

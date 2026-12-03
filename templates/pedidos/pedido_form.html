@@ -1,0 +1,586 @@
+{% extends "base.html" %}
+{% load i18n widget_tweaks %}
+
+{% block contenido %}
+{% url 'pedidos:pedido_list' as url_volver %}
+{% include "partials/_volver.html" with volver_url=url_volver volver_texto=_("Volver a Pedidos") %}
+{% if edicion %}
+<p class="migas"><a href="{% url 'pedidos:pedido_list' %}">{% trans "Pedidos" %}</a> / <a href="{% url 'pedidos:pedido_detail' pedido.pk %}">#{{ pedido.pk }}</a> / {% trans "Editar" %}</p>
+
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__texto"><h1>{% blocktranslate with n=pedido.pk %}Editar pedido #{{ n }}{% endblocktranslate %}</h1></div>
+</div>
+{% else %}
+<p class="migas"><a href="{% url 'pedidos:pedido_list' %}">{% trans "Pedidos" %}</a> / {% trans "Nuevo" %}</p>
+
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__texto"><h1>{% trans "Nuevo pedido" %}</h1></div>
+</div>
+{% endif %}
+
+<form method="post" data-una-vez novalidate>
+  {% csrf_token %}
+
+  {% if cabecera.non_field_errors %}
+    <div class="form__no-campo" role="alert">
+      {% for error in cabecera.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+    </div>
+  {% endif %}
+  {% if formset.non_form_errors %}
+    <div class="form__no-campo" role="alert">
+      {% for error in formset.non_form_errors %}<div>{{ error }}</div>{% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="rejilla-2" style="margin-bottom: var(--espacio-5)">
+    {% if edicion %}
+    <div class="tarjeta">
+      <div class="tarjeta__titulo">{% trans "Cliente" %}</div>
+      <div class="tarjeta__cuerpo apilar">
+        <p><strong>{{ pedido.cliente }}</strong>{% if pedido.cliente.telefono %} · {{ pedido.cliente.telefono }}{% endif %}</p>
+        <p class="texto-sm texto-2">{% trans "Estado" %}: {{ pedido.get_estado_display }} · {% trans "Origen" %}: {{ pedido.get_origen_display }}</p>
+        {% if pagado %}
+          <p class="texto-sm">{% blocktranslate with v=pagado|floatformat:"0g" %}Ya pagó ${{ v }}: el total no puede quedar por debajo de eso.{% endblocktranslate %}</p>
+        {% endif %}
+        {% if convertido_a_cuenta %}
+          <p class="texto-sm">{% trans "Está cargado a la cuenta del cliente: si el total cambia, la diferencia se ajusta en su cuenta." %}</p>
+        {% endif %}
+        <p class="texto-sm texto-2">{% trans "Cocina recibe un aviso con lo que cambió." %}</p>
+        <input type="hidden" id="id_cliente" value="{{ pedido.cliente_id }}">
+      </div>
+    </div>
+    {% else %}
+    <div class="tarjeta">
+      <div class="tarjeta__titulo">{% trans "Cliente" %}</div>
+      <div class="tarjeta__cuerpo form">
+        <label class="buscador" data-cliente-buscador hidden>
+          <span class="solo-lectores">{% trans "Buscar cliente" %}</span>
+          <svg class="buscador__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="search" class="control" autocomplete="off" data-cliente-filtro
+                 placeholder="{% trans 'Buscar por nombre, apartamento o teléfono…' %}">
+        </label>
+        {% include "partials/_form_field.html" with field=cabecera.cliente %}
+        <p class="texto-sm texto-2 cliente-rapido__pie" data-cliente-resultado aria-live="polite"
+           data-texto-encontrados="{% trans 'coincidencias' %}" data-texto-ninguno="{% trans 'Ningún cliente coincide. Puedes crearlo con «+ Cliente nuevo».' %}"></p>
+        <button type="button" class="btn btn--sm" data-cliente-nuevo hidden>{% trans "+ Cliente nuevo" %}</button>
+        {% url 'clientes:cliente_crear' as url_cli_nuevo %}
+        <p class="texto-sm texto-2 cliente-rapido__pie" data-cliente-sin-js>
+          {% blocktranslate %}¿Cliente nuevo? <a href="{{ url_cli_nuevo }}">Regístralo primero</a>.{% endblocktranslate %}
+        </p>
+      </div>
+    </div>
+    {% endif %}
+    <div class="tarjeta">
+      <div class="tarjeta__titulo">{% trans "Datos del pedido" %}</div>
+      <div class="tarjeta__cuerpo form">
+        {% if not edicion %}
+        <div class="campo">
+          <span class="campo__label">{% trans "Origen" %}</span>
+          <div class="opciones-radio">
+            {% for radio in cabecera.origen %}
+              <label class="opcion-radio">{{ radio.tag }} <span>{{ radio.choice_label }}</span></label>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+        {% include "partials/_form_field.html" with field=cabecera.metodo_pago %}
+        <div class="form" data-pago-dividido>
+          <label class="opcion-radio">{{ cabecera.dividir_pago }} <span>{{ cabecera.dividir_pago.label }}</span></label>
+          <div class="form" data-pago-dividido-campos>
+            {% include "partials/_form_field.html" with field=cabecera.otro_metodo_pago %}
+            {% include "partials/_form_field.html" with field=cabecera.valor_primer_medio %}
+            <p class="texto-sm" data-pago-resto aria-live="polite"
+               data-texto-resto="{% trans 'Por el segundo medio:' %}"
+               data-texto-excede="{% trans 'Debe ser menor que el total.' %}"></p>
+          </div>
+        </div>
+        <div data-campo-billete>
+          {% include "partials/_form_field.html" with field=cabecera.billete %}
+          <p class="texto-sm" data-vueltas aria-live="polite"
+             data-texto-vueltas="{% trans 'Vueltas:' %}" data-texto-falta="{% trans 'No alcanza para el total.' %}"
+             data-texto-exacto="{% trans 'Justo el total, sin vueltas.' %}"></p>
+        </div>
+        <div class="entrega-campos" data-entrega>
+          {% include "partials/_form_field.html" with field=cabecera.entrega_tipo %}
+          <div data-entrega-hora>{% include "partials/_form_field.html" with field=cabecera.entrega_hora %}</div>
+        </div>
+        {% include "partials/_form_field.html" with field=cabecera.observaciones %}
+      </div>
+    </div>
+  </div>
+
+  <div class="tabla-envoltura">
+    <div class="tarjeta__titulo">
+      {% trans "Productos" %}
+      <button type="button" class="btn btn--sm" data-agregar-linea>{% trans "+ Agregar producto" %}</button>
+    </div>
+    <div class="tabla-scroll">
+      <table class="tabla tabla--lineas">
+        <thead>
+          <tr>
+            <th scope="col" style="min-width: 220px">{% trans "Producto" %}</th>
+            <th scope="col" style="width: 110px">{% trans "Cantidad" %}</th>
+            <th scope="col">{% trans "Nota" %}</th>
+            <th scope="col" class="num" style="width: 120px">{% trans "Subtotal" %}</th>
+            {% if edicion %}<th scope="col" style="width: 60px"><span class="solo-lectores">{% trans "Quitar" %}</span></th>{% endif %}
+          </tr>
+        </thead>
+        <tbody id="lineas" data-texto-buscar="{% trans 'Escribe para buscar el producto…' %}"
+               data-texto-etiqueta="{% trans 'Buscar producto' %}"
+               data-texto-ninguno="{% trans 'Ningún producto coincide.' %}">
+          {{ formset.management_form }}
+          {% for f in formset %}
+          <tr class="linea">
+            <td class="linea__celda-producto" data-label="{% trans 'Producto' %}">
+              {% if edicion %}{{ f.detalle }}{% endif %}
+              {% render_field f.producto class="control linea__producto" %}
+              {% for e in f.producto.errors %}<span class="campo__msg" role="alert">{{ e }}</span>{% endfor %}
+            </td>
+            <td class="linea__celda-cantidad" data-label="{% trans 'Cantidad' %}">
+              {% render_field f.cantidad type="number" min="1" class="control linea__cantidad" %}
+              {% for e in f.cantidad.errors %}<span class="campo__msg" role="alert">{{ e }}</span>{% endfor %}
+            </td>
+            <td class="linea__celda-nota" data-label="{% trans 'Nota' %}">{% render_field f.observaciones class="control" %}</td>
+            <td class="num linea__subtotal" data-label="{% trans 'Subtotal' %}">$0</td>
+            {% if edicion %}
+            <td><button type="button" class="btn btn--sm" data-quitar-linea aria-label="{% trans 'Quitar producto' %}" title="{% trans 'Quitar producto' %}">✕</button></td>
+            {% endif %}
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr><td colspan="3">{% trans "Total" %}</td><td class="num" id="lineas-total">$0</td>{% if edicion %}<td></td>{% endif %}</tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+  <div class="form__acciones" style="margin-top: var(--espacio-5)">
+    {% if edicion %}
+    <button type="submit" class="btn btn--primario">{% trans "Guardar cambios" %}</button>
+    <a class="btn" href="{% url 'pedidos:pedido_detail' pedido.pk %}">{% trans "Cancelar" %}</a>
+    {% else %}
+    <button type="submit" class="btn btn--primario">{% trans "Crear pedido" %}</button>
+    <a class="btn" href="{% url 'pedidos:pedido_list' %}">{% trans "Cancelar" %}</a>
+    {% endif %}
+  </div>
+</form>
+
+{% if not edicion %}
+<dialog class="modal" id="dialogo-cliente-rapido" data-cliente-dialogo aria-labelledby="cliente-rapido-titulo">
+  <form method="post" action="{% url 'clientes:cliente_rapido' %}" class="form" data-cliente-form novalidate
+        data-texto-error="{% trans 'No se pudo crear el cliente. Revisa la conexión e inténtalo de nuevo.' %}">
+    {% csrf_token %}
+    <div class="modal__cuerpo apilar">
+      <h2 class="modal__titulo" id="cliente-rapido-titulo">{% trans "Cliente nuevo" %}</h2>
+      <div class="form__no-campo" role="alert" data-cliente-errores hidden></div>
+      {% include "partials/_form_field.html" with field=cliente_form.nombre_o_referencia %}
+      {% include "partials/_form_field.html" with field=cliente_form.telefono %}
+      <div class="campo campo--switch">
+        <label class="switch">
+          <input type="checkbox" name="{{ cliente_form.cuenta_acumulada_activa.html_name }}" id="{{ cliente_form.cuenta_acumulada_activa.id_for_label }}">
+          <span class="switch__track" aria-hidden="true"></span>
+        </label>
+        <span>
+          <span class="campo__label">{% trans "Habilitar cuenta acumulada" %}</span>
+          <span class="campo__ayuda">{% trans "Permite dejar pedidos con saldo pendiente para pagar después." %}</span>
+        </span>
+      </div>
+    </div>
+    <div class="modal__acciones">
+      <button type="button" class="btn" data-cliente-cancelar>{% trans "Cancelar" %}</button>
+      <button type="submit" class="btn btn--primario">{% trans "Crear y elegir" %}</button>
+    </div>
+  </form>
+</dialog>
+{% endif %}
+
+{{ precios|json_script:"precios-productos" }}
+{{ acuerdos|json_script:"acuerdos-clientes" }}
+{{ ids_efectivo|json_script:"ids-efectivo" }}
+{% if edicion %}{{ precios_lineas|json_script:"precios-lineas" }}{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    var precios = {};
+    try { precios = JSON.parse(document.getElementById("precios-productos").textContent); } catch (e) {}
+    var acuerdos = { clientes: [], productos: [], menus: [], especiales: {}, descuento: 0 };
+    try { acuerdos = JSON.parse(document.getElementById("acuerdos-clientes").textContent); } catch (e) {}
+    var selectCliente = document.getElementById("id_cliente");
+    // Al editar, la línea que ya estaba conserva el precio con que se vendió.
+    var preciosLineas = {};
+    try { preciosLineas = JSON.parse(document.getElementById("precios-lineas").textContent); } catch (e) {}
+
+    function precioFila(fila, productoId) {
+      var detalle = fila.querySelector("input[name$='-detalle']");
+      var guardado = detalle && preciosLineas[detalle.value];
+      if (guardado && guardado.producto === productoId) return guardado.precio;
+      return precioDe(productoId);
+    }
+
+    // Misma regla de `precio_de_venta` en el servidor, que es el que cobra.
+    function precioDe(productoId) {
+      var precio = precios[productoId] || 0;
+      var conAcuerdo = selectCliente && acuerdos.clientes.indexOf(selectCliente.value) !== -1;
+      if (!conAcuerdo || acuerdos.productos.indexOf(productoId) === -1) return precio;
+      var rebajado = precio > acuerdos.descuento ? precio - acuerdos.descuento : precio;
+      var especial = acuerdos.especiales[selectCliente.value];
+      return especial && acuerdos.menus.indexOf(productoId) !== -1 ? Math.min(especial, rebajado) : rebajado;
+    }
+    var lineas = document.getElementById("lineas");
+    var totalForms = document.getElementById("id_form-TOTAL_FORMS");
+
+    function fmt(n) { return "$" + Math.round(n).toLocaleString("es-CO"); }
+
+    function recalcular() {
+      var total = 0;
+      lineas.querySelectorAll(".linea").forEach(function (fila) {
+        var prod = fila.querySelector(".linea__producto");
+        var cant = fila.querySelector(".linea__cantidad");
+        var sub = fila.querySelector(".linea__subtotal");
+        var precio = prod ? precioFila(fila, prod.value) : 0;
+        var n = parseInt(cant && cant.value, 10) || 0;
+        var s = precio * n;
+        if (sub) sub.textContent = fmt(s);
+        total += s;
+      });
+      var tt = document.getElementById("lineas-total");
+      if (tt) tt.textContent = fmt(total);
+      totalPedido = total;
+      pintarBillete();
+    }
+    if (selectCliente) selectCliente.addEventListener("change", recalcular);
+
+    // ---- Billete: solo con efectivo; las vueltas salen del total en pantalla
+    var totalPedido = 0;
+    var efectivo = [];
+    try { efectivo = JSON.parse(document.getElementById("ids-efectivo").textContent).map(String); } catch (e) {}
+    var metodo = document.getElementById("id_metodo_pago");
+    var campoBillete = document.querySelector("[data-campo-billete]");
+    var billete = document.getElementById("id_billete");
+    var txtVueltas = document.querySelector("[data-vueltas]");
+
+    // ---- Pago con dos medios: el segundo se lleva lo que falte del total
+    var bloqueDividido = document.querySelector("[data-pago-dividido]");
+    var camposDividido = document.querySelector("[data-pago-dividido-campos]");
+    var casillaDividir = document.getElementById("id_dividir_pago");
+    var valorPrimero = document.getElementById("id_valor_primer_medio");
+    var txtResto = document.querySelector("[data-pago-resto]");
+
+    function dividiendo() { return !!(casillaDividir && casillaDividir.checked && metodo && metodo.value); }
+
+    function pintarPagoDividido() {
+      if (!bloqueDividido || !camposDividido || !valorPrimero || !txtResto) return;
+      bloqueDividido.hidden = !metodo.value;
+      camposDividido.hidden = !dividiendo();
+      var v = parseInt(valorPrimero.value, 10) || 0;
+      var excede = v > 0 && totalPedido > 0 && v >= totalPedido;
+      txtResto.classList.toggle("dinero-debe", excede);
+      if (!v || !totalPedido) txtResto.textContent = "";
+      else if (excede) txtResto.textContent = txtResto.dataset.textoExcede;
+      else txtResto.textContent = txtResto.dataset.textoResto + " " + fmt(totalPedido - v);
+    }
+    if (casillaDividir) casillaDividir.addEventListener("change", function () {
+      pintarBillete();
+      if (dividiendo() && !document.getElementById("id_otro_metodo_pago").value) {
+        document.getElementById("id_otro_metodo_pago").focus();
+      }
+    });
+    if (valorPrimero) valorPrimero.addEventListener("input", pintarPagoDividido);
+
+    function pintarBillete() {
+      if (!metodo || !campoBillete || !billete || !txtVueltas) return;
+      pintarPagoDividido();
+      campoBillete.hidden = efectivo.indexOf(metodo.value) === -1 || dividiendo();
+      var b = parseInt(billete.value, 10) || 0;
+      var falta = b > 0 && totalPedido > 0 && b < totalPedido;
+      txtVueltas.classList.toggle("dinero-debe", falta);
+      txtVueltas.classList.toggle("dinero-ok", !falta);
+      if (!b || !totalPedido) txtVueltas.textContent = "";
+      else if (falta) txtVueltas.textContent = txtVueltas.dataset.textoFalta;
+      else if (b === totalPedido) txtVueltas.textContent = txtVueltas.dataset.textoExacto;
+      else txtVueltas.textContent = txtVueltas.dataset.textoVueltas + " " + fmt(b - totalPedido);
+    }
+    if (metodo && billete) {
+      metodo.addEventListener("change", function () {
+        pintarBillete();
+        if (!campoBillete.hidden) billete.focus();
+      });
+      billete.addEventListener("input", pintarBillete);
+    }
+
+    function agregar() {
+      var base = lineas.querySelector(".linea");
+      if (!base || !totalForms) return;
+      var i = parseInt(totalForms.value, 10);
+      var nueva = base.cloneNode(true);
+      nueva.querySelectorAll("[name], [id]").forEach(function (el) {
+        if (el.name) el.name = el.name.replace(/form-\d+-/, "form-" + i + "-");
+        if (el.id) el.id = el.id.replace(/form-\d+-/, "form-" + i + "-");
+        if (el.tagName === "SELECT") el.selectedIndex = 0;
+        else if (el.type !== "hidden" || /-detalle$/.test(el.name)) el.value = "";
+      });
+      nueva.querySelectorAll(".campo__msg").forEach(function (e) { e.remove(); });
+      nueva.querySelectorAll(".combo").forEach(function (e) { e.remove(); });
+      var sub = nueva.querySelector(".linea__subtotal");
+      if (sub) sub.textContent = "$0";
+      lineas.appendChild(nueva);
+      totalForms.value = i + 1;
+      montarBuscador(nueva);
+      var buscar = nueva.querySelector(".combo__entrada");
+      if (buscar) buscar.focus();
+    }
+
+    // ---- Producto: buscador por línea ------------------------------------
+    // El <select> real queda oculto y es el que se envía (sin JS se ve la
+    // lista de siempre). La lista de resultados va en el flujo, debajo del
+    // campo: dentro de .tabla-scroll una lista flotante quedaría recortada.
+    var contador = 0;
+    function normal(s) {
+      return (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+    }
+
+    function montarBuscador(fila) {
+      var select = fila.querySelector(".linea__producto");
+      if (!select) return;
+      var opciones = Array.prototype.slice.call(select.options)
+        .filter(function (o) { return o.value !== ""; })
+        .map(function (o) { return { value: o.value, text: o.text, clave: normal(o.text) }; });
+      var id = "combo-lista-" + (++contador);
+
+      var combo = document.createElement("div");
+      combo.className = "combo";
+      var entrada = document.createElement("input");
+      entrada.type = "text";
+      entrada.className = "control combo__entrada";
+      entrada.autocomplete = "off";
+      entrada.placeholder = lineas.dataset.textoBuscar;
+      entrada.setAttribute("aria-label", lineas.dataset.textoEtiqueta);
+      entrada.setAttribute("role", "combobox");
+      entrada.setAttribute("aria-autocomplete", "list");
+      entrada.setAttribute("aria-expanded", "false");
+      entrada.setAttribute("aria-controls", id);
+      var lista = document.createElement("ul");
+      lista.className = "combo__lista";
+      lista.id = id;
+      lista.setAttribute("role", "listbox");
+      lista.hidden = true;
+      combo.append(entrada, lista);
+      select.hidden = true;
+      select.tabIndex = -1;
+      select.after(combo);
+
+      var visibles = [];
+      var activo = -1;
+
+      function textoElegido() {
+        var o = select.options[select.selectedIndex];
+        return o && o.value ? o.text : "";
+      }
+      function cerrar() {
+        lista.hidden = true;
+        entrada.setAttribute("aria-expanded", "false");
+        entrada.removeAttribute("aria-activedescendant");
+      }
+      function marcar(i) {
+        activo = i;
+        lista.querySelectorAll("[role=option]").forEach(function (li, j) {
+          li.setAttribute("aria-selected", j === i ? "true" : "false");
+          if (j === i) {
+            entrada.setAttribute("aria-activedescendant", li.id);
+            li.scrollIntoView({ block: "nearest" });
+          }
+        });
+      }
+      function abrir() {
+        // Todas las palabras deben aparecer: «jug nar» → «Jugo de naranja».
+        var palabras = normal(entrada.value).trim().split(/\s+/).filter(Boolean);
+        visibles = opciones.filter(function (o) {
+          return palabras.every(function (p) { return o.clave.indexOf(p) !== -1; });
+        });
+        lista.replaceChildren();
+        if (!visibles.length) {
+          var vacio = document.createElement("li");
+          vacio.className = "combo__vacio";
+          vacio.textContent = lineas.dataset.textoNinguno;
+          lista.appendChild(vacio);
+        }
+        visibles.forEach(function (o, j) {
+          var li = document.createElement("li");
+          li.id = id + "-" + j;
+          li.className = "combo__opcion";
+          li.setAttribute("role", "option");
+          li.textContent = o.text;
+          li.addEventListener("mousedown", function (e) { e.preventDefault(); elegir(o); });
+          lista.appendChild(li);
+        });
+        lista.hidden = false;
+        entrada.setAttribute("aria-expanded", "true");
+        marcar(visibles.length ? 0 : -1);
+      }
+      function elegir(o) {
+        select.value = o.value;
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+        entrada.value = o.text;
+        cerrar();
+        // Para tomar pedidos rápido: cantidad 1 y el cursor pasa a la cantidad.
+        var cant = fila.querySelector(".linea__cantidad");
+        if (cant) {
+          if (!cant.value) {
+            cant.value = 1;
+            cant.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          cant.focus();
+          cant.select();
+        }
+      }
+
+      entrada.value = textoElegido();
+      entrada.addEventListener("input", abrir);
+      entrada.addEventListener("focus", function () { entrada.select(); });
+      entrada.addEventListener("click", function () { if (lista.hidden) abrir(); });
+      entrada.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          e.preventDefault();
+          if (lista.hidden) { abrir(); return; }
+          if (!visibles.length) return;
+          var paso = e.key === "ArrowDown" ? 1 : -1;
+          marcar((activo + paso + visibles.length) % visibles.length);
+        } else if (e.key === "Enter") {
+          if (!lista.hidden) {
+            e.preventDefault();  // Enter elige el producto, no envía el pedido
+            if (visibles[activo]) elegir(visibles[activo]);
+          }
+        } else if (e.key === "Escape") {
+          if (!lista.hidden) { e.preventDefault(); cerrar(); entrada.value = textoElegido(); }
+        }
+      });
+      entrada.addEventListener("blur", function () {
+        cerrar();
+        // Si borró el texto, la línea queda sin producto; si dejó texto a
+        // medias, vuelve a mostrar el producto que sí está elegido.
+        if (!entrada.value.trim() && select.value) {
+          select.value = "";
+          select.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+        entrada.value = textoElegido();
+      });
+    }
+
+    lineas.querySelectorAll(".linea").forEach(montarBuscador);
+
+    document.querySelectorAll("[data-agregar-linea]").forEach(function (b) {
+      b.addEventListener("click", agregar);
+    });
+    // Quitar una línea al editar: queda sin producto y el servidor la borra.
+    lineas.addEventListener("click", function (e) {
+      var boton = e.target.closest("[data-quitar-linea]");
+      if (!boton) return;
+      var fila = boton.closest(".linea");
+      var select = fila.querySelector(".linea__producto");
+      var cant = fila.querySelector(".linea__cantidad");
+      var entrada = fila.querySelector(".combo__entrada");
+      if (select) select.value = "";
+      if (cant) cant.value = "";
+      if (entrada) entrada.value = "";
+      fila.querySelectorAll("input[name$='-observaciones']").forEach(function (n) { n.value = ""; });
+      recalcular();
+    });
+    lineas.addEventListener("input", recalcular);
+    lineas.addEventListener("change", recalcular);
+    recalcular();
+  })();
+
+  // ---- Hora de entrega: el campo de hora solo cuando hace falta ----------
+  (function () {
+    var tipo = document.getElementById("id_entrega_tipo");
+    var caja = document.querySelector("[data-entrega-hora]");
+    if (!tipo || !caja) return;
+    function mostrar() {
+      var conHora = ["antes", "a_las", "despues"].indexOf(tipo.value) !== -1;
+      caja.hidden = !conHora;
+      if (conHora && document.activeElement === tipo) caja.querySelector("input").focus();
+    }
+    tipo.addEventListener("change", mostrar);
+    caja.hidden = ["antes", "a_las", "despues"].indexOf(tipo.value) === -1;
+  })();
+
+  // ---- Cliente: buscador + alta rápida --------------------------------
+  // El <select> se reconstruye con las opciones que coinciden (ocultar
+  // <option> no funciona en Safari). Si queda una sola, se elige sola.
+  (function () {
+    var select = document.getElementById("id_cliente");
+    var filtro = document.querySelector("[data-cliente-filtro]");
+    var resultado = document.querySelector("[data-cliente-resultado]");
+    if (!select || !filtro) return;
+    document.querySelector("[data-cliente-buscador]").hidden = false;
+    var vacia = select.options[0] && select.options[0].value === "" ? select.options[0] : null;
+    var todas = Array.prototype.slice.call(select.options)
+      .filter(function (o) { return o.value !== ""; })
+      .map(function (o) { return { value: o.value, text: o.text }; });
+
+    function normal(s) {
+      return (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    }
+    function pintar(lista, elegido) {
+      select.replaceChildren();
+      if (vacia) select.appendChild(vacia);
+      lista.forEach(function (o) { select.appendChild(new Option(o.text, o.value, false, o.value === elegido)); });
+    }
+    filtro.addEventListener("input", function () {
+      var q = normal(filtro.value).trim();
+      var elegido = select.value;
+      var lista = q ? todas.filter(function (o) { return normal(o.text).indexOf(q) !== -1; }) : todas;
+      if (lista.length === 1) elegido = lista[0].value;
+      pintar(lista, elegido);
+      if (!q) resultado.textContent = "";
+      else if (!lista.length) resultado.textContent = resultado.dataset.textoNinguno;
+      else resultado.textContent = lista.length + " " + resultado.dataset.textoEncontrados;
+    });
+
+    // Alta rápida en un diálogo, sin salir del pedido.
+    var dialogo = document.querySelector("[data-cliente-dialogo]");
+    var boton = document.querySelector("[data-cliente-nuevo]");
+    var form = document.querySelector("[data-cliente-form]");
+    var errores = document.querySelector("[data-cliente-errores]");
+    if (!dialogo || !boton || !form || !dialogo.showModal || !window.fetch) return;
+    boton.hidden = false;
+    var sinJs = document.querySelector("[data-cliente-sin-js]");
+    if (sinJs) sinJs.hidden = true;
+    var nombre = form.querySelector("[name=nombre_o_referencia]");
+    boton.addEventListener("click", function () {
+      form.reset();
+      errores.hidden = true;
+      if (nombre && filtro.value.trim()) nombre.value = filtro.value.trim();
+      dialogo.showModal();
+      if (nombre) nombre.focus();
+    });
+    form.querySelector("[data-cliente-cancelar]").addEventListener("click", function () { dialogo.close(); });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var enviar = form.querySelector("[type=submit]");
+      enviar.disabled = true;
+      fetch(form.action, { method: "POST", body: new FormData(form), credentials: "same-origin",
+                           headers: { "X-Requested-With": "fetch" } })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+        .then(function (res) {
+          if (!res.ok) {
+            errores.textContent = (res.d.errores || []).join(" ");
+            errores.hidden = false;
+            return;
+          }
+          todas.push({ value: String(res.d.id), text: res.d.texto });
+          todas.sort(function (a, b) { return a.text.localeCompare(b.text, "es"); });
+          filtro.value = "";
+          pintar(todas, String(res.d.id));
+          resultado.textContent = "✓ " + res.d.texto;
+          dialogo.close();
+        })
+        .catch(function () { errores.textContent = form.dataset.textoError; errores.hidden = false; })
+        .finally(function () { enviar.disabled = false; });
+    });
+  })();
+</script>
+{% endblock %}

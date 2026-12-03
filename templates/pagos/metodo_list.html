@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block contenido %}
+{% url 'pagos:pago_list' as url_volver %}
+{% include "partials/_volver.html" with volver_url=url_volver volver_texto=_("Volver a Pagos") %}
+<p class="migas"><a href="{% url 'pagos:pago_list' %}">{% trans "Pagos" %}</a> / {% trans "Métodos" %}</p>
+
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__texto">
+    <h1>{% trans "Métodos de pago" %}</h1>
+    <p class="texto-2">{% trans "Los métodos activos aparecen al registrar un pago." %}</p>
+  </div>
+</div>
+
+<div class="rejilla-2">
+  <div class="tabla-envoltura">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th scope="col">{% trans "Método" %}</th>
+          <th scope="col">{% trans "Estado" %}</th>
+          <th scope="col" class="acciones">{% trans "Acción" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in metodos %}
+        <tr>
+          <td>{{ m.nombre }}</td>
+          <td>
+            {% if m.estado == 'activo' %}
+              <span class="badge badge--exito">{% trans "Activo" %}</span>
+            {% else %}
+              <span class="badge badge--neutro">{% trans "Inactivo" %}</span>
+            {% endif %}
+          </td>
+          <td class="acciones">
+            <form method="post" action="{% url 'pagos:metodo_alternar' m.pk %}" data-una-vez>
+              {% csrf_token %}
+              <button type="submit" class="btn btn--sm {% if m.estado == 'activo' %}btn--peligro-sutil{% endif %}">
+                {% if m.estado == 'activo' %}{% trans "Desactivar" %}{% else %}{% trans "Reactivar" %}{% endif %}
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tarjeta">
+    <div class="tarjeta__titulo">{% trans "Nuevo método" %}</div>
+    <div class="tarjeta__cuerpo">
+      <form method="post" action="{% url 'pagos:metodo_crear' %}" class="form" data-una-vez>
+        {% csrf_token %}
+        {% include "partials/_form_field.html" with field=form.nombre %}
+        <button type="submit" class="btn btn--primario">{% trans "Crear método" %}</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

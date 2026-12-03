@@ -1,0 +1,31 @@
+{% load i18n %}
+{# Marcar varios productos del catálogo y añadirlos a la franja de una vez. #}
+{% if disponibles_por_categoria %}
+<form method="post" class="agregar-productos" data-agregar-productos data-una-vez>
+  {% csrf_token %}
+  <input type="search" class="control agregar-productos__buscar" placeholder="{% trans 'Buscar producto…' %}" aria-label="{% trans 'Buscar producto' %}" data-agregar-buscar>
+  {# Scroll propio: la lista larga no empuja el resto de la página hacia abajo. #}
+  <div class="agregar-productos__grupos" tabindex="0" role="region" aria-label="{% trans 'Productos para añadir' %}">
+  {% for categoria, productos in disponibles_por_categoria %}
+  <details class="agregar-productos__grupo" {% if categoria|lower == categoria_nuevos|lower or disponibles_por_categoria|length == 1 %}open{% endif %}>
+    <summary>{{ categoria }} <span class="texto-2">({{ productos|length }})</span></summary>
+    <div class="agregar-productos__lista">
+      {% for p in productos %}
+      <label class="opcion-chip opcion-chip--producto" data-nombre="{{ p.nombre|lower }}">
+        <input type="checkbox" name="productos" value="{{ p.pk }}">
+        <span>{{ p.nombre }}</span>
+        <span class="texto-2">${{ p.precio|floatformat:0 }}{% if not p.disponible %} · {% trans "agotado" %}{% endif %}</span>
+      </label>
+      {% endfor %}
+    </div>
+  </details>
+  {% endfor %}
+  </div>
+  <div class="items-tabla__barra">
+    <span class="texto-2 texto-sm" data-agregar-cuenta>{% trans "Marca los que quieras añadir." %}</span>
+    <button type="submit" name="accion" value="agregar_productos" class="btn btn--primario">+ {% trans "Añadir marcados" %}</button>
+  </div>
+</form>
+{% else %}
+<p class="texto-3">{% trans "Ya están todos los productos. Para agregar uno nuevo, créalo primero en Productos." %}</p>
+{% endif %}

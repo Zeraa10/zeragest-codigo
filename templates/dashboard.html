@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% load dinero humanize pedidos_tags i18n %}
+
+{% block contenido %}
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__texto">
+    <h1>{% trans "Panel" %}</h1>
+    <p class="texto-2">{% trans "Resumen general de ZeraGest." %}</p>
+  </div>
+  {% if not user.es_gestion and user.es_cocina %}
+  <div class="pagina-encabezado__acciones">
+    <a class="btn btn--primario" href="{% url 'pedidos:cocina' %}">{% trans "Abrir la pantalla de cocina" %}</a>
+  </div>
+  {% endif %}
+  {% if user.es_gestion %}
+  <div class="pagina-encabezado__acciones">
+    <a class="btn" href="{% url 'clientes:cliente_crear' %}">{% trans "+ Cliente" %}</a>
+    <a class="btn" href="{% url 'productos:producto_crear' %}">{% trans "+ Producto" %}</a>
+    <a class="btn btn--primario" href="{% url 'pedidos:pedido_crear' %}">{% trans "+ Nuevo pedido" %}</a>
+  </div>
+  {% endif %}
+</div>
+
+{% if salud_con_problemas %}
+<p class="aviso-linea" role="alert">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+  <span>{% trans "Algo no está funcionando bien (la app o el bot de WhatsApp)." %}</span>
+  <a href="{% url 'notificaciones:salud' %}">{% trans "Ver qué pasa" %}</a>
+</p>
+{% endif %}
+
+<section class="stats" aria-label="{% trans 'Indicadores' %}">
+  <div class="stat">
+    <span class="stat__icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h12l1 4H5zM5 6v14a1 1 0 0 0 1.4.9L9 20l3 1 3-1 2.6.9A1 1 0 0 0 19 20V6"/></svg></span>
+    <div class="stat__etiqueta">{% trans "Pedidos del día" %}</div>
+    <div class="stat__valor">{{ pedidos_hoy }}</div>
+    <div class="stat__pie">{% trans "registrados hoy" %}</div>
+  </div>
+  <div class="stat">
+    <span class="stat__icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8M21 7v6h-6"/></svg></span>
+    <div class="stat__etiqueta">{% trans "Ventas del día" %}</div>
+    <div class="stat__valor">{% dinero ventas_hoy %}</div>
+    <div class="stat__pie">{% trans "pagos de pedidos" %}</div>
+  </div>
+  <div class="stat {% if saldo_total %}stat--aviso{% endif %}">
+    <span class="stat__icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+    <div class="stat__etiqueta">{% trans "Saldo pendiente" %}</div>
+    <div class="stat__valor">{% dinero saldo_total %}</div>
+    <div class="stat__pie">{% blocktranslate count n=clientes_con_saldo %}{{ n }} cliente por cobrar{% plural %}{{ n }} clientes por cobrar{% endblocktranslate %}</div>
+  </div>
+  <div class="stat">
+    <span class="stat__icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01"/></svg></span>
+    <div class="stat__etiqueta">{% trans "Gastos de hoy" %}</div>
+    <div class="stat__valor">{% dinero gastos_hoy %}</div>
+    <div class="stat__pie">{% trans "con la parte de hoy de lo repartido" %}</div>
+  </div>
+</section>
+
+{% if vendidos_hoy %}
+{% trans "Vendidos hoy" as titulo_vendidos %}
+{% include "reportes/_vendidos_franja.html" with vendidos=vendidos_hoy titulo=titulo_vendidos %}
+{% endif %}
+
+<div class="panel-rejilla">
+  <div class="tarjeta">
+    <div class="tarjeta__titulo">{% trans "Ventas — últimos 7 días" %}</div>
+    <div class="grafico-caja">
+      <div class="grafico-lienzo"><canvas id="grafico-ventas" aria-label="Gráfico de ventas de los últimos 7 días" role="img"></canvas></div>
+    </div>
+  </div>
+
+  <div class="tarjeta">
+    <div class="tarjeta__titulo">{% trans "Estado de pedidos" %}</div>
+    <div class="lista-estados">
+      {% for e in estados_pedido %}
+      <div class="lista-estados__item">
+        <span class="lista-estados__punto punto--{{ e.clave|clase_estado_pedido }}" aria-hidden="true"></span>
+        <span>{{ e.etiqueta }}</span>
+        <span class="lista-estados__n">{{ e.n }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="tarjeta">
+  <div class="tarjeta__titulo">
+    {% trans "Últimos pedidos" %}
+    <a class="tarjeta__enlace" href="{% url 'pedidos:pedido_list' %}">{% trans "Ver todos" %} &rarr;</a>
+  </div>
+  {% if ultimos_pedidos %}
+  <div class="tabla-scroll">
+    <table class="tabla tabla--tarjetas tabla--pedidos">
+      <thead>
+        <tr>
+          <th scope="col">{% trans "Pedido" %}</th>
+          <th scope="col">{% trans "Cliente" %}</th>
+          <th scope="col">{% trans "Hora" %}</th>
+          <th scope="col" class="num">{% trans "Total" %}</th>
+          <th scope="col">{% trans "Origen" %}</th>
+          <th scope="col">{% trans "Estado" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in ultimos_pedidos %}
+        <tr>
+          <td class="ped-num" data-label="{% trans 'Pedido' %}"><a href="{% url 'pedidos:pedido_detail' p.pk %}">#{{ p.id }}</a></td>
+          <td class="celda-titulo">{{ p.cliente.nombre_o_referencia }}</td>
+          <td class="texto-2 ped-fecha" data-label="{% trans 'Hora' %}">{{ p.fecha|date:"H:i" }}</td>
+          <td class="num ped-total" data-label="{% trans 'Total' %}">{% dinero p.total %}</td>
+          <td class="ped-origen" data-label="{% trans 'Origen' %}">{% include "partials/_origen_pedido.html" with pedido=p %}</td>
+          <td class="ped-estado" data-label="{% trans 'Estado' %}"><span class="badge badge--{{ p.estado|clase_estado_pedido }}">{{ p.get_estado_display }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="vacio">
+    <p class="vacio__titulo">{% trans "Aún no hay pedidos registrados" %}</p>
+    {% if user.es_gestion %}
+    <p><a class="btn btn--primario" href="{% url 'pedidos:pedido_crear' %}" style="margin-top: var(--espacio-3)">{% trans "Crear el primero" %}</a></p>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+{{ grafico_ventas|json_script:"datos-ventas" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+  (function () {
+    var el = document.getElementById("grafico-ventas");
+    var crudo = document.getElementById("datos-ventas");
+    if (!el || !crudo || typeof Chart === "undefined") return;
+    var datos = JSON.parse(crudo.textContent);
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    new Chart(el, {
+      type: "bar",
+      data: {
+        labels: datos.labels,
+        datasets: [{ data: datos.valores, backgroundColor: "#33b3c4", borderRadius: 6, maxBarThickness: 40 }],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: reduce ? false : { duration: 400 },
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: function (c) { return "$" + c.parsed.y.toLocaleString("es-CO"); } } },
+        },
+        scales: {
+          x: { grid: { display: false } },
+          y: {
+            beginAtZero: true,
+            suggestedMax: 10000,
+            grid: { color: "#e4e5ef" },
+            ticks: {
+              precision: 0,
+              maxTicksLimit: 6,
+              callback: function (v) { return "$" + Number(v).toLocaleString("es-CO"); },
+            },
+          },
+        },
+      },
+    });
+  })();
+</script>
+{% endblock %}

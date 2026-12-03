@@ -1,0 +1,27 @@
+# Entorno y secretos
+.env
+.env.*
+!.env.example
+!deploy/.env.waha.example
+venv/
+*.pyc
+__pycache__/
+
+# Despliegue (Oracle Cloud)
+/backups/
+*.dump
+
+# Django
+/staticfiles/
+/media/
+*.log
+db.sqlite3
+
+# Editores / SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Excel del restaurante para cargar el histórico (datos reales: nunca al repo)
+importar/

@@ -1,0 +1,107 @@
+{% load static i18n %}
+{% with app=request.resolver_match.app_name url=request.resolver_match.url_name %}
+<aside class="sidebar" id="menu-lateral">
+  <a href="{% url 'dashboard' %}" class="sidebar__marca">
+    <img src="{% static 'img/isotipo-blanco.png' %}" alt="" class="sidebar__logo" width="42" height="30">
+    <span class="sidebar__nombre">ZeraGest</span>
+  </a>
+
+  <nav class="nav" aria-label="{% trans 'Menú principal' %}">
+    <a href="{% url 'dashboard' %}"
+       class="nav__link {% if url == 'dashboard' %}nav__link--activo{% endif %}"
+       {% if url == 'dashboard' %}aria-current="page"{% endif %}>
+      <svg class="nav__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>
+      <span class="nav__texto">{% trans "Panel" %}</span>
+    </a>
+
+    <p class="nav__grupo">{% trans "Operación" %}</p>
+    <a href="{% url 'pedidos:pedido_list' %}"
+       class="nav__link {% if app == 'pedidos' and url != 'cocina' %}nav__link--activo{% endif %}"
+       {% if app == 'pedidos' and url != 'cocina' %}aria-current="page"{% endif %}>
+      <svg class="nav__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 2h12l1 4H5zM5 6v14a1 1 0 0 0 1.4.9L9 20l3 1 3-1 2.6.9A1 1 0 0 0 19 20V6M9 11h6M9 15h4"/></svg>
+      <span class="nav__texto">{% trans "Pedidos" %}</span>
+    </a>
+
+    {% if user.es_cocina %}
+    <a href="{% url 'pedidos:cocina' %}"
+       class="nav__link {% if url == 'cocina' %}nav__link--activo{% endif %}"
+       {% if url == 'cocina' %}aria-current="page"{% endif %}>
+      <svg class="nav__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 13.9A4 4 0 0 1 7 6a5 5 0 0 1 10 0 4 4 0 0 1 1 7.9V20H6z"/><path d="M6 17h12"/></svg>
+      <span class="nav__texto">{% trans "Cocina" %}</span>
+    </a>
+    {% endif %}
+
+    {% if user.is_superuser or user.rol == 'ADMIN' or user.rol == 'ENCARGADO_PEDIDOS' %}
+    <a href="{% url 'whatsapp:mensaje_list' %}"
+       class="nav__link {% if app == 'whatsapp' %}nav__link--activo{% endif %}"
+       {% if app == 'whatsapp' %}aria-current="page"{% endif %}>
+      <svg class="nav__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.38 8.38 0 0 1-4-1L3 21l1.5-5.5a8.38 8.38 0 0 1-1-4A8.5 8.5 0 0 1 21 11.5z"/></svg>
+      <span class="nav__texto">WhatsApp</span>
+      {% if whatsapp_espera_humano %}<span class="nav__pill nav__pill--conteo">{{ whatsapp_espera_humano }}</span>{% endif %}
+    </a>
+    {% endif %}
+
+    {% if user.es_gestion %}
+    <p class="nav__grupo">{% trans "Gestión" %}</p>
+    <a href="{% url 'clientes:cliente_list' %}"
+       class="nav__link {% if app == 'clientes' %}nav__link--activo{% endif %}"
+       {% if app == 'clientes' %}aria-current="page"{% endif %}>
+      <svg class="nav__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+      <span class="nav__texto">{% trans "Clientes" %}</span>
+    </a>
+
+    <a href="{% url 'productos:producto_list' %}"
+       class="nav__link {% if app == 'productos' %}nav__link--activo{% endif %}"
+       {% if app == 'productos' %}aria-current="page"{% endif %}>
+      <svg class="nav__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9l9-6 9 6-9 6-9-6zM3 9v6l9 6 9-6V9"/></svg>
+      <span class="nav__texto">{% trans "Productos" %}</span>
+    </a>
+    {% endif %}
+
+    {% if user.es_gestion or user.is_superuser or user.rol == 'ADMIN' %}
+    <p class="nav__grupo">{% trans "Finanzas" %}</p>
+    {% endif %}
+    {% if user.es_gestion %}
+    <a href="{% url 'pagos:pago_list' %}"
+       class="nav__link {% if app == 'pagos' %}nav__link--activo{% endif %}"
+       {% if app == 'pagos' %}aria-current="page"{% endif %}>
+      <svg class="nav__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M2 10h20"/></svg>
+      <span class="nav__texto">{% trans "Pagos" %}</span>
+    </a>
+
+    <a href="{% url 'gastos:gasto_list' %}"
+       class="nav__link {% if app == 'gastos' %}nav__link--activo{% endif %}"
+       {% if app == 'gastos' %}aria-current="page"{% endif %}>
+      <svg class="nav__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <span class="nav__texto">{% trans "Gastos" %}</span>
+    </a>
+    {% endif %}
+
+    {% if user.is_superuser or user.rol == 'ADMIN' %}
+    <a href="{% url 'reportes:reporte_general' %}"
+       class="nav__link {% if app == 'reportes' %}nav__link--activo{% endif %}"
+       {% if app == 'reportes' %}aria-current="page"{% endif %}>
+      <svg class="nav__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4v16h16M8 15l3-4 3 3 4-6"/></svg>
+      <span class="nav__texto">{% trans "Reportes" %}</span>
+    </a>
+    {% endif %}
+  </nav>
+
+  <div class="sidebar__pie">
+    <a href="{% url 'configuracion' %}"
+       class="nav__link {% if url == 'configuracion' or app == 'notificaciones' or app == 'usuarios' %}nav__link--activo{% endif %}"
+       {% if url == 'configuracion' or app == 'notificaciones' or app == 'usuarios' %}aria-current="page"{% endif %}>
+      <svg class="nav__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>
+      <span class="nav__texto">{% trans "Configuración" %}</span>
+      {% if notificaciones_no_leidas %}<span class="nav__pill nav__pill--conteo">{{ notificaciones_no_leidas }}</span>{% endif %}
+    </a>
+    <form method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <button type="submit" class="nav__link nav__link--salir">
+        <svg class="nav__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        <span class="nav__texto">{% trans "Cerrar sesión" %}</span>
+      </button>
+    </form>
+  </div>
+</aside>
+{% endwith %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load i18n dinero humanize %}
+
+{% block contenido_ancho %}contenido--lectura{% endblock %}
+
+{% block contenido %}
+{% url 'productos:producto_list' as url_volver %}
+{% include "partials/_volver.html" with volver_url=url_volver volver_texto=_("Volver a Productos") %}
+<p class="migas"><a href="{% url 'productos:producto_list' %}">{% trans "Productos" %}</a> / {{ producto.nombre }}</p>
+
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__texto">
+    <h1>{{ producto.nombre }}</h1>
+    <p class="texto-2">{{ producto.categoria.nombre }}</p>
+  </div>
+  <div class="pagina-encabezado__acciones">
+    {% if producto.estado == 'activo' %}
+      <form method="post" action="{% url 'productos:producto_disponibilidad' producto.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.path }}">
+        <button type="submit" class="btn">
+          {% if producto.disponible %}{% trans "Marcar no disponible" %}{% else %}{% trans "Marcar disponible" %}{% endif %}
+        </button>
+      </form>
+      <a class="btn btn--primario" href="{% url 'productos:producto_editar' producto.pk %}">{% trans "Editar" %}</a>
+      <button type="button" class="btn btn--peligro-sutil"
+              data-confirmar="#dialogo-desactivar-producto"
+              data-form-action="{% url 'productos:producto_desactivar' producto.pk %}"
+              data-nombre="{{ producto.nombre }}">{% trans "Desactivar" %}</button>
+    {% else %}
+      <form method="post" action="{% url 'productos:producto_reactivar' producto.pk %}" data-una-vez>
+        {% csrf_token %}
+        <button type="submit" class="btn btn--primario">{% trans "Reactivar producto" %}</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="tarjeta">
+  <div class="tarjeta__cuerpo">
+    <dl class="definiciones">
+      <dt>{% trans "Precio" %}</dt><dd>{% dinero producto.precio %}</dd>
+      <dt>{% trans "Categoría" %}</dt><dd>{{ producto.categoria.nombre }}</dd>
+      <dt>{% trans "Disponibilidad" %}</dt>
+      <dd>
+        {% if producto.disponible %}
+          <span class="badge badge--acento">{% trans "Disponible" %}</span>
+        {% else %}
+          <span class="badge badge--aviso">{% trans "No disponible" %}</span>
+        {% endif %}
+      </dd>
+      <dt>{% trans "Estado" %}</dt>
+      <dd>
+        {% if producto.estado == 'activo' %}
+          <span class="badge badge--exito">{% trans "Activo" %}</span>
+        {% else %}
+          <span class="badge badge--error">{% trans "Inactivo" %}</span>
+        {% endif %}
+      </dd>
+      <dt>{% trans "Descripción" %}</dt><dd>{{ producto.descripcion|default:"—"|linebreaksbr }}</dd>
+      <dt>{% trans "Creado" %}</dt><dd>{{ producto.fecha_creacion|date:"d/m/Y H:i" }}</dd>
+    </dl>
+  </div>
+</div>
+
+{% include "partials/_dialogo_confirmar.html" with dialogo_id="dialogo-desactivar-producto" dialogo_titulo=_("Desactivar producto") dialogo_texto=_("El producto dejará de estar disponible para la venta y no se podrá agregar a pedidos. Se desactivará:") dialogo_boton=_("Desactivar") %}
+{% endblock %}

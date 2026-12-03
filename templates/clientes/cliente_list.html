@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% load dinero humanize i18n %}
+
+{% block contenido %}
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__texto">
+    <h1>{% trans "Clientes" %}</h1>
+  </div>
+  <div class="pagina-encabezado__acciones">
+    <a class="btn" href="{% url 'whatsapp:recordatorios' %}">{% trans "Recordar saldos" %}</a>
+    <a class="btn" href="{% url 'clientes:cliente_exportar' %}?{{ request.GET.urlencode }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg> Excel</a>
+    <a class="btn btn--primario" href="{% url 'clientes:cliente_crear' %}">{% trans "+ Nuevo cliente" %}</a>
+  </div>
+</div>
+
+<form method="get" class="barra-listado" role="search">
+  <label class="buscador">
+    <span class="solo-lectores">{% trans "Buscar cliente" %}</span>
+    <svg class="buscador__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    <input type="search" name="q" value="{{ q }}" placeholder="{% trans 'Buscar por nombre o teléfono…' %}" class="control">
+  </label>
+  <div class="chips">
+    <a class="chip {% if not saldo and not sin_telefono and mostrar != 'todos' %}chip--activo{% endif %}" href="{% querystring mostrar='activos' saldo=None sin_tel=None page=None %}">{% trans "Activos" %}</a>
+    <a class="chip {% if saldo %}chip--activo{% endif %}" href="{% querystring saldo='si' mostrar=None sin_tel=None page=None %}">{% trans "Con saldo" %}</a>
+    <a class="chip {% if sin_telefono %}chip--activo{% endif %}" href="{% querystring sin_tel='si' saldo=None mostrar=None page=None %}">{% trans "Cuenta sin teléfono" %}{% if n_sin_telefono %} <span class="chip__n">{{ n_sin_telefono }}</span>{% endif %}</a>
+    <a class="chip {% if mostrar == 'todos' %}chip--activo{% endif %}" href="{% querystring mostrar='todos' saldo=None sin_tel=None page=None %}">{% trans "Todos" %}</a>
+  </div>
+</form>
+
+{% if n_sin_telefono and not sin_telefono %}
+<p class="aviso-linea" role="status">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+  <span>{% blocktranslate count n=n_sin_telefono %}{{ n }} cliente con cuenta acumulada no tiene teléfono: no podrá consultar su saldo por WhatsApp ni recibir recordatorios.{% plural %}{{ n }} clientes con cuenta acumulada no tienen teléfono: no podrán consultar su saldo por WhatsApp ni recibir recordatorios.{% endblocktranslate %}</span>
+  <a href="{% querystring sin_tel='si' saldo=None mostrar=None page=None %}">{% trans "Ver cuáles" %}</a>
+</p>
+{% elif sin_telefono %}
+<p class="aviso-linea" role="status">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+  <span>{% trans "Agrégales el celular desde «Editar» para que puedan pedir su cuenta por WhatsApp y recibir recordatorios." %}</span>
+</p>
+{% endif %}
+
+<div class="tabla-envoltura">
+  {% if clientes %}
+  <div class="tabla-scroll">
+    <table class="tabla tabla--tarjetas">
+      <thead>
+        <tr>
+          <th scope="col">{% trans "Referencia" %}</th>
+          <th scope="col">{% trans "Nombre" %}</th>
+          <th scope="col">{% trans "Teléfono" %}</th>
+          <th scope="col" class="num">{% trans "Saldo pendiente" %}</th>
+          <th scope="col">{% trans "Cuenta acumulada" %}</th>
+          <th scope="col" class="acciones">{% trans "Acciones" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in clientes %}
+        <tr>
+          <td data-label="{% trans 'Referencia' %}"><span class="ref-codigo">{{ c.codigo }}</span></td>
+          <td class="celda-titulo">
+            <span class="celda-persona">
+              <span class="avatar-mini" aria-hidden="true">{{ c.iniciales }}</span>
+              <a href="{% url 'clientes:cliente_detail' c.pk %}">{{ c.nombre_o_referencia }}</a>
+              {% if c.estado != 'activo' %}<span class="badge badge--neutro">{% trans "Inactivo" %}</span>{% endif %}
+            </span>
+          </td>
+          <td class="texto-2" data-label="{% trans 'Teléfono' %}">{{ c.telefono|default:"—" }}</td>
+          <td class="num" data-label="{% trans 'Saldo pendiente' %}">
+            {% if c.saldo_pendiente > 0 %}
+              <span class="dinero-debe">{% dinero c.saldo_pendiente %}</span>
+            {% else %}
+              <span class="dinero-ok">$0</span>
+            {% endif %}
+          </td>
+          <td data-label="{% trans 'Cuenta acumulada' %}">
+            {% if c.estado == 'activo' %}
+            <form method="post" action="{% url 'clientes:cliente_cuenta' c.pk %}">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <label class="switch" title="{% trans 'Cuenta acumulada' %}">
+                <input type="checkbox" data-autosubmit {% if c.cuenta_acumulada_activa %}checked{% endif %}
+                       aria-label="Cuenta acumulada de {{ c.nombre_o_referencia }}">
+                <span class="switch__track" aria-hidden="true"></span>
+              </label>
+            </form>
+            {% elif c.cuenta_acumulada_activa %}
+              <span class="badge badge--neutro">{% trans "Activa" %}</span>
+            {% else %}—{% endif %}
+          </td>
+          <td class="acciones">
+            <a class="btn btn--sm" href="{% url 'clientes:cliente_detail' c.pk %}">{% trans "Ver historial" %}</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="vacio">
+    <svg class="vacio__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+    <p class="vacio__titulo">
+      {% if q %}Sin resultados para «{{ q }}»{% else %}Aún no hay clientes {% if saldo %}con saldo{% elif mostrar != 'todos' %}activos{% endif %}{% endif %}
+    </p>
+    {% if not q and not saldo %}<p>{% trans "Registra un cliente para asociarle pedidos y pagos." %}</p>{% endif %}
+    <p style="margin-top: var(--espacio-4)">
+      <a class="btn btn--primario" href="{% url 'clientes:cliente_crear' %}">+ Nuevo cliente</a>
+    </p>
+  </div>
+  {% endif %}
+</div>
+
+{% include "partials/_pagination.html" %}
+{% endblock %}

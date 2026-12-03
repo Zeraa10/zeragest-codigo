@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% load i18n dinero %}
+
+{% block contenido %}
+{% url 'pagos:pago_list' as url_volver %}
+{% include "partials/_volver.html" with volver_url=url_volver volver_texto=_("Volver a Pagos") %}
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__texto">
+    <h1>{% trans "Le debemos a clientes" %}</h1>
+    <p class="texto-2">{% trans "Vueltas que no se llevaron y plata que pagaron de más, cada una con su pedido." %}</p>
+  </div>
+</div>
+
+<form method="get" class="barra-listado" role="search">
+  <label class="buscador">
+    <span class="solo-lectores">{% trans "Buscar por cliente" %}</span>
+    <svg class="buscador__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    <input type="search" name="q" value="{{ q }}" placeholder="{% trans 'Buscar cliente…' %}" class="control">
+  </label>
+  <select name="ver" class="control" data-autosubmit aria-label="{% trans 'Qué mostrar' %}">
+    <option value="">{% trans "Pendientes" %}</option>
+    <option value="cerrados" {% if ver == 'cerrados' %}selected{% endif %}>{% trans "Saldados y anulados" %}</option>
+  </select>
+  <noscript><button type="submit" class="btn">{% trans "Filtrar" %}</button></noscript>
+</form>
+
+{% if ver != 'cerrados' and total %}
+<div class="resumen-dia">
+  <span class="resumen-dia__dato">{% trans "Total que debemos:" %} <strong>{% dinero total %}</strong></span>
+</div>
+{% endif %}
+
+<div class="tabla-envoltura">
+  {% if saldos %}
+  <div class="tabla-scroll">
+    <table class="tabla tabla--tarjetas">
+      <thead>
+        <tr>
+          <th scope="col">{% trans "Cliente" %}</th>
+          <th scope="col">{% trans "Pedido" %}</th>
+          <th scope="col">{% trans "Fecha" %}</th>
+          <th scope="col">{% trans "Tipo" %}</th>
+          <th scope="col">{% trans "Método" %}</th>
+          <th scope="col" class="num">{% if ver == 'cerrados' %}{% trans "Valor" %}{% else %}{% trans "Le debemos" %}{% endif %}</th>
+          <th scope="col">{% trans "Detalle" %}</th>
+          {% if ver != 'cerrados' %}<th scope="col"><span class="solo-lectores">{% trans "Acciones" %}</span></th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in saldos %}
+        <tr>
+          <td class="celda-titulo">{% if s.cliente %}<a href="{% url 'clientes:cliente_detail' s.cliente_id %}">{{ s.cliente.nombre_o_referencia }}</a>{% endif %}</td>
+          <td data-label="{% trans 'Pedido' %}"><a href="{% url 'pedidos:pedido_detail' s.pedido_id %}">#{{ s.pedido_id }}</a></td>
+          <td class="texto-2" data-label="{% trans 'Fecha' %}">{{ s.fecha|date:"d/m/Y H:i" }}</td>
+          <td data-label="{% trans 'Tipo' %}"><span class="badge badge--{% if s.tipo == 'vueltas' %}aviso{% else %}info{% endif %}">{{ s.get_tipo_display }}</span></td>
+          <td data-label="{% trans 'Método' %}">{{ s.metodo.nombre }}</td>
+          <td class="num" data-label="{% if ver == 'cerrados' %}{% trans 'Valor' %}{% else %}{% trans 'Le debemos' %}{% endif %}">{% if ver == 'cerrados' %}{% dinero s.valor %}{% else %}{% dinero s.pendiente %}{% endif %}</td>
+          <td data-label="{% trans 'Detalle' %}">
+            {% if ver == 'cerrados' %}<span class="badge badge--{% if s.estado == 'saldado' %}exito{% else %}neutro{% endif %}">{{ s.get_estado_display }}</span>{% endif %}
+            {% if s.nota %}<span class="texto-2 texto-sm">{{ s.nota }}</span>{% endif %}
+            {% if s.historial %}<p class="saldo-favor__historial">{{ s.historial }}</p>{% endif %}
+          </td>
+          {% if ver != 'cerrados' %}
+          <td data-label="{% trans 'Acciones' %}">
+            <div class="saldo-favor__acciones">
+              <form method="post" action="{% url 'pagos:saldo_entregar' s.pk %}" data-una-vez>
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button type="submit" class="btn btn--primario">{% trans "Ya se le entregó" %}</button>
+              </form>
+              {% if not s.usado %}
+              <form method="post" action="{% url 'pagos:saldo_anular' s.pk %}" data-una-vez>
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button type="submit" class="btn btn--peligro-sutil">{% trans "Anular" %}</button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="vacio">
+    <p class="vacio__titulo">{% if ver == 'cerrados' %}{% trans "Sin registros cerrados" %}{% else %}{% trans "No le debemos nada a ningún cliente" %}{% endif %}</p>
+    <p>{% trans "Se anota desde el detalle de cada pedido." %}</p>
+  </div>
+  {% endif %}
+</div>
+
+{% include "partials/_pagination.html" %}
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block contenido_ancho %}contenido--lectura{% endblock %}
+
+{% block contenido %}
+{% url 'usuarios:lista' as url_volver %}
+{% include "partials/_volver.html" with volver_url=url_volver volver_texto=_("Volver a Usuarios") %}
+<p class="migas">
+  <a href="{% url 'usuarios:lista' %}">{% trans "Usuarios" %}</a> /
+  {% if modo == 'editar' %}{{ usuario_obj.username }} / {% trans "Editar" %}{% else %}{% trans "Nuevo" %}{% endif %}
+</p>
+
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__texto">
+    <h1>{% if modo == 'editar' %}{% trans "Editar usuario" %}{% else %}{% trans "Nuevo usuario" %}{% endif %}</h1>
+    {% if modo == 'editar' %}
+    {% url 'usuarios:password' usuario_obj.pk as url_pass %}
+    <p class="texto-2">{% blocktranslate %}Para cambiar la contraseña usa <a href="{{ url_pass }}">esta opción</a>.{% endblocktranslate %}</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="tarjeta">
+  <div class="tarjeta__cuerpo">
+    <form method="post" class="form" data-una-vez novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="form__no-campo" role="alert">
+          {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+        </div>
+      {% endif %}
+
+      {% include "partials/_form_field.html" with field=form.username %}
+      {% include "partials/_form_field.html" with field=form.first_name %}
+      {% include "partials/_form_field.html" with field=form.last_name %}
+      {% include "partials/_form_field.html" with field=form.email %}
+      {% include "partials/_form_field.html" with field=form.telefono %}
+      {% include "partials/_form_field.html" with field=form.rol %}
+
+      {% if modo != 'editar' %}
+        {% include "partials/_form_field.html" with field=form.password1 %}
+        {% include "partials/_password_checklist.html" with campo1=form.password1 campo2=form.password2 %}
+        {% include "partials/_form_field.html" with field=form.password2 %}
+      {% endif %}
+
+      <div class="form__acciones">
+        <button type="submit" class="btn btn--primario">
+          {% if modo == 'editar' %}{% trans "Guardar cambios" %}{% else %}{% trans "Crear usuario" %}{% endif %}
+        </button>
+        <a class="btn" href="{% url 'usuarios:lista' %}">{% trans "Cancelar" %}</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

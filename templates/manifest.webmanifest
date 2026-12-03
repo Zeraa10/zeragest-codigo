@@ -1,0 +1,16 @@
+{% load static %}{
+  "name": "ZeraGest",
+  "short_name": "ZeraGest",
+  "description": "Gestión del restaurante: pedidos, clientes, pagos y WhatsApp.",
+  "lang": "es",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2f2e83",
+  "icons": [
+    {"src": "{% static 'img/iconos/icono-192.png' %}", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "{% static 'img/iconos/icono-512.png' %}", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "{% static 'img/iconos/icono-maskable-512.png' %}", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load i18n widget_tweaks %}
+
+{% block contenido %}
+{% url 'whatsapp:mensaje_list' as url_volver %}
+{% include "partials/_volver.html" with volver_url=url_volver volver_texto=_("Volver a WhatsApp") %}
+
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__texto">
+    <h1>{% trans "Imágenes del menú" %}</h1>
+    <p class="texto-2">{% trans "Desayunos y comidas rápidas: el bot responde con una imagen. Súbela o cámbiala desde aquí (sirve desde la tablet o el celular)." %}</p>
+  </div>
+</div>
+
+<div class="apilar" style="max-width:640px">
+  {% for bloque in bloques %}
+  <form method="post" class="tarjeta" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="hidden" name="franja" value="{{ bloque.franja.pk }}">
+    <div class="tarjeta__cuerpo apilar">
+      <h2 class="menu-bloque__titulo">{{ bloque.franja.nombre }}</h2>
+      {% if bloque.franja.imagen %}
+        <img src="{{ bloque.franja.imagen.url }}" alt="{% blocktranslate with n=bloque.franja.nombre %}Imagen de {{ n }}{% endblocktranslate %}" class="franja-imagen-preview">
+      {% elif bloque.franja.imagen_ruta %}
+        <p class="texto-3">{% trans "Imagen guardada en el sistema:" %} {{ bloque.franja.imagen_ruta }}</p>
+      {% else %}
+        <p class="texto-3"><span class="badge badge--aviso">{% trans "Sin imagen" %}</span> {% trans "El bot avisará que no puede enviarla." %}</p>
+      {% endif %}
+      {% include "partials/_form_field.html" with field=bloque.form.imagen %}
+      {% include "partials/_form_field.html" with field=bloque.form.mensaje_imagen %}
+      <div>
+        <button type="submit" class="btn btn--primario">{% trans "Guardar imagen" %}</button>
+      </div>
+    </div>
+  </form>
+  {% empty %}
+  <p class="texto-3">{% trans "No hay franjas de tipo «imagen». Créalas en «Franjas y textos»." %}</p>
+  {% endfor %}
+</div>
+{% endblock %}

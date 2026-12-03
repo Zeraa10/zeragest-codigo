@@ -1,0 +1,65 @@
+{% load i18n dinero %}
+{% comment %}
+  Tarjeta del detalle de un pedido: lo que le debemos al cliente por este pedido,
+  lo que se le puede descontar aquí de otros pedidos, y el formulario para anotar.
+  Espera: pedido, saldos_pedido, saldos_para_usar, saldo_form.
+{% endcomment %}
+<div class="tarjeta">
+  <div class="tarjeta__titulo">{% trans "Vueltas y saldo a favor" %}</div>
+  <div class="tarjeta__cuerpo apilar">
+    {% for s in saldos_para_usar %}
+    <div class="saldo-favor">
+      <p>{% blocktranslate with id=s.pedido_id %}Le debemos del pedido #{{ id }}:{% endblocktranslate %} <strong>{% dinero s.pendiente %}</strong></p>
+      <form method="post" action="{% url 'pagos:saldo_usar' s.pk %}" data-una-vez>
+        {% csrf_token %}
+        <input type="hidden" name="pedido" value="{{ pedido.pk }}">
+        <button type="submit" class="btn btn--bloque">{% trans "Descontar de este pedido" %}</button>
+      </form>
+    </div>
+    {% endfor %}
+
+    {% for s in saldos_pedido %}
+    <div class="saldo-favor">
+      <p>
+        <span class="badge badge--{% if s.estado == 'pendiente' %}aviso{% elif s.estado == 'saldado' %}exito{% else %}neutro{% endif %}">{{ s.get_estado_display }}</span>
+        {{ s.get_tipo_display }}: <strong>{% dinero s.valor %}</strong>
+        {% if s.estado == 'pendiente' and s.usado %}<span class="texto-2 texto-sm">({% trans "faltan" %} {% dinero s.pendiente %})</span>{% endif %}
+      </p>
+      {% if s.nota %}<p class="texto-2 texto-sm">{{ s.nota }}</p>{% endif %}
+      {% if s.historial %}<p class="saldo-favor__historial">{{ s.historial }}</p>{% endif %}
+      {% if s.estado == 'pendiente' %}
+      <div class="saldo-favor__acciones">
+        <form method="post" action="{% url 'pagos:saldo_entregar' s.pk %}" data-una-vez>
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.path }}">
+          <button type="submit" class="btn btn--primario">{% trans "Ya se le entregó" %}</button>
+        </form>
+        {% if not s.usado %}
+        <form method="post" action="{% url 'pagos:saldo_anular' s.pk %}" data-una-vez>
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.path }}">
+          <button type="submit" class="btn btn--peligro-sutil">{% trans "Anular" %}</button>
+        </form>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+
+    <details class="saldo-favor__nuevo">
+      <summary>{% trans "Anotar lo que le debemos" %}</summary>
+      {% if saldo_form.metodo_pago.field.queryset.exists %}
+      <form method="post" action="{% url 'pagos:saldo_anotar' pedido.pk %}" class="form" data-una-vez novalidate>
+        {% csrf_token %}
+        {% include "partials/_form_field.html" with field=saldo_form.tipo %}
+        {% include "partials/_form_field.html" with field=saldo_form.valor %}
+        {% include "partials/_form_field.html" with field=saldo_form.metodo_pago %}
+        {% include "partials/_form_field.html" with field=saldo_form.nota %}
+        <button type="submit" class="btn btn--primario">{% trans "Guardar" %}</button>
+      </form>
+      {% else %}
+      <p class="texto-2 texto-sm">{% trans "No hay métodos de pago activos. Créalos en Administración para poder registrar pagos." %}</p>
+      {% endif %}
+    </details>
+  </div>
+</div>

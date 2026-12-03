@@ -1,0 +1,300 @@
+{% extends "base.html" %}
+{% load dinero i18n l10n %}
+
+{% block contenido %}
+{% url 'reportes:reporte_general' as url_volver %}
+{% include "partials/_volver.html" with volver_url=url_volver volver_texto=_("Volver a Reportes") %}
+
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__texto">
+    <h1>{% trans "Comidas rápidas" %}</h1>
+    <p class="texto-2">{% blocktranslate with d=desde|date:"D d/m/Y" h=hasta|date:"D d/m/Y" %}Del {{ d }} al {{ h }}{% endblocktranslate %}</p>
+  </div>
+  <div class="pagina-encabezado__acciones">
+    <button type="button" class="btn btn--primario" onclick="window.print()">{% trans "Imprimir" %}</button>
+  </div>
+</div>
+
+<div class="reportes-barra">
+  <div class="caja-negocios">
+    <a class="chip" href="?{{ qs_anterior }}">&larr; {% trans "Fin de semana anterior" %}</a>
+    {% if qs_siguiente %}<a class="chip" href="?{{ qs_siguiente }}">{% trans "Fin de semana siguiente" %} &rarr;</a>{% endif %}
+  </div>
+  <form method="get" class="reportes-barra__fechas" aria-label="{% trans 'Rango de fechas' %}">
+    <input type="date" name="desde" value="{{ desde|date:'Y-m-d' }}" max="{{ hoy_iso }}" class="control" aria-label="{% trans 'Desde' %}" data-autosubmit>
+    <span class="reportes-barra__hasta" aria-hidden="true">–</span>
+    <input type="date" name="hasta" value="{{ hasta|date:'Y-m-d' }}" max="{{ hoy_iso }}" class="control" aria-label="{% trans 'Hasta' %}" data-autosubmit>
+    <noscript><button type="submit" class="btn btn--sm btn--primario">{% trans "Aplicar" %}</button></noscript>
+  </form>
+</div>
+
+<section class="stats stats--cuatro caja-seccion" aria-label="{% trans 'Resumen del período' %}">
+  <div class="stat">
+    <div class="stat__etiqueta">{% trans "Te queda" %}</div>
+    <div class="stat__valor">{% dinero reporte.queda %}</div>
+    <div class="stat__pie">{% trans "recibido menos gastos" %}</div>
+  </div>
+  <div class="stat">
+    <div class="stat__etiqueta">{% trans "Recibido" %}</div>
+    <div class="stat__valor">{% dinero reporte.recibido %}</div>
+    <div class="stat__pie">{% blocktranslate count n=reporte.pedidos_n %}{{ n }} pedido{% plural %}{{ n }} pedidos{% endblocktranslate %} · {% trans "vendido" %} {% dinero reporte.vendido %}</div>
+  </div>
+  <div class="stat">
+    <div class="stat__etiqueta">{% trans "Gastos" %}</div>
+    <div class="stat__valor">{% dinero reporte.gastos %}</div>
+    <div class="stat__pie">{% blocktranslate count n=reporte.gastos_n %}{{ n }} gasto{% plural %}{{ n }} gastos{% endblocktranslate %}</div>
+  </div>
+  <div class="stat {% if reporte.por_cobrar %}stat--aviso{% endif %}">
+    <div class="stat__etiqueta">{% trans "Por cobrar" %}</div>
+    <div class="stat__valor">{% dinero reporte.por_cobrar %}</div>
+    <div class="stat__pie">{% trans "no cuenta en lo que te queda" %}</div>
+  </div>
+</section>
+
+{% if reporte.a_cuenta %}
+<p class="aviso-linea caja-seccion" role="status">
+  {% dinero reporte.a_cuenta as a_cuenta %}
+  <span>{% blocktranslate with v=a_cuenta %}{{ v }} de estas ventas quedaron en cuentas de clientes. Cuando abonen, esa plata entra como del restaurante: retírala de allá.{% endblocktranslate %}</span>
+</p>
+{% endif %}
+
+<div class="panel-rejilla panel-rejilla--igual caja-seccion">
+  <div class="tarjeta">
+    <div class="tarjeta__titulo">{% trans "Recibido vs Gastos" %}</div>
+    {% if reporte.dias %}
+    <div class="grafico-caja">
+      <div class="grafico-lienzo"><canvas id="grafico-rapidas" data-recibido="{% trans 'Recibido' %}" data-gastos="{% trans 'Gastos' %}" role="img" aria-label="{% trans 'Recibido y gastos por día' %}"></canvas></div>
+    </div>
+    {% else %}
+    <p class="medidor__vacio">{% trans "No hubo movimiento en estas fechas." %}</p>
+    {% endif %}
+  </div>
+
+  <div class="tarjeta">
+    <div class="tarjeta__titulo">{% trans "Resumen del período" %}</div>
+    <div class="tarjeta__cuerpo resumen-apilable">
+      <dl class="definiciones">
+        <dt>{% trans "Ticket promedio" %}</dt><dd>{% dinero reporte.ticket_promedio %}</dd>
+        {% if reporte.margen is not None %}
+        <dt>{% trans "Margen" %}</dt><dd{% if reporte.margen < 0 %} class="dinero-debe"{% endif %}>{{ reporte.margen }}%</dd>
+        {% endif %}
+        {% if reporte.top_productos %}
+        <dt>{% trans "Producto más vendido" %}</dt>
+        <dd>
+          {{ reporte.top_productos.0.nombre }}
+          <span class="texto-3 texto-xs caja-nota">{% blocktranslate count n=reporte.top_productos.0.unidades %}{{ n }} unidad{% plural %}{{ n }} unidades{% endblocktranslate %} · {% dinero reporte.top_productos.0.total %}</span>
+        </dd>
+        {% endif %}
+        {% if reporte.mejor_dia %}
+        <dt>{% trans "Mejor día" %}</dt>
+        <dd>{{ reporte.mejor_dia.fecha|date:"D d/m" }} <span class="texto-3">{% dinero reporte.mejor_dia.recibido %}</span></dd>
+        {% endif %}
+        {% if reporte.hora_pico %}
+        <dt>{% trans "Hora pico" %}</dt>
+        <dd>{{ reporte.hora_pico.hora|time:"g a" }} <span class="texto-3">{% blocktranslate count n=reporte.hora_pico.pedidos %}{{ n }} pedido{% plural %}{{ n }} pedidos{% endblocktranslate %}</span></dd>
+        {% endif %}
+        {% if reporte.cancelados_n %}
+        <dt>{% trans "Pedidos cancelados" %}</dt><dd>{{ reporte.cancelados_n }}</dd>
+        {% endif %}
+        {% if reporte.anterior %}
+        <dt>{% trans "Fin de semana anterior" %}</dt>
+        <dd>
+          {% dinero reporte.anterior.recibido %}
+          {% if reporte.anterior.diferencia is None %}<span class="texto-3 texto-xs caja-nota">{% trans "este sigue en curso" %}</span>
+          {% elif reporte.anterior.diferencia < 0 %}<span class="dinero-debe texto-xs caja-nota">{% trans "este recibió" %} − {% dinero reporte.anterior.diferencia_abs %}</span>
+          {% else %}<span class="dinero-ok texto-xs caja-nota">{% trans "este recibió" %} + {% dinero reporte.anterior.diferencia %}</span>{% endif %}
+        </dd>
+        {% endif %}
+      </dl>
+    </div>
+  </div>
+</div>
+
+<div class="rejilla-2 rejilla-2--igual caja-seccion">
+  <div class="tarjeta">
+    <div class="tarjeta__titulo">{% trans "Productos más vendidos" %} <span class="texto-3">{% trans "unidades" %}</span></div>
+    {% if reporte.top_productos %}
+    <div class="medidor medidor--scroll" tabindex="0">
+      {% for p in reporte.top_productos %}
+      <div class="medidor__fila">
+        <span class="medidor__nombre">{{ p.nombre }} <span class="texto-3">({% dinero p.total %})</span></span>
+        <span class="medidor__valor">{{ p.unidades }}</span>
+        <span class="medidor__pista"><span class="medidor__relleno" style="width: {{ p.pct|unlocalize }}%"></span></span>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="medidor__vacio">{% trans "Sin productos vendidos en estas fechas." %}</p>
+    {% endif %}
+  </div>
+
+  <div class="tarjeta">
+    <div class="tarjeta__titulo">{% trans "Pedidos por hora" %} <span class="texto-3">{% trans "hora en que se hizo el pedido" %}</span></div>
+    {% if reporte.por_hora %}
+    <div class="medidor medidor--marca">
+      {% for h in reporte.por_hora %}
+      <div class="medidor__fila">
+        <span class="medidor__nombre">{{ h.hora|time:"g a" }}</span>
+        <span class="medidor__valor">{{ h.pedidos }}</span>
+        <span class="medidor__pista"><span class="medidor__relleno" style="width: {{ h.pct|unlocalize }}%"></span></span>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="medidor__vacio">{% trans "Sin pedidos en estas fechas." %}</p>
+    {% endif %}
+  </div>
+
+  <div class="tarjeta">
+    <div class="tarjeta__titulo">{% trans "Ventas por origen" %}</div>
+    {% if reporte.por_origen %}
+    <div class="medidor medidor--marca">
+      {% for o in reporte.por_origen %}
+      <div class="medidor__fila">
+        <span class="medidor__nombre">{{ o.nombre }} <span class="texto-3">({% blocktranslate count n=o.n %}{{ n }} pedido{% plural %}{{ n }} pedidos{% endblocktranslate %})</span></span>
+        <span class="medidor__valor">{% dinero o.total %}</span>
+        <span class="medidor__pista"><span class="medidor__relleno" style="width: {{ o.pct|unlocalize }}%"></span></span>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="medidor__vacio">{% trans "Sin pedidos en estas fechas." %}</p>
+    {% endif %}
+  </div>
+
+  <div class="tarjeta">
+    <div class="tarjeta__titulo">{% trans "Gastos por categoría" %}</div>
+    {% if reporte.categorias %}
+    <div class="medidor">
+      {% for c in reporte.categorias %}
+      <div class="medidor__fila">
+        <span class="medidor__nombre">{{ c.nombre }} <span class="texto-3">({{ c.n }})</span></span>
+        <span class="medidor__valor">{% dinero c.total %}</span>
+        <span class="medidor__pista"><span class="medidor__relleno" style="width: {{ c.pct|unlocalize }}%"></span></span>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="medidor__vacio">{% trans "Sin gastos en estas fechas." %}</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="tabla-envoltura caja-seccion">
+  <div class="tarjeta__titulo">{% trans "Por medio de pago" %}</div>
+  <div class="tabla-scroll">
+    <table class="tabla tabla--tarjetas">
+      <thead>
+        <tr>
+          <th scope="col">{% trans "Medio de pago" %}</th>
+          <th scope="col" class="num">{% trans "Recibido" %}</th>
+          <th scope="col" class="num">{% trans "Gastos" %}</th>
+          <th scope="col" class="num">{% trans "Queda" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in reporte.metodos %}
+        <tr>
+          <td class="celda-titulo">
+            {{ m.nombre }}
+            {% if m.llega_a_nequi %}<span class="texto-3 texto-xs caja-nota">{% trans "Llega a la cuenta Nequi." %}</span>{% endif %}
+          </td>
+          <td class="num" data-label="{% trans 'Recibido' %}">{% dinero m.total %}</td>
+          <td class="num texto-2" data-label="{% trans 'Gastos' %}">{% if m.gastos %}− {% dinero m.gastos %}{% else %}—{% endif %}</td>
+          <td class="num" data-label="{% trans 'Queda' %}"><strong>{% dinero m.neto %}</strong></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="texto-3">{% trans "No hubo movimiento en estas fechas." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if reporte.gastos_sin_medio %}
+  <div class="tarjeta__cuerpo texto-sm texto-2">{% trans "Gastos sin medio de pago:" %} {% dinero reporte.gastos_sin_medio %}</div>
+  {% endif %}
+</div>
+
+<div class="tabla-envoltura caja-seccion">
+  <div class="tarjeta__titulo">{% trans "Día a día" %}</div>
+  <div class="tabla-scroll">
+    <table class="tabla tabla--tarjetas">
+      <thead>
+        <tr>
+          <th scope="col">{% trans "Día" %}</th>
+          <th scope="col" class="num">{% trans "Pedidos" %}</th>
+          <th scope="col" class="num">{% trans "Recibido" %}</th>
+          <th scope="col" class="num">{% trans "Gastos" %}</th>
+          <th scope="col" class="num">{% trans "Queda" %}</th>
+          <th scope="col">{% trans "Cierre" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in reporte.dias %}
+        <tr>
+          <td class="celda-titulo"><a href="{% url 'pagos:cierre_caja' %}?fecha={{ d.fecha|date:'Y-m-d' }}&negocio=rapidas">{{ d.fecha|date:"D d/m/Y" }}</a></td>
+          <td class="num" data-label="{% trans 'Pedidos' %}">{{ d.pedidos }}</td>
+          <td class="num" data-label="{% trans 'Recibido' %}">{% dinero d.recibido %}</td>
+          <td class="num" data-label="{% trans 'Gastos' %}">{% dinero d.gastos %}</td>
+          <td class="num" data-label="{% trans 'Queda' %}"><strong>{% dinero d.queda %}</strong></td>
+          <td data-label="{% trans 'Cierre' %}">
+            {% if not d.cierre %}<span class="texto-3">{% trans "Sin cierre" %}</span>
+            {% elif d.cierre.diferencia == 0 %}<span class="badge badge--exito">{% trans "Cuadra" %}</span>
+            {% elif d.cierre.diferencia < 0 %}<span class="badge badge--error">{% trans "Faltan" %} {% dinero d.cierre.diferencia_abs %}</span>
+            {% else %}<span class="badge badge--info">{% trans "Sobran" %} {% dinero d.cierre.diferencia %}</span>{% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="texto-3">{% trans "No hubo movimiento en estas fechas." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if reporte.dias %}
+{{ reporte.grafico|json_script:"datos-rapidas" }}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+  (function () {
+    var el = document.getElementById("grafico-rapidas");
+    if (!el || typeof Chart === "undefined") return;
+    var d = JSON.parse(document.getElementById("datos-rapidas").textContent);
+    // Los colores salen de los tokens, para que el gráfico siga el tema elegido.
+    var estilo = getComputedStyle(document.documentElement);
+    var token = function (nombre) { return estilo.getPropertyValue(nombre).trim(); };
+    var fmt = function (v) { return "$" + Number(v).toLocaleString("es-CO"); };
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    new Chart(el, {
+      type: "bar",
+      data: {
+        labels: d.labels,
+        datasets: [
+          { label: el.dataset.gastos, data: d.gastos, backgroundColor: token("--color-marca"), borderRadius: 5, maxBarThickness: 26 },
+          { label: el.dataset.recibido, data: d.recibido, backgroundColor: token("--color-acento"), borderRadius: 5, maxBarThickness: 26 },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: reduce ? false : { duration: 400 },
+        plugins: {
+          legend: { position: "bottom" },
+          tooltip: { callbacks: { label: function (c) { return c.dataset.label + ": " + fmt(c.parsed.y); } } },
+        },
+        scales: {
+          x: { grid: { display: false } },
+          y: {
+            beginAtZero: true,
+            suggestedMax: 10000,
+            grid: { color: token("--color-borde") },
+            ticks: { precision: 0, maxTicksLimit: 6, callback: fmt },
+          },
+        },
+      },
+    });
+  })();
+</script>
+{% endif %}
+{% endblock %}

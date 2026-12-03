@@ -1,0 +1,106 @@
+name: zeragest
+
+# Logs de Docker con tope: hasta 3 archivos de 10 MB por servicio (30 MB).
+# Sin esto crecen para siempre y, con los meses, pueden llenar el disco.
+x-logging: &logs
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    logging: *logs
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      # postgres:18+ guarda los datos en /var/lib/postgresql/18/docker; se
+      # monta la carpeta padre para que queden dentro del volumen permanente.
+      - postgres_data:/var/lib/postgresql
+    # Sin `ports:`: PostgreSQL no se expone al host, solo es visible dentro
+    # de la red de docker-compose (django, wa_worker).
+    networks:
+      - interna
+
+  django:
+    build: .
+    restart: unless-stopped
+    logging: *logs
+    env_file: .env
+    environment:
+      DB_HOST: db
+    volumes:
+      - static_volume:/app/staticfiles
+      - media_volume:/app/media
+    depends_on:
+      - db
+    networks:
+      - interna
+
+  wa_worker:
+    build: .
+    restart: unless-stopped
+    logging: *logs
+    env_file: .env
+    environment:
+      DB_HOST: db
+    command: python manage.py wa_worker
+    volumes:
+      - media_volume:/app/media
+    depends_on:
+      - db
+      - waha
+    networks:
+      - interna
+
+  waha:
+    # La VM de Oracle (Ampere A1) es ARM64: WAHA publica esa variante con
+    # la etiqueta `:arm` (la imagen sin etiqueta es solo amd64).
+    image: devlikeapro/waha:arm
+    restart: unless-stopped
+    logging: *logs
+    env_file: .env.waha
+    volumes:
+      - waha_sessions:/app/.sessions
+    # Publicado SOLO en 127.0.0.1 de la VM (nunca en internet): así el
+    # dashboard se abre por túnel SSH (`ssh -L 3000:localhost:3000 ...`).
+    # django/wa_worker siguen hablándole por la red interna (http://waha:3000).
+    ports:
+      - "127.0.0.1:3000:3000"
+    networks:
+      - interna
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    logging: *logs
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - static_volume:/srv/static:ro
+      - media_volume:/srv/media:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - django
+    networks:
+      - interna
+
+networks:
+  interna:
+
+volumes:
+  postgres_data:
+  static_volume:
+  media_volume:
+  waha_sessions:
+  caddy_data:
+  caddy_config:
